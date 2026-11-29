@@ -1,0 +1,488 @@
+# Leveraged Fund Check: API vs saved bars (Day 137)
+
+```
+Leveraged card API audit: 480 PASS, 0 WRONG, 0 UNVERIFIED over 31 funds
+```
+
+All rows:
+
+- PASS NVDL: multiple = product of the chain
+- PASS NVDL: underlying symbol
+- PASS NVDL: fund 20-session volatility
+- PASS NVDL: NVDL swing ranking (rank, usual, largest-window flag, span)
+- PASS NVDL: NVDA 20-session volatility
+- PASS NVDL: NVDA 20-day average
+- PASS NVDL: NVDA 50-day average
+- PASS NVDL: NVDA 200-day average
+- PASS NVDL: NVDA swing ranking (rank, usual, largest-window flag, span)
+- PASS NVDL: NVDA four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS NVDL: NVDA newest completed date
+- PASS NVDL: drag log gap
+- PASS NVDL: drag percent = 1-exp(-D)
+- PASS NVDL: recovery windows
+- PASS NVDL: recovery row 20
+- PASS NVDL: recovery row 60
+- PASS NVDL: recovery row 252
+- PASS AAPU: multiple = product of the chain
+- PASS AAPU: underlying symbol
+- PASS AAPU: fund 20-session volatility
+- PASS AAPU: AAPU swing ranking (rank, usual, largest-window flag, span)
+- PASS AAPU: AAPL 20-session volatility
+- PASS AAPU: AAPL 20-day average
+- PASS AAPU: AAPL 50-day average
+- PASS AAPU: AAPL 200-day average
+- PASS AAPU: AAPL swing ranking (rank, usual, largest-window flag, span)
+- PASS AAPU: AAPL four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS AAPU: AAPL newest completed date
+- PASS AAPU: drag log gap
+- PASS AAPU: drag percent = 1-exp(-D)
+- PASS AAPU: recovery windows
+- PASS MSFU: multiple = product of the chain
+- PASS MSFU: underlying symbol
+- PASS MSFU: fund 20-session volatility
+- PASS MSFU: MSFU swing ranking (rank, usual, largest-window flag, span)
+- PASS MSFU: MSFT 20-session volatility
+- PASS MSFU: MSFT 20-day average
+- PASS MSFU: MSFT 50-day average
+- PASS MSFU: MSFT 200-day average
+- PASS MSFU: MSFT swing ranking (rank, usual, largest-window flag, span)
+- PASS MSFU: MSFT four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS MSFU: MSFT newest completed date
+- PASS MSFU: drag log gap
+- PASS MSFU: drag percent = 1-exp(-D)
+- PASS MSFU: recovery windows
+- PASS MSFU: recovery row 20
+- PASS TSLL: multiple = product of the chain
+- PASS TSLL: underlying symbol
+- PASS TSLL: fund 20-session volatility
+- PASS TSLL: TSLL swing ranking (rank, usual, largest-window flag, span)
+- PASS TSLL: TSLA 20-session volatility
+- PASS TSLL: TSLA 20-day average
+- PASS TSLL: TSLA 50-day average
+- PASS TSLL: TSLA 200-day average
+- PASS TSLL: TSLA swing ranking (rank, usual, largest-window flag, span)
+- PASS TSLL: TSLA four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS TSLL: TSLA newest completed date
+- PASS TSLL: drag log gap
+- PASS TSLL: drag percent = 1-exp(-D)
+- PASS TSLL: recovery windows
+- PASS TSLL: recovery row 20
+- PASS TSLL: recovery row 60
+- PASS TSLL: recovery row 252
+- PASS AMZU: multiple = product of the chain
+- PASS AMZU: underlying symbol
+- PASS AMZU: fund 20-session volatility
+- PASS AMZU: AMZU swing ranking (rank, usual, largest-window flag, span)
+- PASS AMZU: AMZN 20-session volatility
+- PASS AMZU: AMZN 20-day average
+- PASS AMZU: AMZN 50-day average
+- PASS AMZU: AMZN 200-day average
+- PASS AMZU: AMZN swing ranking (rank, usual, largest-window flag, span)
+- PASS AMZU: AMZN four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS AMZU: AMZN newest completed date
+- PASS AMZU: drag log gap
+- PASS AMZU: drag percent = 1-exp(-D)
+- PASS AMZU: recovery windows
+- PASS AMZU: recovery row 20
+- PASS AMZU: recovery row 252
+- PASS GGLL: multiple = product of the chain
+- PASS GGLL: underlying symbol
+- PASS GGLL: fund 20-session volatility
+- PASS GGLL: GGLL swing ranking (rank, usual, largest-window flag, span)
+- PASS GGLL: GOOGL 20-session volatility
+- PASS GGLL: GOOGL 20-day average
+- PASS GGLL: GOOGL 50-day average
+- PASS GGLL: GOOGL 200-day average
+- PASS GGLL: GOOGL swing ranking (rank, usual, largest-window flag, span)
+- PASS GGLL: GOOGL four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS GGLL: GOOGL newest completed date
+- PASS GGLL: drag log gap
+- PASS GGLL: drag percent = 1-exp(-D)
+- PASS GGLL: recovery windows
+- PASS GGLL: recovery row 20
+- PASS GGLL: recovery row 60
+- PASS GGLL: recovery row 252
+- PASS METU: multiple = product of the chain
+- PASS METU: underlying symbol
+- PASS METU: fund 20-session volatility
+- PASS METU: METU swing ranking (rank, usual, largest-window flag, span)
+- PASS METU: META 20-session volatility
+- PASS METU: META 20-day average
+- PASS METU: META 50-day average
+- PASS METU: META 200-day average
+- PASS METU: META swing ranking (rank, usual, largest-window flag, span)
+- PASS METU: META four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS METU: META newest completed date
+- PASS METU: drag log gap
+- PASS METU: drag percent = 1-exp(-D)
+- PASS METU: recovery windows
+- PASS METU: recovery row 20
+- PASS METU: recovery row 60
+- PASS METU: recovery row 252
+- PASS NFXL: multiple = product of the chain
+- PASS NFXL: underlying symbol
+- PASS NFXL: fund 20-session volatility
+- PASS NFXL: NFXL swing ranking (rank, usual, largest-window flag, span)
+- PASS NFXL: NFLX 20-session volatility
+- PASS NFXL: NFLX 20-day average
+- PASS NFXL: NFLX 50-day average
+- PASS NFXL: NFLX 200-day average
+- PASS NFXL: NFLX swing ranking (rank, usual, largest-window flag, span)
+- PASS NFXL: NFLX four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS NFXL: NFLX newest completed date
+- PASS NFXL: drag log gap
+- PASS NFXL: drag percent = 1-exp(-D)
+- PASS NFXL: recovery windows
+- PASS NFXL: recovery row 20
+- PASS NFXL: recovery row 60
+- PASS NFXL: recovery row 252
+- PASS BRKU: multiple = product of the chain
+- PASS BRKU: underlying symbol
+- PASS BRKU: fund 20-session volatility
+- PASS BRKU: BRKU swing ranking (rank, usual, largest-window flag, span)
+- PASS BRKU: BRK-B 20-session volatility
+- PASS BRKU: BRK-B 20-day average
+- PASS BRKU: BRK-B 50-day average
+- PASS BRKU: BRK-B 200-day average
+- PASS BRKU: BRK-B swing ranking (rank, usual, largest-window flag, span)
+- PASS BRKU: BRK-B four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS BRKU: BRK-B newest completed date
+- PASS BRKU: drag log gap
+- PASS BRKU: drag percent = 1-exp(-D)
+- PASS BRKU: recovery windows
+- PASS BRKU: recovery row 20
+- PASS ELIL: multiple = product of the chain
+- PASS ELIL: underlying symbol
+- PASS ELIL: fund 20-session volatility
+- PASS ELIL: ELIL swing ranking (rank, usual, largest-window flag, span)
+- PASS ELIL: LLY 20-session volatility
+- PASS ELIL: LLY 20-day average
+- PASS ELIL: LLY 50-day average
+- PASS ELIL: LLY 200-day average
+- PASS ELIL: LLY swing ranking (rank, usual, largest-window flag, span)
+- PASS ELIL: LLY four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS ELIL: LLY newest completed date
+- PASS ELIL: drag log gap
+- PASS ELIL: drag percent = 1-exp(-D)
+- PASS ELIL: recovery windows
+- PASS ELIL: recovery row 20
+- PASS AVGC: multiple = product of the chain
+- PASS AVGC: underlying symbol
+- PASS AVGC: fund 20-session volatility
+- PASS AVGC: AVGC swing ranking (rank, usual, largest-window flag, span)
+- PASS AVGC: AVGO 20-session volatility
+- PASS AVGC: AVGO 20-day average
+- PASS AVGC: AVGO 50-day average
+- PASS AVGC: AVGO 200-day average
+- PASS AVGC: AVGO swing ranking (rank, usual, largest-window flag, span)
+- PASS AVGC: AVGO four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS AVGC: AVGO newest completed date
+- PASS AVGC: drag log gap
+- PASS AVGC: drag percent = 1-exp(-D)
+- PASS AVGC: recovery windows
+- PASS AVGC: recovery row 20
+- PASS AVGC: recovery row 60
+- PASS COTG: multiple = product of the chain
+- PASS COTG: underlying symbol
+- PASS COTG: fund 20-session volatility
+- PASS COTG: COTG swing ranking (rank, usual, largest-window flag, span)
+- PASS COTG: COST 20-session volatility
+- PASS COTG: COST 20-day average
+- PASS COTG: COST 50-day average
+- PASS COTG: COST 200-day average
+- PASS COTG: COST swing ranking (rank, usual, largest-window flag, span)
+- PASS COTG: COST four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS COTG: COST newest completed date
+- PASS COTG: drag log gap
+- PASS COTG: drag percent = 1-exp(-D)
+- PASS COTG: recovery windows
+- PASS COTG: recovery row 252
+- PASS COPZ: multiple = product of the chain
+- PASS COPZ: underlying symbol
+- PASS COPZ: fund 20-session volatility
+- PASS COPZ: COPZ swing ranking (rank, usual, largest-window flag, span)
+- PASS COPZ: COPX 20-session volatility
+- PASS COPZ: COPX 20-day average
+- PASS COPZ: COPX 50-day average
+- PASS COPZ: COPX 200-day average
+- PASS COPZ: COPX swing ranking (rank, usual, largest-window flag, span)
+- PASS COPZ: COPX four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS COPZ: COPX newest completed date
+- PASS COPZ: drag log gap
+- PASS COPZ: drag percent = 1-exp(-D)
+- PASS COPZ: recovery windows
+- PASS COPZ: recovery row 20
+- PASS COPZ: recovery row 60
+- PASS DRAL: multiple = product of the chain
+- PASS DRAL: underlying symbol
+- PASS DRAL: fund 20-session volatility
+- PASS DRAL: DRAL swing ranking (rank, usual, largest-window flag, span)
+- PASS DRAL: DRAM 20-session volatility
+- PASS DRAL: DRAM 20-day average
+- PASS DRAL: DRAM 50-day average
+- PASS DRAL: DRAM 200-day average
+- PASS DRAL: DRAM swing ranking (rank, usual, largest-window flag, span)
+- PASS DRAL: DRAM four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS DRAL: DRAM newest completed date
+- PASS DRAL: drag log gap
+- PASS DRAL: drag percent = 1-exp(-D)
+- PASS DRAL: recovery windows
+- PASS DRAL: recovery row 20
+- PASS DRAL: recovery row 60
+- PASS UBOT: multiple = product of the chain
+- PASS UBOT: underlying symbol
+- PASS UBOT: fund 20-session volatility
+- PASS UBOT: UBOT swing ranking (rank, usual, largest-window flag, span)
+- PASS UBOT: BOTZ 20-session volatility
+- PASS UBOT: BOTZ 20-day average
+- PASS UBOT: BOTZ 50-day average
+- PASS UBOT: BOTZ 200-day average
+- PASS UBOT: BOTZ swing ranking (rank, usual, largest-window flag, span)
+- PASS UBOT: BOTZ four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS UBOT: BOTZ newest completed date
+- PASS UBOT: drag log gap
+- PASS UBOT: drag percent = 1-exp(-D)
+- PASS UBOT: recovery windows
+- PASS UBOT: recovery row 20
+- PASS UBOT: recovery row 60
+- PASS UBOT: recovery row 252
+- PASS URAA: multiple = product of the chain
+- PASS URAA: underlying symbol
+- PASS URAA: fund 20-session volatility
+- PASS URAA: URAA swing ranking (rank, usual, largest-window flag, span)
+- PASS URAA: URA 20-session volatility
+- PASS URAA: URA 20-day average
+- PASS URAA: URA 50-day average
+- PASS URAA: URA 200-day average
+- PASS URAA: URA swing ranking (rank, usual, largest-window flag, span)
+- PASS URAA: URA four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS URAA: URA newest completed date
+- PASS URAA: drag log gap
+- PASS URAA: drag percent = 1-exp(-D)
+- PASS URAA: recovery windows
+- PASS URAA: recovery row 20
+- PASS URAA: recovery row 60
+- PASS URAA: recovery row 252
+- PASS SOXL: multiple = product of the chain
+- PASS SOXL: underlying symbol
+- PASS SOXL: fund 20-session volatility
+- PASS SOXL: SOXL swing ranking (rank, usual, largest-window flag, span)
+- PASS SOXL: SOXX 20-session volatility
+- PASS SOXL: SOXX 20-day average
+- PASS SOXL: SOXX 50-day average
+- PASS SOXL: SOXX 200-day average
+- PASS SOXL: SOXX swing ranking (rank, usual, largest-window flag, span)
+- PASS SOXL: SOXX four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS SOXL: SOXX newest completed date
+- PASS SOXL: drag log gap
+- PASS SOXL: drag percent = 1-exp(-D)
+- PASS SOXL: recovery windows
+- PASS SOXL: recovery row 20
+- PASS SOXL: recovery row 60
+- PASS SOXL: recovery row 252
+- PASS SOXL.NE: multiple = product of the chain
+- PASS SOXL.NE: underlying symbol
+- PASS SOXL.NE: fund 20-session volatility
+- PASS SOXL.NE: SOXL.NE swing ranking (rank, usual, largest-window flag, span)
+- PASS SOXL.NE: SOXX 20-session volatility
+- PASS SOXL.NE: SOXX 20-day average
+- PASS SOXL.NE: SOXX 50-day average
+- PASS SOXL.NE: SOXX 200-day average
+- PASS SOXL.NE: SOXX swing ranking (rank, usual, largest-window flag, span)
+- PASS SOXL.NE: SOXX four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS SOXL.NE: SOXX newest completed date
+- PASS SOXL.NE: drag log gap
+- PASS SOXL.NE: drag percent = 1-exp(-D)
+- PASS SOXL.NE: recovery windows
+- PASS SOXL.NE: recovery row 20
+- PASS SOXL.NE: recovery row 60
+- PASS SOXL.NE: recovery row 252
+- PASS GDXU.TO: multiple = product of the chain
+- PASS GDXU.TO: underlying symbol
+- PASS GDXU.TO: fund 20-session volatility
+- PASS GDXU.TO: GDXU.TO swing ranking (rank, usual, largest-window flag, span)
+- PASS GDXU.TO: GDX 20-session volatility
+- PASS GDXU.TO: GDX 20-day average
+- PASS GDXU.TO: GDX 50-day average
+- PASS GDXU.TO: GDX 200-day average
+- PASS GDXU.TO: GDX swing ranking (rank, usual, largest-window flag, span)
+- PASS GDXU.TO: GDX four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS GDXU.TO: GDX newest completed date
+- PASS GDXU.TO: drag skipped when an input is missing
+- PASS GDXU.TO: recovery windows
+- PASS GDXU.TO: recovery row 20
+- PASS GDXU.TO: recovery row 60
+- PASS GDXU.TO: recovery row 252
+- PASS QPUX: multiple = product of the chain
+- PASS QPUX: underlying symbol
+- PASS QPUX: fund 20-session volatility
+- PASS QPUX: QPUX swing ranking (rank, usual, largest-window flag, span)
+- PASS QPUX: drag skipped when an input is missing
+- PASS QPUX: recovery windows
+- PASS QPUX: recovery row 20
+- PASS QPUX: recovery row 60
+- PASS QPUX: recovery row 252
+- PASS SPCL: multiple = product of the chain
+- PASS SPCL: underlying symbol
+- PASS SPCL: fund 20-session volatility
+- PASS SPCL: SPCL swing ranking (rank, usual, largest-window flag, span)
+- PASS SPCL: drag skipped when an input is missing
+- PASS SPCL: recovery windows
+- PASS SPCL: recovery row 20
+- PASS SPCL: recovery row 60
+- PASS TECL: multiple = product of the chain
+- PASS TECL: underlying symbol
+- PASS TECL: fund 20-session volatility
+- PASS TECL: TECL swing ranking (rank, usual, largest-window flag, span)
+- PASS TECL: XLK 20-session volatility
+- PASS TECL: XLK 20-day average
+- PASS TECL: XLK 50-day average
+- PASS TECL: XLK 200-day average
+- PASS TECL: XLK swing ranking (rank, usual, largest-window flag, span)
+- PASS TECL: XLK four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS TECL: XLK newest completed date
+- PASS TECL: drag log gap
+- PASS TECL: drag percent = 1-exp(-D)
+- PASS TECL: recovery windows
+- PASS TECL: recovery row 20
+- PASS TECL: recovery row 60
+- PASS TECL: recovery row 252
+- PASS ROM: multiple = product of the chain
+- PASS ROM: underlying symbol
+- PASS ROM: fund 20-session volatility
+- PASS ROM: ROM swing ranking (rank, usual, largest-window flag, span)
+- PASS ROM: XLK 20-session volatility
+- PASS ROM: XLK 20-day average
+- PASS ROM: XLK 50-day average
+- PASS ROM: XLK 200-day average
+- PASS ROM: XLK swing ranking (rank, usual, largest-window flag, span)
+- PASS ROM: XLK four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS ROM: XLK newest completed date
+- PASS ROM: drag log gap
+- PASS ROM: drag percent = 1-exp(-D)
+- PASS ROM: recovery windows
+- PASS ROM: recovery row 20
+- PASS ROM: recovery row 60
+- PASS ROM: recovery row 252
+- PASS FAS: multiple = product of the chain
+- PASS FAS: underlying symbol
+- PASS FAS: fund 20-session volatility
+- PASS FAS: FAS swing ranking (rank, usual, largest-window flag, span)
+- PASS FAS: XLF 20-session volatility
+- PASS FAS: XLF 20-day average
+- PASS FAS: XLF 50-day average
+- PASS FAS: XLF 200-day average
+- PASS FAS: XLF swing ranking (rank, usual, largest-window flag, span)
+- PASS FAS: XLF four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS FAS: XLF newest completed date
+- PASS FAS: drag log gap
+- PASS FAS: drag percent = 1-exp(-D)
+- PASS FAS: recovery windows
+- PASS FAS: recovery row 20
+- PASS UYG: multiple = product of the chain
+- PASS UYG: underlying symbol
+- PASS UYG: fund 20-session volatility
+- PASS UYG: UYG swing ranking (rank, usual, largest-window flag, span)
+- PASS UYG: XLF 20-session volatility
+- PASS UYG: XLF 20-day average
+- PASS UYG: XLF 50-day average
+- PASS UYG: XLF 200-day average
+- PASS UYG: XLF swing ranking (rank, usual, largest-window flag, span)
+- PASS UYG: XLF four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS UYG: XLF newest completed date
+- PASS UYG: drag log gap
+- PASS UYG: drag percent = 1-exp(-D)
+- PASS UYG: recovery windows
+- PASS UYG: recovery row 20
+- PASS CURE: multiple = product of the chain
+- PASS CURE: underlying symbol
+- PASS CURE: fund 20-session volatility
+- PASS CURE: CURE swing ranking (rank, usual, largest-window flag, span)
+- PASS CURE: XLV 20-session volatility
+- PASS CURE: XLV 20-day average
+- PASS CURE: XLV 50-day average
+- PASS CURE: XLV 200-day average
+- PASS CURE: XLV swing ranking (rank, usual, largest-window flag, span)
+- PASS CURE: XLV four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS CURE: XLV newest completed date
+- PASS CURE: drag log gap
+- PASS CURE: drag percent = 1-exp(-D)
+- PASS CURE: recovery windows
+- PASS CURE: recovery row 20
+- PASS UGE: multiple = product of the chain
+- PASS UGE: underlying symbol
+- PASS UGE: fund 20-session volatility
+- PASS UGE: UGE swing ranking (rank, usual, largest-window flag, span)
+- PASS UGE: XLP 20-session volatility
+- PASS UGE: XLP 20-day average
+- PASS UGE: XLP 50-day average
+- PASS UGE: XLP 200-day average
+- PASS UGE: XLP swing ranking (rank, usual, largest-window flag, span)
+- PASS UGE: XLP four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS UGE: XLP newest completed date
+- PASS UGE: drag log gap
+- PASS UGE: drag percent = 1-exp(-D)
+- PASS UGE: recovery windows
+- PASS UGE: recovery row 20
+- PASS ERX: multiple = product of the chain
+- PASS ERX: underlying symbol
+- PASS ERX: fund 20-session volatility
+- PASS ERX: ERX swing ranking (rank, usual, largest-window flag, span)
+- PASS ERX: XLE 20-session volatility
+- PASS ERX: XLE 20-day average
+- PASS ERX: XLE 50-day average
+- PASS ERX: XLE 200-day average
+- PASS ERX: XLE swing ranking (rank, usual, largest-window flag, span)
+- PASS ERX: XLE four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS ERX: XLE newest completed date
+- PASS ERX: drag log gap
+- PASS ERX: drag percent = 1-exp(-D)
+- PASS ERX: recovery windows
+- PASS ERX: recovery row 20
+- PASS DIG: multiple = product of the chain
+- PASS DIG: underlying symbol
+- PASS DIG: fund 20-session volatility
+- PASS DIG: DIG swing ranking (rank, usual, largest-window flag, span)
+- PASS DIG: XLE 20-session volatility
+- PASS DIG: XLE 20-day average
+- PASS DIG: XLE 50-day average
+- PASS DIG: XLE 200-day average
+- PASS DIG: XLE swing ranking (rank, usual, largest-window flag, span)
+- PASS DIG: XLE four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS DIG: XLE newest completed date
+- PASS DIG: drag log gap
+- PASS DIG: drag percent = 1-exp(-D)
+- PASS DIG: recovery windows
+- PASS DIG: recovery row 20
+- PASS UTSL: multiple = product of the chain
+- PASS UTSL: underlying symbol
+- PASS UTSL: fund 20-session volatility
+- PASS UTSL: UTSL swing ranking (rank, usual, largest-window flag, span)
+- PASS UTSL: XLU 20-session volatility
+- PASS UTSL: XLU 20-day average
+- PASS UTSL: XLU 50-day average
+- PASS UTSL: XLU 200-day average
+- PASS UTSL: XLU swing ranking (rank, usual, largest-window flag, span)
+- PASS UTSL: XLU four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS UTSL: XLU newest completed date
+- PASS UTSL: drag log gap
+- PASS UTSL: drag percent = 1-exp(-D)
+- PASS UTSL: recovery windows
+- PASS UTSL: recovery row 20
+- PASS UTSL: recovery row 252
+- PASS DRN: multiple = product of the chain
+- PASS DRN: underlying symbol
+- PASS DRN: fund 20-session volatility
+- PASS DRN: DRN swing ranking (rank, usual, largest-window flag, span)
+- PASS DRN: XLRE 20-session volatility
+- PASS DRN: XLRE 20-day average
+- PASS DRN: XLRE 50-day average
+- PASS DRN: XLRE 200-day average
+- PASS DRN: XLRE swing ranking (rank, usual, largest-window flag, span)
+- PASS DRN: XLRE four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)
+- PASS DRN: XLRE newest completed date
+- PASS DRN: drag log gap
+- PASS DRN: drag percent = 1-exp(-D)
+- PASS DRN: recovery windows
+- PASS DRN: recovery row 20
+- PASS DRN: recovery row 252

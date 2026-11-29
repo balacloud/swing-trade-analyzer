@@ -418,3 +418,26 @@ Wrapped with `break-words`. Pre-existing and NOT fixed: the app's own tab strip 
 
 ### FIXED Day 136 (Low): three older backend tests could have marked NVDL and VFV.TO "last fetch failed" in the live provider_state.db
 They now redirect `attempt_log.DB_PATH` to a throwaway file; a guard test in `test_attempt_log.py` fails any test that uses the orchestrator without the redirect.
+
+
+## Day 137
+
+New Low/Info items (nothing Medium+ opened; resolved items none).
+
+### Low-Medium (Day 137): Tradier's behaviour on the 10 sector leveraged funds was not measured
+TECL ROM FAS UYG CURE UGE ERX DIG UTSL DRN were added to `providers/fallback_policy.NO_TRADIER` because `test_leveraged_tracking.py` requires every mapped fund there (the rule exists for Tradier's split errors on leveraged funds). Tradier is last in the chain anyway. Not tested: whether it actually mishandles these.
+
+### Info (Day 137): XLP, XLE, XLU, XLRE fail C4 in the data audit
+The audit's C4 (integrity) FAIL comes from Tradier's own bad OHLC rows (5-6 rows each); Alpaca, the source the app uses, is clean. Same pattern as other tickers. The 17 new audit tickers merged into `data_audit_latest.json` (134) without changing the original 117.
+
+### Low (Day 137): SPCL and GDXU.TO leverage multiples are unknown
+The user's own IBKR name for SPCL says "2X"; GDXU's name does not state it. Both stay `null` in `leveraged_underlyings.json` until the user confirms, so the Leveraged Fund Check and the Board show no drag for them (they say how to fix it).
+
+### Info (Day 137): the four trend rules are constants in `leveraged_check.py`
+Price above a rising 50-day, 20-day above 50-day, ADX above 25 with +DI above -DI, price above 200-day: the user's Reddit-notes rules, untested. Editable rules are a later item (user owns the rule list).
+
+### Info (Day 137): process facts
+macOS Python keeps bytecode in `~/Library/Caches/com.apple.python/...`, not `__pycache__`: delete the module's `.pyc` there before trusting a mutation result. IBKR `implied-vol-underlying` is returned only for funds that have options; quotes taken outside market hours show wide, stale bid-ask gaps (the Board says so).
+
+### Info (Day 137): the Leveraged Board generator and skill have no Opus review
+They live outside the stop hook's paths. Offered to the user at close.

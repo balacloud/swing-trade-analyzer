@@ -67,7 +67,7 @@ CATALOG = [
         'id': 'adx', 'name': 'ADX 14', 'kind': 'local_bars',
         'from_text': "this stock's daily high, low, close",
         'how': 'Wilder smoothing (pandas ewm, alpha 1/14) of +DM, -DM and true range; ADX is the smoothed DX. Completed days only (Day 126).',
-        'computed_in': ['py:backend:calculate_adx'],
+        'computed_in': ['py:backend:calculate_adx'],  # code lives in backend/indicators.py since Day 137 (backend.py re-exports it; leveraged_check.py uses it for the underlying)
         'consumers': ['Analyze: Technical Read'],
         'copies': {'live': ['backend/mean_reversion.py:calculate_adx (Mean Reversion gate; differs on tie bars)'],
                    'frozen': ['backend/backtest/gate5_combined.py', 'backend/backtest/nirmal_validation.py', 'backend/backtest/backtest_holistic.py',

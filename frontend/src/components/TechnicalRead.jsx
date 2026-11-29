@@ -306,6 +306,10 @@ export default function TechnicalRead({ ticker, technical, adxData, rsData, patt
         <div className="text-xs text-gray-400 mt-2" data-testid="technical-adx">
           Trend strength (ADX): {Number.isFinite(read.adx) ? <span className="font-mono text-gray-200">{read.adx.toFixed(1)}</span> : 'not available'}
           {Number.isFinite(read.adx) && ` · ${read.adx < ADX_NO_TREND_THRESHOLD ? 'below 20 usually means it is moving sideways right now' : '20 or more usually means the price is pushing in one direction'}`}
+          {/* Day 137: ADX shows strength only. +DI and -DI (already in the /api/sr ADX block) say which way, so the line cannot read as "trending up" in a downtrend. Placed AFTER the existing sentence: backend/audit_statements.py T4 matches that sentence. */}
+          {Number.isFinite(read.adx) && Number.isFinite(adxData?.di_plus) && Number.isFinite(adxData?.di_minus) && (
+            <span data-testid="technical-di"> · +DI {adxData.di_plus.toFixed(1)}, −DI {adxData.di_minus.toFixed(1)}{adxData.di_plus === adxData.di_minus ? ' (equal)' : adxData.di_plus > adxData.di_minus ? ' (+DI is higher: the upward moves are larger)' : ' (−DI is higher: the downward moves are larger)'}; ADX shows strength only, not direction</span>
+          )}
         </div>
       </div>
 

@@ -1454,6 +1454,8 @@ TOLERANCES = {
 
 ## Roadmap
 
+> **Day 137 (v4.75):** new Leveraged Fund Check card on the Analyze page for leveraged ETFs (the underlying's trend rules met, swing against its own history, daily-reset drag, recovery) and a separate Leveraged Board page with an IBKR-backed skill; removing the Scan Market tab stays parked (ROADMAP #31). Open: confirm two leverage multiples, editable trend rules (ROADMAP #32).
+>
 > **Day 137:** removing the Scan Market tab is parked as ROADMAP #31 (plan written, not built; the tab still works today).
 >
 > **Day 136 (v4.74):** the Data Sources tab now says whether a ticker's last provider check answered, failed or was never recorded, shows "no key" for a provider without a key, and every sentence on it was checked by a statement audit (0 wrong) and a rare-state page test. Open data items: Scan, Sectors and Context audit and the direct provider calls, a second Canada price source (ROADMAP #30).

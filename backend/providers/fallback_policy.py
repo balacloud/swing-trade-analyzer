@@ -13,6 +13,9 @@ NO_TRADIER = {t: SPLIT_ERRORS for t in (
     'AAPU', 'AMZU', 'AVGC', 'BRKU', 'COPZ', 'COTG', 'ELIL', 'GGLL', 'METU', 'MSFU', 'NFXL', 'NVDL', 'SOXL', 'TSLL', 'URAA',
     # US leveraged the classifier misses (hand-labelled in the audit universe)
     'QPUX', 'DRAL', 'SPCL', 'UBOT',
+    # US sector leveraged funds added Day 137 (plan LEVERAGED_FUND_CHECK_PLAN_DAY137.md). Same rule as the others (test_leveraged_tracking.py requires every mapped fund here);
+    # Tradier's split-error behaviour on these ten was NOT measured: Tradier is last in the chain anyway (alpaca, twelvedata, yfinance, tradier).
+    'TECL', 'ROM', 'FAS', 'UYG', 'CURE', 'UGE', 'ERX', 'DIG', 'UTSL', 'DRN',
     # Canadian leveraged (the orchestrator chain has no Canada rule, so Tradier can be asked for these too) and GDXU typed without a suffix
     'SOXL.NE', 'GDXU.TO', 'GDXU',
 )}

@@ -78,3 +78,19 @@ last_updated: Day 133 (2026-11-24)
 | Puppeteer headless "new" hangs here, so two new checks timed out in the full run | Default new browser scripts to headless 'shell'; re-run a hung check alone before calling it failed |
 
 - **Day 136 (Data Sources provenance):** plan, Opus review, three passes. What worked: the rare-state page test with planted payloads plus one real forced failure against throwaway databases; mutation checks (remove "no key" from the JSX and the rare-state test failed; disable the hook and the log tests failed).
+
+
+## Day 137 (second session of the day)
+
+| Miss | Habit that catches it |
+|---|---|
+| I counted the user's leveraged funds as 29 when the three lists hold 9 + 11 + 10 = 30 | Count from the source lists, not from memory; state the count with its parts |
+| The first card was correct but cluttered: seven equal-weight blocks, sentences instead of numbers, n/a cells | Before building a display, name the 2-3 questions the user will ask and give each one number; fold everything else; show a mock first |
+| A new route would have crashed on a missing `logger` and logged a traceback containing key text (the route test caught it) | Test the failure path with a message that contains a fake key and assert it appears nowhere |
+| Mutation checks "survived" because macOS Python keeps bytecode in `~/Library/Caches/com.apple.python`, not `__pycache__`; a second survivor was a replace that hit a docstring | Delete the module's cached `.pyc` and run with `-B`; assert the mutation applied to code, not text |
+| A Tailwind `grid` class overrode the `hidden` attribute, so a folded block showed open | Check computed display after toggling; pair `hidden` with a conditional class |
+| Page text "0 of 4" + "rules met" were separate elements with no space | Read `textContent` of the card, not just the look |
+| The first mutants missed new rank maths (current window counted, tie counted as max, median over others) until tests used an independent recomputation and an exact-tie fixture built from powers of two | For ranking code, test against separately written maths and build exact ties |
+| "Last 2 years" was written into a caption while real series span 5 to 15 months | Put the real span in the data and the words |
+
+- **Day 137 (Leveraged Fund Check):** what worked: two Opus reviews that ran the proposed maths on real saved bars (found the 99.79 vs 100 rank and the short-history captions), an audit that recomputes every number for all 31 funds with separate maths and fails when the formula is broken, and a published mock before the rebuild.

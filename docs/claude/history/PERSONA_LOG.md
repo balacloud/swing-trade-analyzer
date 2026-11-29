@@ -9,6 +9,8 @@ last_updated: Day 135 (2026-11-26)
 
 > Moved word for word from `PERSONA.md` on Day 133. `/sta-end` Step 5b adds new entries at the top of the list below.
 
+**Day 137 (leveraged funds):** the trader lens reframed a data display. The user holds 2-3 week positions in 2x/3x funds and does not enter sideways or choppy markets, but STA only showed the fund's own chart. The lens moved the question to the UNDERLYING (trend rules, swing rank against its own history, drag) and kept ADX as one line, never a gate: it is slow, shows strength not direction, and its 20/25 levels are untested conventions. It also confirmed "facts, not verdicts": the card shows counts of the user's own rules and positions on the fund's own history, and the "N normal days of room" stop line was dropped because daily ranges do not add up and it read as a verdict. Decision-fatigue test: a card must answer three questions at a glance (trend, how wild, what holding costs) and fold the rest.
+
 ## Feedback Log (append-only, most recent session first)
 
 ### Day 135

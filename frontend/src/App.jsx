@@ -38,7 +38,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { fetchFullAnalysisData, checkBackendHealth, fetchScanStrategies, fetchScanResults, clearBackendCache, clearMarketCache, fetchDataProvenance, fetchProviderCoverage, getCacheStatus, fetchSectorRotation, fetchMRSignal, fetchMRScan, fetchBreakoutBatch, fetchBreakout, fetchSupportResistance } from './services/api';
+import { fetchLeveragedCheck, fetchFullAnalysisData, checkBackendHealth, fetchScanStrategies, fetchScanResults, clearBackendCache, clearMarketCache, fetchDataProvenance, fetchProviderCoverage, getCacheStatus, fetchSectorRotation, fetchMRSignal, fetchMRScan, fetchBreakoutBatch, fetchBreakout, fetchSupportResistance } from './services/api';
 import { calculateScore } from './utils/scoringEngine';
 import { calculatePositionSize, loadSettings, saveSettings, getDefaultSettings, getVixPositionMultiplier } from './utils/positionSizing';
 import { runCategoricalAssessment } from './utils/categoricalAssessment';
@@ -50,6 +50,8 @@ import { signedPct } from './utils/liveQuote'; // Day 126: live price line
 import useLiveQuote from './hooks/useLiveQuote'; // Day 126: display-only live price
 import { planStatusFromSr } from './utils/planStatus'; // Day 133: is the Trade Setup plan already behind the live price?
 import DataSourcesTab from './components/DataSourcesTab'; // Day 126: Data Sources tab v2 (quality, identity, real chains)
+import LeveragedCheck from './components/LeveragedCheck'; // Day 137: leveraged fund facts (underlying trend, swings, drag, recovery)
+import { calculateRiskReward } from './utils/riskRewardCalc';
 import PullbackPlan from './components/PullbackPlan'; // Day 123: redesign Step 3, Trade Setup pullback plan
 import RegimeRead from './components/RegimeRead'; // Day 123: redesign Step 4
 import TechnicalRead from './components/TechnicalRead'; // Day 123: redesign Step 4
@@ -94,6 +96,8 @@ function App() {
   const [analysisResult, setAnalysisResult] = useState(null);
   const live = useLiveQuote(analysisResult?.ticker); // Day 126: display-only live price for the Analyze header + ruler
   const [srData, setSrData] = useState(null);
+  // Day 137: Leveraged Fund Check. Keyed by ticker so a quick switch can never show another fund's card.
+  const [levCheck, setLevCheck] = useState({ ticker: null, data: null, loading: false });
   const [patternsData, setPatternsData] = useState(null); // Day 44: Pattern detection
   const [earningsData, setEarningsData] = useState(null); // Day 49: v4.10 Earnings Calendar
   const [categoricalResult, setCategoricalResult] = useState(null); // Day 44: v4.5 Categorical Assessment
@@ -264,6 +268,17 @@ function App() {
         .finally(() => setProvenanceLoading(false));
     }
   }, [analysisResult, activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Day 137: one small request per analysed ticker. The route answers {applicable: false} instantly for tickers that are not
+  // mapped leveraged funds (no provider call), so the card shows only for mapped funds. A stale answer for another ticker is dropped.
+  useEffect(() => {
+    const t = analysisResult?.ticker;
+    if (!t) { setLevCheck({ ticker: null, data: null, loading: false }); return undefined; }
+    let alive = true;
+    setLevCheck({ ticker: t, data: null, loading: true });
+    fetchLeveragedCheck(t).then((data) => { if (alive) setLevCheck({ ticker: t, data, loading: false }); });
+    return () => { alive = false; };
+  }, [analysisResult?.ticker]);
 
   // Day 123 (Step 6): holding-period re-assessment effect removed with the selector.
 
@@ -1074,6 +1089,9 @@ function App() {
 
                 {/* Day 123 (Step 6): the fundamentals-unavailable banner moved into the Fundamentals card's "Can't check" state. */}
                 {/* Day 124: Market backdrop moved to the top of the page (above the stock header). */}
+                {levCheck.ticker === analysisResult.ticker && !levCheck.loading && (levCheck.data?.applicable || (levCheck.data?.error && rawAnalysisData?.stock?.instrumentClass === 'Leveraged ETF')) && (
+                  <LeveragedCheck data={levCheck.data} plan={calculateRiskReward(srData)} planVoid={planStatusFromSr(srData, live).void === true} />
+                )}
                 <TechnicalRead
                   ticker={analysisResult.ticker}
                   technical={categoricalResult?.technical}
@@ -2400,7 +2418,7 @@ function App() {
 
         {/* Footer */}
         <div className="mt-8 text-center text-gray-500 text-sm">
-          <p>v4.74 - Multi-Source Data Intelligence</p>
+          <p>v4.75 - Multi-Source Data Intelligence</p>
         </div>
       </div>
     </div>

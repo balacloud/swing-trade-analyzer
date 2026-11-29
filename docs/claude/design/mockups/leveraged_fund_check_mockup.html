@@ -1,0 +1,255 @@
+<title>Leveraged Fund Check Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: the card as it would sit in the STA Analyze page (dark app look), three tiles that each answer one question, one recovery line, one stop line, everything else folded away. Design notes sit below the card. */
+:root{
+  --bg:#0E141B; --surface:#17202A; --surface2:#1E2A36; --line:#2A3846; --ink:#E7EDF3; --muted:#8FA0B0; --faint:#5F7183;
+  --accent:#5BA8FF; --accent-soft:#17324F; --mark:#F2C14E;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#EEF2F6; --surface:#FFFFFF; --surface2:#F3F6F9; --line:#D5DDE5; --ink:#15202B; --muted:#52657A; --faint:#7C8D9E;
+  --accent:#1C6FD1; --accent-soft:#DCEAFB; --mark:#B9810A; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#EEF2F6; --surface:#FFFFFF; --surface2:#F3F6F9; --line:#D5DDE5; --ink:#15202B; --muted:#52657A; --faint:#7C8D9E;
+  --accent:#1C6FD1; --accent-soft:#DCEAFB; --mark:#B9810A; color-scheme:light}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.intro{display:flex;flex-direction:column;gap:6px;max-width:68ch}
+
+.states{display:flex;flex-wrap:wrap;gap:8px}
+.states button{font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px}
+.states button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.states button:focus-visible,.more:focus-visible,.fold button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* the card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.chead h3{font-size:1.1rem;font-weight:600}
+.chead .sub{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.exnote{font-size:.8rem;color:var(--mark);font-weight:600}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--surface2);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.q{font-size:.78rem;font-weight:600;color:var(--muted)}
+.big{font-family:var(--mono);font-size:2rem;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.big small{font-size:.95rem;font-weight:500;color:var(--muted);margin-left:4px}
+.cap{font-size:.84rem;color:var(--muted)}
+.cap b{color:var(--ink);font-weight:600}
+
+.chips{display:flex;flex-direction:column;gap:3px}
+.chip{display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted)}
+.chip .g{flex:none;width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;font-size:.68rem;font-weight:700;line-height:1}
+.chip.met{color:var(--ink)}
+.chip.met .g{background:var(--accent);color:var(--bg)}
+.chip.no .g{border:1.5px solid var(--faint);color:var(--faint)}
+
+.ruler{position:relative;height:30px;margin-top:2px}
+.ruler .track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:var(--line)}
+.ruler .fill{position:absolute;left:0;top:12px;height:6px;border-radius:3px;background:var(--accent);opacity:.35}
+.ruler .pin{position:absolute;top:5px;width:3px;height:20px;border-radius:2px;background:var(--mark);transform:translateX(-1.5px)}
+.ruler .usual{position:absolute;top:8px;width:2px;height:14px;background:var(--faint);transform:translateX(-1px)}
+.ruler .ends{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:space-between;font-size:.66rem;color:var(--faint)}
+
+.rec{display:flex;flex-direction:column;gap:8px}
+.recrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr);gap:10px 14px;align-items:center;background:var(--surface2);border-radius:10px;padding:12px 14px}
+.recrow .arrow{color:var(--faint);font-size:1.1rem}
+.recrow .l{display:flex;flex-direction:column;gap:2px}
+.recrow .k{font-size:.74rem;color:var(--muted)}
+.recrow .v{font-family:var(--mono);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.recrow .v small{font-size:.78rem;font-weight:500;color:var(--muted)}
+.recrow .pair{display:flex;gap:16px;flex-wrap:wrap}
+.extra{display:flex;flex-direction:column;gap:8px}
+.more{align-self:flex-start;background:none;border:none;color:var(--accent);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;padding:2px 0}
+
+.stop{display:flex;flex-direction:column;gap:6px;background:var(--surface2);border-radius:10px;padding:12px 14px}
+.stop .line{font-size:.95rem}
+.stop .line b{font-family:var(--mono);font-weight:600}
+.bars{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--faint)}
+.bars .bar{height:8px;border-radius:2px}
+.bars .one{background:var(--faint)}
+.bars .stopbar{background:var(--accent);opacity:.8}
+
+.fold{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.fold button{align-self:flex-start;background:none;border:none;color:var(--muted);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;padding:0}
+.det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;font-size:.84rem}
+.det div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding:3px 0}
+.det span:first-child{color:var(--muted)}
+.det span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.foot{font-size:.74rem;color:var(--faint)}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:.9rem}
+.note li::marker{color:var(--faint)}
+code{font-family:var(--mono);font-size:.82em;background:var(--surface2);border-radius:4px;padding:0 5px}
+
+@media (max-width:720px){
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .recrow{grid-template-columns:minmax(0,1fr)}
+  .recrow .arrow{display:none}
+  .notes{grid-template-columns:minmax(0,1fr)}
+  .det{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="intro">
+    <span class="eyebrow">STA mockup · Leveraged Fund Check, redesign v2</span>
+    <h1>Three questions, one look</h1>
+    <p class="muted">Same facts as today's card, with no verdict words. The numbers are real (Nov 27 closes from STA's saved bars), except the last state, which is made up to show what a different picture looks like. Tap a state, then try "other targets" and "all numbers".</p>
+  </div>
+
+  <div class="states" role="group" aria-label="Pick a fund state" id="states"></div>
+
+  <div class="card" id="card" aria-live="polite"></div>
+
+  <div class="notes">
+    <div class="note">
+      <h2>How this cuts the load</h2>
+      <ul>
+        <li><b>Three questions, three numbers.</b> Is the trend there, how wild is it, what does holding cost. Nothing else sits at the top.</li>
+        <li><b>Context instead of adjectives.</b> A ruler shows where today's swing sits against the last two years of the same fund. You see "worst in two years" without anyone saying it.</li>
+        <li><b>Your own rules, counted.</b> Four trend rules from your Reddit notes, shown as met or not met. A count, not a grade.</li>
+        <li><b>One recovery line.</b> The 20-day high is the default target. The other two sit behind a tap.</li>
+        <li><b>The stop next to a normal day.</b> Your stop as a multiple of a normal day's high-to-low range. Plain arithmetic: it is not a count of days the stop will survive.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h2>What was removed or folded</h2>
+      <ul>
+        <li>The intro sentence and the "facts, not tested" pill (one muted line at the bottom now).</li>
+        <li>Three averages written out in a sentence (now one count; the prices are under "all numbers").</li>
+        <li>The ADX paragraph and its "not direction" lecture (one of the four rules).</li>
+        <li>Every "n/a" cell. When something is unknown the card says so once, and says what you can do.</li>
+        <li>Two of three recovery rows, the footnotes, and the calendar note (all under "all numbers").</li>
+      </ul>
+      <h2 style="margin-top:6px">New data this needs</h2>
+      <ul>
+        <li>Where today's 20-day swing ranks among the last two years of 20-day windows, and the usual (median) swing. Both computed from bars STA already holds.</li>
+        <li>The stop as a multiple of the typical daily range. Both inputs already exist.</li>
+        <li>Updated after the Opus review: the swing ruler says the real span for young funds ("last 8 months"), and a void Trade Setup plan is said, not compared.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* All numbers below are from STA's saved bars on Nov 27, 2026 (SOXL.NE, GDXU.TO, NVDL) except EXAMPLE, which is invented. */
+var STATES = {
+  'SOXL.NE': {
+    sub:'3x of SOXX', example:false, mult:3, uSym:'SOXX', price:'9.10', uVol:6.2, uPct:100, uUsual:2.3, fVol:17.9, drag:15.9, hold:15,
+    rules:[['Price above a rising 50-day',false],['20-day above 50-day',false],['ADX above 25, +DI above −DI',false],['Price above 200-day',false]],
+    rec:[{lvl:'18.27',n:'20-day high',g:101,s:26,d:34},{lvl:'40.79',n:'60-day high',g:348,s:65,d:75},{lvl:'74.21',n:'1-year high',g:716,s:101,d:113}],
+    stop:null, range:null,
+    stopMsg:"No daily high and low in this fund's saved data (close only), so your stop can't be compared with its normal movement.",
+    det:[['SOXX close','134.07'],['SOXX 20 / 50 / 200-day','142.59 / 165.28 / 161.16'],['50-day rising','no'],['ADX, +DI, −DI','32.9, 20.8, 39.8'],['SOXX swing, last 20 / 60 days','6.2% / 4.2% a day'],['SOXL.NE swing, last 20 days','17.9% a day'],['Newest bars','Nov 27 (both)']]
+  },
+  'GDXU.TO': {
+    sub:'follows GDX · multiple not set', example:false, mult:null, uSym:'GDX', price:'23.87', uVol:4.4, uPct:98, uUsual:2.6, fVol:8.2, drag:null, hold:15,
+    rules:[['Price above a rising 50-day',false],['20-day above 50-day',false],['ADX above 25, +DI above −DI',false],['Price above 200-day',false]],
+    rec:[{lvl:'32.81',n:'20-day high',g:37,s:null,d:null},{lvl:'40.75',n:'60-day high',g:71,s:null,d:null},{lvl:'63.22',n:'1-year high',g:165,s:null,d:null}],
+    stop:20.6, range:6.7,
+    det:[['GDX close','79.18'],['GDX 20 / 50 / 200-day','79.47 / 84.34 / 88.50'],['50-day rising','no'],['ADX, +DI, −DI','24.1, 24.9, 37.4'],['GDX swing, last 20 days','4.4% a day'],['GDXU.TO swing, last 20 days','8.2% a day'],['Typical daily range','6.7%']]
+  },
+  'NVDL': {
+    sub:'2x of NVDA', example:false, mult:2, uSym:'NVDA', price:'13.80', uVol:8.5, uPct:100, uUsual:2.3, fVol:16.7, drag:10.2, hold:15,
+    rules:[['Price above a rising 50-day',false],['20-day above 50-day',false],['ADX above 25, +DI above −DI',false],['Price above 200-day',false]],
+    rec:[{lvl:'29.43',n:'20-day high',g:113,s:46,d:54},{lvl:'40.19',n:'60-day high',g:191,s:71,d:80},{lvl:'43.04',n:'1-year high',g:212,s:77,d:86}],
+    stop:null, range:11.2,
+    det:[['NVDA close','150.49'],['NVDA 20 / 50 / 200-day','169.32 / 202.28 / 202.43'],['50-day rising','no'],['ADX, +DI, −DI','47.2, 17.4, 39.8'],['NVDA swing, last 20 days','8.5% a day'],['NVDL swing, last 20 days','16.7% a day']]
+  },
+  'EXAMPLE': {
+    sub:'2x of a stock · invented numbers', example:true, mult:2, uSym:'XYZ', price:'40.00', uVol:1.8, uPct:34, uUsual:2.0, fVol:3.6, drag:1.9, hold:15,
+    rules:[['Price above a rising 50-day',true],['20-day above 50-day',true],['ADX above 25, +DI above −DI',true],['Price above 200-day',true]],
+    rec:[{lvl:'41.20',n:'20-day high',g:3,s:1.5,d:2.4}],
+    stop:7.2, range:3.4,
+    det:[['XYZ close','210.00'],['XYZ swing, last 20 days','1.8% a day'],['Fund swing, last 20 days','3.6% a day']]
+  }
+};
+var cur = 'SOXL.NE', openMore = false, openDet = false;
+function pctTxt(x){ return (x%1===0? x.toFixed(0): x.toFixed(1)) + '%'; }
+function rulesMet(s){ return s.rules.filter(function(r){return r[1];}).length; }
+function render(){
+  var s = STATES[cur], met = rulesMet(s), ex = s.example;
+  var h = '';
+  h += '<div class="chead"><h3>Leveraged Fund Check</h3><span class="sub">'+(ex?'EXAMPLE':cur)+' · '+s.sub+'</span></div>';
+  if (ex) h += '<div class="exnote">Made-up numbers, shown only to contrast with the real states.</div>';
+  // tiles
+  h += '<div class="tiles">';
+  h += '<div class="tile"><div class="q">1 · Is the trend there? ('+s.uSym+')</div><div class="big">'+met+' of 4<small>rules met</small></div><div class="chips">';
+  s.rules.forEach(function(r){ h += '<div class="chip '+(r[1]?'met':'no')+'"><span class="g" aria-hidden="true">'+(r[1]?'✓':'✕')+'</span><span>'+r[0]+(r[1]?'':' <span class="sr" style="position:absolute;left:-9999px">not met</span>')+'</span></div>'; });
+  h += '</div></div>';
+  // swings tile
+  var pos = Math.max(2, Math.min(98, s.uPct));
+  var usualPos = 50;
+  h += '<div class="tile"><div class="q">2 · How wild is it? ('+s.uSym+')</div><div class="big">'+s.uVol.toFixed(1)+'%<small>a day</small></div>';
+  h += '<div class="ruler" role="img" aria-label="Swing rank against the last two years: higher than '+s.uPct+' percent of 20-day windows"><div class="track"></div><div class="fill" style="width:'+pos+'%"></div><div class="usual" style="left:'+usualPos+'%"></div><div class="pin" style="left:'+pos+'%"></div><div class="ends"><span>calmest in 2 yrs</span><span>wildest</span></div></div>';
+  h += '<div class="cap">'+(s.uPct>=99?'<b>Wilder than every</b> 20-day stretch in the last 2 years.':'<b>Wilder than '+s.uPct+'%</b> of 20-day stretches in the last 2 years.')+' Usual: '+s.uUsual.toFixed(1)+'% (grey tick). The fund moves '+s.fVol.toFixed(1)+'% a day.</div></div>';
+  // cost tile
+  h += '<div class="tile"><div class="q">3 · What does holding cost?</div>';
+  if (s.drag!=null){
+    h += '<div class="big">−'+s.drag.toFixed(1)+'%<small>in '+s.hold+' sessions</small></div><div class="cap">The fund ends this much lower than a smooth path would give, because it resets every day. Only if swings stay like the last 20 sessions. Rough estimate.</div>';
+  } else {
+    h += '<div class="big">—</div><div class="cap">This fund’s leverage multiple isn’t set (2x or 3x?), so the cost can’t be worked out. Add it to the map and this fills in.</div>';
+  }
+  h += '</div></div>';
+  // recovery
+  var first = s.rec[0], more = s.rec.slice(1);
+  function row(r){
+    var right;
+    if (r.s!=null) right = '<div class="pair"><div class="l"><span class="k">'+s.uSym+', smooth path</span><span class="v">+'+pctTxt(r.s)+'</span></div><div class="l"><span class="k">'+s.uSym+', with drag</span><span class="v">+'+pctTxt(r.d)+'</span></div></div>';
+    else right = '<div class="cap">'+s.uSym+' move: needs the leverage multiple</div>';
+    return '<div class="recrow"><div class="l"><span class="k">Back to '+r.lvl+(r.n?' ('+r.n+')':'')+'</span><span class="v">fund +'+r.g+'%</span></div><span class="arrow" aria-hidden="true">→</span>'+right+'</div>';
+  }
+  h += '<div class="rec"><div class="q">Getting back from '+s.price+'</div>'+row(first);
+  if (more.length){
+    h += openMore ? '<div class="extra">'+more.map(row).join('')+'</div>' : '';
+    h += '<button class="more" id="more" aria-expanded="'+openMore+'">'+(openMore?'Hide other targets':'Other targets ('+more.length+') ▾')+'</button>';
+  }
+  h += '</div>';
+  // stop
+  h += '<div class="stop"><div class="q">Your stop vs normal movement</div>';
+  if (s.stop!=null && s.range!=null){
+    var d = s.stop/s.range;
+    h += '<div class="line">The stop is <b>'+s.stop.toFixed(1)+'%</b> below the buy price. A normal day\u2019s high-to-low range is <b>'+s.range.toFixed(1)+'%</b>. That is <b>'+d.toFixed(1)+' times</b> a normal day\u2019s range.</div>';
+    h += '<div class="bars" aria-hidden="true"><span class="bar one" style="width:'+Math.round(s.range*5)+'px"></span><span>1 normal day</span><span class="bar stopbar" style="width:'+Math.round(s.stop*5)+'px"></span><span>your stop</span></div>';
+  } else if (s.range!=null){
+    h += '<div class="line">A normal day\u2019s high-to-low range is <b>'+s.range.toFixed(1)+'%</b>. There is no Trade Setup stop to compare it with.</div>';
+  } else {
+    h += '<div class="line">'+s.stopMsg+'</div>';
+  }
+  h += '</div>';
+  // fold
+  h += '<div class="fold"><button id="det" aria-expanded="'+openDet+'">'+(openDet?'Hide all numbers':'All numbers ▾')+'</button>';
+  if (openDet) h += '<div class="det">'+s.det.map(function(d){return '<div><span>'+d[0]+'</span><span>'+d[1]+'</span></div>';}).join('')+'</div>';
+  h += '<div class="foot">Rules of thumb from your Reddit notes, not tested by STA. Closing prices, split-adjusted. Swing = typical size of a daily move.</div></div>';
+  document.getElementById('card').innerHTML = h;
+  var m = document.getElementById('more'); if (m) m.onclick = function(){ openMore=!openMore; render(); var b=document.getElementById('more'); if(b) b.focus(); };
+  document.getElementById('det').onclick = function(){ openDet=!openDet; render(); document.getElementById('det').focus(); };
+}
+function buttons(){
+  var box = document.getElementById('states'); box.innerHTML = '';
+  Object.keys(STATES).forEach(function(k){
+    var b = document.createElement('button'); b.type='button'; b.id='st-'+k.replace(/\W/g,''); b.textContent = k==='EXAMPLE' ? 'Example (made up)' : k; b.setAttribute('aria-pressed', String(k===cur));
+    b.onclick = function(){ cur=k; openMore=false; openDet=false; buttons(); render(); };
+    box.appendChild(b);
+  });
+}
+buttons(); render();
+</script>

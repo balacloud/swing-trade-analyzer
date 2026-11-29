@@ -85,6 +85,7 @@ function captureKey(url, ticker) {
   if (p === `/api/quote/${ticker}`) return 'quote'; // Day 126: A13 compares the live price line to it
   if (p === `/api/sr/${ticker}`) return 'sr'; // Day 126: A10 compares the plan and level rows to this payload
   if (p === `/api/provenance/${ticker}`) return 'provenance'; // Day 126: A11 compares the Data Sources tab to it
+  if (p === `/api/leveraged/${ticker}`) return 'leveraged';   // Day 137: A19 compares the Leveraged Fund Check card to it
   if (p === '/api/health') return 'health';                   // Day 126: A11 compares the source chain to providers.chains
   return null;
 }
@@ -157,6 +158,8 @@ async function extractDom(page) {
         sizeBtn: !!q('size-this-plan'),
         staleNote: text(q('key-levels-stale-note')),
       },
+      levCard: text(q('card-leveraged-check')),         // Day 137 (A19): Leveraged Fund Check card (null when absent)
+      levTechDi: text(q('technical-di')),               // Day 137 (A19): +DI/-DI after the ADX sentence
       noteIntegrity: text(q('data-note-integrity')),   // Day 135 (A17): thin-data note under the header price
       noteTracking: text(q('data-note-tracking')),     // Day 135 (A17): leveraged fund's measured comparison
       freshText: text(q('price-freshness')),   // Day 135 (A16): the saved-prices line under the header price
@@ -217,7 +220,8 @@ async function verifyTicker(page, ticker, index, total, helpers) {
   console.log(`\n${label}: analyzing...`);
   const api = { spy: { status: null, body: null }, qqq: { status: null, body: null }, vix: { status: null, body: null },
     stock: { status: null, body: null }, earnings: { status: null, body: null }, sr: { status: null, body: null },
-    provenance: { status: null, body: null }, health: { status: null, body: null }, quote: { status: null, body: null } };
+    provenance: { status: null, body: null }, health: { status: null, body: null }, quote: { status: null, body: null },
+    leveraged: { status: null, body: null } };
   let recording = false;
   const pending = [];
   const onResponse = (res) => {

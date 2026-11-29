@@ -38,6 +38,7 @@ const API = {
     indicators: [{ name: 'SMA 50 / 200' }, { name: 'RSI 14' }], indicators_error: null,
     quality: { state: 'ok', level: 'PASS', checks: { freshness: { level: 'PASS' }, integrity: { level: 'PASS' }, history: { level: 'PASS' }, jumps: { level: 'PASS' } } } } },
   health: { status: 200, body: { providers: { chains: { ohlcv: ['twelvedata', 'yfinance', 'tradier'] } } } },
+  leveraged: { status: 200, body: { applicable: false, ticker: 'AAPL' } },
   quote: { status: 200, body: { available: true, ticker: 'AAPL', session: 'regular', price: 520.10, change: -3.78, change_pct: -0.72,
     last_trade_at: '2026-11-16T14:51:00-05:00', age_minutes: 1.0, last_close: { price: 523.88, date: '2026-11-13' }, source: 'tradier' } },
   earnings: { status: 200, body: { has_upcoming: false, earnings_date: '2027-01-29', days_until: 78 } },
@@ -86,6 +87,8 @@ const DOM = {
     nowRow: { price: 520.10, name: 'Now', index: 1 }, ladderOrder: [528.10, 520.10, 510.00, 450.00] },
   freshText: '',
   noteIntegrity: '',
+  levCard: '',
+  levTechDi: '',
   noteTracking: '',
   live: { priceText: 'Now $520.10', changeText: ' (\u22120.74%)', statusText: ' \u00b7 Live \u00b7 last trade 2:51pm ET', closeText: 'Last close $523.88 \u00b7 Nov 13', tickCount: 0, timingNote: 'Last close $523.88 \u00b7 Nov 13' },
   ds: { present: true, error: false, symbol: 'AAPL', exchange: 'NasdaqGS', currency: 'USD', cls: 'Stock', dataFrom: 'Twelve Data', attempt: 'Prices: last provider check answered by Twelve Data at 6:54 AM ET.', verdict: 'PASS',
@@ -362,6 +365,43 @@ mustFail('A14', '/api/sr was not captured', null, a => { a.sr = { status: null, 
 mustPass('A14', 'a failed (non-200) answer is left to the error-banner checks', null, a => { a.sr = { status: 500, body: { error: 'x' } }; });
 mustPass('A14', 'both answers are valid with real prices');
 
+
+
+// ---------- A19 Leveraged Fund Check card (Day 137, v2 redesign) ----------
+const A19_BODY = { applicable: true, ticker: 'SOXL.NE', multiple: 3, hold_sessions: 15, vol_window: 20,
+  fund: { symbol: 'SOXL.NE', vol: 17.86, close: 9.1, vol_rank: { rank_pct: 98.7, median_pct: 7.2, is_max: false } },
+  underlying: { symbol: 'SOXX', vol: 6.2, adx: 32.9, di_plus: 20.8, di_minus: 39.8,
+    checklist: [{ id: 'a', met: false }, { id: 'b', met: true }, { id: 'c', met: false }, { id: 'd', met: false }],
+    vol_rank: { rank_pct: 100, median_pct: 2.27, is_max: true } },
+  drag: { percent: 15.9, sigma_pct: 6.198 },
+  recovery: [{ window: 20, level: 18.27, gain_pct: 100.76, smooth_underlying_pct: 26.15, with_drag_underlying_pct: 33.63 }, { window: 60, level: 40.79, gain_pct: 348.2, smooth_underlying_pct: 64.88, with_drag_underlying_pct: 74.66 }] };
+const A19_API = (a) => { a.leveraged.body = JSON.parse(JSON.stringify(A19_BODY)); };
+const A19_CARD = 'Leveraged Fund Check SOXL.NE 3x of SOXX 1 of 4 rules met 6.2% a day Wilder than every other 20-day stretch in the last 2 years. Usual: 2.3% (grey tick). The fund moves 17.9% a day. \u221215.9% in 15 sessions The fund ends this much lower ... because it resets every day. Back to 18.27 (20-day high) fund +101% SOXX, smooth path +26% Back to 40.79 (60-day high) fund +348% +65% SOXX ADX, +DI, \u2212DI 32.9, 20.8, 39.8 Rules of thumb from your Reddit notes, not tested by STA.';
+mustPass('A19', 'ordinary stock: not applicable, no card', null);
+mustPass('A19', 'leveraged fund: the card quotes the API numbers (folds closed, hidden text still in the page)', d => { d.levCard = A19_CARD; }, A19_API);
+mustFail('A19', 'leveraged fund but no card on the page', null, A19_API);
+mustFail('A19', 'a card on an ordinary stock', d => { d.levCard = A19_CARD; });
+mustFail('A19', 'card says 3 of 4 rules met but the checklist has 1', d => { d.levCard = A19_CARD.replace('1 of 4 rules met', '3 of 4 rules met'); }, A19_API);
+mustFail('A19', 'card shows a different underlying swing', d => { d.levCard = A19_CARD.replace('6.2% a day', '4.0% a day'); }, A19_API);
+mustFail('A19', 'card says "every" but the window is not the largest', d => { d.levCard = A19_CARD; }, a => { A19_API(a); a.leveraged.body.underlying.vol_rank.is_max = false; a.leveraged.body.underlying.vol_rank.rank_pct = 99.7; });
+mustPass('A19', 'not the largest window: "Wilder than 99%" (floored)', d => { d.levCard = A19_CARD.replace('Wilder than every other 20-day stretch', 'Wilder than 99% of the other 20-day stretches'); }, a => { A19_API(a); a.leveraged.body.underlying.vol_rank.is_max = false; a.leveraged.body.underlying.vol_rank.rank_pct = 99.7; });
+mustFail('A19', 'card shows a different usual swing', d => { d.levCard = A19_CARD.replace('Usual: 2.3%', 'Usual: 3.1%'); }, A19_API);
+mustFail('A19', 'cost with a plain hyphen instead of U+2212', d => { d.levCard = A19_CARD.replace('\u221215.9%', '-15.9%'); }, A19_API);
+mustFail('A19', 'card shows a different cost', d => { d.levCard = A19_CARD.replace('\u221215.9%', '\u221210.0%'); }, A19_API);
+mustFail('A19', 'the folded second recovery row is missing', d => { d.levCard = A19_CARD.replace('Back to 40.79 (60-day high) fund +348% +65%', ''); }, A19_API);
+mustFail('A19', 'underlying ADX numbers missing from the details', d => { d.levCard = A19_CARD.replace('32.9, 20.8, 39.8', ''); }, A19_API);
+mustFail('A19', 'card prints NaN', d => { d.levCard = A19_CARD + ' NaN'; }, A19_API);
+mustFail('A19', 'old "days of room" wording is back', d => { d.levCard = A19_CARD + ' 3.1 days of room'; }, A19_API);
+mustFail('A19', 'the not-tested footer is missing', d => { d.levCard = A19_CARD.replace('not tested by STA', 'by STA'); }, A19_API);
+mustFail('A19', 'cost sentence shown without a cost number', d => { d.levCard = A19_CARD; }, a => { A19_API(a); a.leveraged.body.drag = { percent: null }; });
+mustPass('A19', 'no ranking available: the card says so', d => { d.levCard = A19_CARD.replace(/Wilder than every other 20-day stretch in the last 2 years\. Usual: 2\.3% \(grey tick\)\./, 'Not enough history to rank this swing against its past.'); }, a => { A19_API(a); a.leveraged.body.underlying.vol_rank = null; });
+mustFail('A19', 'every rule unknown but a count is shown', d => { d.levCard = A19_CARD; }, a => { A19_API(a); a.leveraged.body.underlying.checklist = [{ met: null }, { met: null }, { met: null }, { met: null }]; });
+mustPass('A19', 'no underlying (QPUX shape): the fund swing and its ranking drive tile 2', d => { d.levCard = 'Leveraged Fund Check QPUX no underlying matched 17.9% a day Wilder than 98% of the other 20-day stretches in the last 2 years. Usual: 7.2% (grey tick). Back to 18.27 (20-day high) fund +101% +26% Rules of thumb, not tested by STA.'; }, a => { A19_API(a); const b = a.leveraged.body; b.ticker = 'QPUX'; b.underlying = { symbol: null }; b.drag = { percent: null }; b.multiple = 2; b.recovery = b.recovery.slice(0, 1); });
+mustPass('A19', 'route failing: card absent', null, a => { a.leveraged = { status: 500, body: { error: 'boom' } }; });
+mustPass('A19', 'route failing: an "unavailable" card is allowed', d => { d.levCard = 'Leveraged fund check unavailable: Leveraged check failed: boom'; }, a => { a.leveraged = { status: 500, body: { error: 'boom' } }; });
+mustFail('A19', 'route failing but a stale full card shown', d => { d.levCard = A19_CARD; }, a => { a.leveraged = { status: 500, body: { error: 'boom' } }; });
+mustPass('A19', '+DI/-DI line equals /api/sr', d => { d.levCard = A19_CARD; d.levTechDi = '\u00b7 +DI 20.8, \u2212DI 39.8 (\u2212DI is higher)'; }, a => { A19_API(a); a.sr.body.meta.adx = { adx: 32.9, di_plus: 20.8, di_minus: 39.8 }; });
+mustFail('A19', '+DI/-DI line differs from /api/sr', d => { d.levCard = A19_CARD; d.levTechDi = '\u00b7 +DI 25.0, \u2212DI 10.0'; }, a => { A19_API(a); a.sr.body.meta.adx = { adx: 32.9, di_plus: 20.8, di_minus: 39.8 }; });
 
 // ---------- A18 Data Sources provider-check line (Day 136) ----------
 mustPass('A18', 'the line equals the attempt block (time masked)', null);

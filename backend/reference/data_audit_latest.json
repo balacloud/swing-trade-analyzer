@@ -1503,7 +1503,243 @@
     "level": "WARN",
     "line": "C6: yfinance: 501 bars from 2024-11-25; starts 5 days after alpaca (2024-11-20, 504 bars); starts 5 days after twelvedata (2024-11-20, 504 bars)"
    }
+  },
+  "TECL": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLK",
+    "multiple": 3,
+    "basis": "measured",
+    "twin": false,
+    "corr": 1.0,
+    "beta": 2.96,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "ROM": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLK",
+    "multiple": 2,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.999,
+    "beta": 1.99,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "FAS": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLF",
+    "multiple": 3,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.999,
+    "beta": 2.97,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "UYG": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLF",
+    "multiple": 2,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.998,
+    "beta": 2.0,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "CURE": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLV",
+    "multiple": 3,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.999,
+    "beta": 2.97,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "UGE": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLP",
+    "multiple": 2,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.992,
+    "beta": 1.99,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "ERX": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLE",
+    "multiple": 2,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.999,
+    "beta": 1.99,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "DIG": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLE",
+    "multiple": 2,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.999,
+    "beta": 1.99,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "UTSL": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLU",
+    "multiple": 3,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.998,
+    "beta": 2.97,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "DRN": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   },
+   "tracking": {
+    "reference": "XLRE",
+    "multiple": 3,
+    "basis": "measured",
+    "twin": false,
+    "corr": 0.998,
+    "beta": 2.97,
+    "n": 503,
+    "date": "2026-11-29"
+   }
+  },
+  "XLK": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C6: yfinance: 500 bars from 2024-11-29; starts 7 days after alpaca (2024-11-22, 504 bars); starts 7 days after twelvedata (2024-11-22, 504 bars)"
+   }
+  },
+  "XLF": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C4: tradier: flat zero-volume 0%; bad OHLC rows 1; zero-volume in last 5: 0"
+   }
+  },
+  "XLV": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "WARN",
+    "line": "C4: tradier: flat zero-volume 0%; bad OHLC rows 2; zero-volume in last 5: 0"
+   }
+  },
+  "XLP": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "FAIL",
+    "line": "C4: tradier: flat zero-volume 0%; bad OHLC rows 6; zero-volume in last 5: 0"
+   }
+  },
+  "XLE": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "FAIL",
+    "line": "C4: tradier: flat zero-volume 0%; bad OHLC rows 5; zero-volume in last 5: 0"
+   }
+  },
+  "XLU": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "FAIL",
+    "line": "C4: tradier: flat zero-volume 0%; bad OHLC rows 5; zero-volume in last 5: 0"
+   }
+  },
+  "XLRE": {
+   "truth_free": {
+    "date": "2026-11-29",
+    "report": "docs/test/DataSources_20261129/REPORT_day137sector.md",
+    "level": "FAIL",
+    "line": "C4: tradier: flat zero-volume 0%; bad OHLC rows 6; zero-volume in last 5: 0"
+   }
   }
  },
- "updated": "2026-11-24T17:00-05:00"
+ "updated": "2026-11-29T09:30-05:00"
 }

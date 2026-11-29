@@ -17,11 +17,12 @@
 // Day 126: A11 added with the Data Sources tab v2 (8 -> 9 checks).
 // Day 126: A12 added with the entry-timing ruler (9 -> 10 checks); A13 with the live price line (10 -> 11).
 // Day 127: A14 added (11 -> 12 checks) after /api/sr answered with NaN (invalid JSON) for 15 tickers and the runner only warned.
+// Day 137: A19 added (16 -> 17 checks): the Leveraged Fund Check card equals /api/leveraged; plan LEVERAGED_FUND_CHECK_PLAN_DAY137.md.
 // Day 136: A18 added (15 -> 16 checks): the Data Sources tab's provider-check line equals /api/provenance `attempt`; plan DATA_SOURCES_PROVENANCE_PLAN_DAY136.md.
 // Day 135: A17 added (14 -> 15 checks): the thin-data and leveraged-comparison lines; plan DATA_NOTES_PLAN_DAY135.md.
 // Day 135: A16 added (13 -> 14 checks): the saved-prices line under the header price; plan STALE_PRICE_AND_LEVERAGED_PLAN_DAY135.md.
 // Day 133: A15 added (12 -> 13 checks) with the Trade Setup live-price note (plan behind the live price); plan PLAN_VOID_BELOW_SUPPORT_PLAN_DAY133.md.
-const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18'];
+const CHECK_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19'];
 const NAMES = {
   A1: 'Card order (backdrop first)',
   A2: 'Removed elements absent',
@@ -39,6 +40,7 @@ const NAMES = {
   A16: 'Saved or far-behind prices are said so under the header price',
   A17: 'Thin-data and leveraged-comparison notes match /api/stock',
   A18: 'Data Sources provider-check line matches /api/provenance',
+  A19: 'Leveraged Fund Check card matches /api/leveraged',
 };
 const ORDER = ['card-market-backdrop', 'card-stock-header', 'card-technical-read', 'card-mr-read', 'card-trade-setup', 'card-fundamentals', 'card-breakout'];
 // A6 measures each card's BODY: the text below its title row and subtitle, which carry
@@ -556,11 +558,71 @@ function checkA17(dom, api) {
   return result('A17', problems.length === 0, `notes shown exactly when /api/stock has them (${what})`, problems.join('; ') || `shown: ${what}`);
 }
 
+// A19 (Day 137, redesigned v2): the Leveraged Fund Check card shows exactly what /api/leveraged says. Expected strings are derived HERE from the raw API numbers
+// (1-decimal percents, whole-percent gains, a floored rank, U+2212 on the cost), not from utils/leveragedCheck.js, so a bug in either place shows as a mismatch.
+// Folded parts (other recovery rows, "All numbers") are in the page with the `hidden` attribute, so this reads them with both folds closed.
+// {applicable:false} or a failed route: no card (an "unavailable" card is allowed for a failed route).
+function checkA19(dom, api) {
+  const card = norm(dom.levCard);
+  const lv = api.leveraged;
+  if (!lv || lv.status == null) return result('A19', false, '/api/leveraged captured', '/api/leveraged response not captured (the page asks for it on every ticker)');
+  if (!ok(lv)) return result('A19', !card || /unavailable/.test(card), 'with /api/leveraged failing the card is absent or says unavailable', card ? card.slice(0, 80) : 'no card');
+  const b = lv.body;
+  if (b.applicable !== true) return result('A19', !card, 'not a mapped leveraged fund: no card', card ? `unexpected card: ${card.slice(0, 80)}` : 'no card');
+  if (!card) return result('A19', false, 'mapped leveraged fund: card shown', 'card missing');
+  const problems = [];
+  const f1 = (x) => `${x.toFixed(1)}%`;
+  const MINUS = '\u2212';
+  const u = b.underlying || {}, fnd = b.fund || {};
+  if (u.symbol && !card.includes(u.symbol)) problems.push(`underlying ${u.symbol} not named`);
+  // tile 1: the count of the user's rules that are met (derived from the raw checklist)
+  if (Array.isArray(u.checklist) && u.checklist.length) {
+    const unk = u.checklist.filter(r => r.met === null).length;
+    const metN = u.checklist.filter(r => r.met === true).length;
+    if (unk < u.checklist.length && !card.includes(`${metN} of ${u.checklist.length} rules met`)) problems.push(`trend count "${metN} of ${u.checklist.length} rules met" missing`);
+    if (unk === u.checklist.length && /\d of 4 rules met/.test(card)) problems.push('a rules-met count shown although every rule is unknown');
+  }
+  // tile 2: the swing, its rank caption and the usual swing
+  const sw = Number.isFinite(u.vol) ? u.vol : (!u.symbol ? fnd.vol : null);
+  const rk = Number.isFinite(u.vol) ? u.vol_rank : (!u.symbol ? fnd.vol_rank : null);
+  if (Number.isFinite(sw) && !card.includes(f1(sw))) problems.push(`swing ${f1(sw)} missing`);
+  if (rk && Number.isFinite(rk.rank_pct) && Number.isFinite(rk.median_pct)) {
+    if (rk.is_max === true && !card.includes('Wilder than every other 20-day stretch')) problems.push('largest-window caption missing');
+    if (rk.is_max !== true && !card.includes(`Wilder than ${Math.floor(rk.rank_pct)}% of the other 20-day stretches`)) problems.push(`rank caption "Wilder than ${Math.floor(rk.rank_pct)}%" missing`);
+    if (rk.is_max !== true && card.includes('Wilder than every other')) problems.push('"every" shown although the window is not the largest');
+    if (!card.includes(`Usual: ${f1(rk.median_pct)}`)) problems.push(`usual swing ${f1(rk.median_pct)} missing`);
+  } else if (Number.isFinite(sw) && !card.includes('Not enough history to rank')) problems.push('no ranking available but the card does not say so');
+  if (Number.isFinite(fnd.vol) && u.symbol && !card.includes(f1(fnd.vol))) problems.push(`fund swing ${f1(fnd.vol)} missing`);
+  // tile 3: the cost
+  const dg = b.drag || {};
+  if (Number.isFinite(dg.percent) && Number.isFinite(b.multiple) && b.multiple > 1) { if (!card.includes(`${MINUS}${f1(dg.percent)}`)) problems.push(`cost ${MINUS}${f1(dg.percent)} missing`); }
+  else if (/resets every day/.test(card)) problems.push('cost sentence shown without a cost number');
+  // recovery: every row, folded or not
+  for (const r of (b.recovery || [])) {
+    if (!Number.isFinite(r.level) || !Number.isFinite(r.gain_pct)) continue;
+    if (!card.includes(r.level.toFixed(2)) || !card.includes(`fund +${r.gain_pct.toFixed(0)}%`)) problems.push(`recovery row ${r.window} (${r.level.toFixed(2)}, fund +${r.gain_pct.toFixed(0)}%) missing`);
+    if (Number.isFinite(r.smooth_underlying_pct) && !card.includes(`+${r.smooth_underlying_pct.toFixed(0)}%`)) problems.push(`recovery row ${r.window}: smooth move missing`);
+  }
+  // the underlying's ADX row (the only underlying ADX on the page, labelled with the symbol)
+  if (u.symbol && Number.isFinite(u.adx) && !card.includes(`${u.symbol} ADX, +DI, ${MINUS}DI`)) problems.push('underlying ADX row label missing');
+  if (u.symbol && Number.isFinite(u.adx) && !card.includes(`${u.adx.toFixed(1)}, ${Number.isFinite(u.di_plus) ? u.di_plus.toFixed(1) : '\u2014'}, ${Number.isFinite(u.di_minus) ? u.di_minus.toFixed(1) : '\u2014'}`)) problems.push(`underlying ADX numbers ${u.adx.toFixed(1)} missing`);
+  if (/NaN|Infinity|undefined/.test(card)) problems.push('NaN/undefined printed');
+  if (/\b(too choppy|avoid|should buy|days of room)\b/i.test(card)) problems.push('verdict wording on the card');
+  if (!/not tested/.test(card)) problems.push('the "not tested" footer is missing');
+  // the +DI/-DI text on the Technical Read must equal the /api/sr ADX block when both exist
+  const m = api.sr && api.sr.body && api.sr.body.meta && api.sr.body.meta.adx;
+  const di = norm(dom.levTechDi);
+  if (m && Number.isFinite(m.di_plus) && Number.isFinite(m.di_minus)) {
+    if (!di.includes(`+DI ${m.di_plus.toFixed(1)}`) || !di.includes(`${m.di_minus.toFixed(1)}`)) problems.push(`Technical Read +DI/-DI line does not match /api/sr (${m.di_plus}/${m.di_minus})`);
+  }
+  return result('A19', problems.length === 0, `card equals /api/leveraged (${b.ticker}, underlying ${u.symbol || 'none'})`, problems.join('; ') || 'matches');
+}
+
 function runChecks(dom, api, helpers) {
   const d = dom || {};
   const a = api || {};
   if (d.error) return CHECK_IDS.map(id => result(id, false, 'analysis loads', `error banner: ${norm(d.error).slice(0, 120)}`));
-  const fns = { A1: checkA1, A2: checkA2, A3: checkA3, A4: checkA4, A5: checkA5, A6: checkA6, A9: checkA9, A10: checkA10, A11: checkA11, A12: checkA12, A13: checkA13, A14: checkA14, A15: checkA15, A16: checkA16, A17: checkA17, A18: checkA18 };
+  const fns = { A1: checkA1, A2: checkA2, A3: checkA3, A4: checkA4, A5: checkA5, A6: checkA6, A9: checkA9, A10: checkA10, A11: checkA11, A12: checkA12, A13: checkA13, A14: checkA14, A15: checkA15, A16: checkA16, A17: checkA17, A18: checkA18, A19: checkA19 };
   return CHECK_IDS.map(id => {
     try { return fns[id](d, a, helpers || {}); }
     catch (err) { return result(id, false, 'check runs', `check threw: ${err.message}`); }

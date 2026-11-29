@@ -1083,3 +1083,8 @@ Priority closed this session, row text word for word (the number stays cited in 
 No priority row closed whole. Partly closed (row text stays in ROADMAP): the per-ticker provenance part of #16 (the HIGH item) and the Data Sources tab part of #20.
 
 *Closed by:* `backend/providers/attempt_log.py`, `/api/provenance` `attempt` blocks, `utils/dataSourcesView.js` `describeAttempt`, `backend/audit_data_sources_tab.py`, `frontend/scripts/test_data_sources_rare_states.js`; plan `docs/claude/design/DATA_SOURCES_PROVENANCE_PLAN_DAY136.md`.
+
+
+## Day 137
+
+No priority row closed. Added #31 (Scan tab removal, parked) and #32 (Leveraged Fund Check and Board follow-ups); #20 notes the audit universe growth.

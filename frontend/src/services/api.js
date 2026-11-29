@@ -1083,3 +1083,23 @@ export async function fetchLiveQuote(ticker, signal) {
     return { available: false, reason: 'cannot reach the server', ticker: ticker.toUpperCase() };
   }
 }
+
+/**
+ * Leveraged Fund Check (Day 137, plan LEVERAGED_FUND_CHECK_PLAN_DAY137.md). GET /api/leveraged/<ticker>.
+ * Returns the payload WHOLE (a field list here would drop new backend fields, the Day 135 api.js lesson) or `{error}` on failure.
+ * `{applicable: false}` means the ticker is not a mapped leveraged fund: callers show nothing.
+ */
+export async function fetchLeveragedCheck(ticker) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/leveraged/${encodeURIComponent(String(ticker || '').toUpperCase())}`);
+    if (!response.ok) {
+      let reason = `HTTP ${response.status}`;
+      try { reason = (await response.json()).error || reason; } catch (e) { /* body was not JSON */ }
+      return { error: `Leveraged check failed: ${reason}` };
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching leveraged check:', error);
+    return { error: `Leveraged check failed: ${error.message}` };
+  }
+}

@@ -1,5 +1,5 @@
 {
- "_about": "Which price each leveraged fund copies, and the multiple it is meant to give (Day 135, plan STALE_PRICE_AND_LEVERAGED_PLAN_DAY135.md). Used ONLY by the audit's C10 (facts, never a grade, never a trade signal). Underlyings marked 'measured' were identified by daily-return correlation on 2026-11-25 saved bars (corr 0.987-0.999, beta near the multiple); they are NOT confirmed against the fund prospectus. The audit measures corr and beta again at run time; nothing measured is frozen here.",
+ "_about": "Which price each leveraged fund copies, and the multiple it is meant to give (Day 135, plan STALE_PRICE_AND_LEVERAGED_PLAN_DAY135.md). Used by the audit's C11 (facts, never a grade, never a trade signal) and, since Day 137, by backend/leveraged_check.py (the Analyze page's Leveraged Fund Check card: it walks fund -> reference while the reference is itself a key here). Underlyings marked 'measured' were identified by daily-return correlation on 2026-11-25 saved bars (corr 0.987-0.999, beta near the multiple); they are NOT confirmed against the fund prospectus. The audit measures corr and beta again at run time; nothing measured is frozen here. Day 137: ten sector funds (TECL ROM FAS UYG CURE UGE ERX DIG UTSL DRN) added, measured the same way against XLK/XLF/XLV/XLP/XLE/XLU/XLRE (corr 0.992-1.000, beta within 0.04 of the multiple); VGT, IYW, IYF, IYE and VNQ fit slightly worse and were not used. Adding a fund here also requires adding it to providers/fallback_policy.NO_TRADIER (test_leveraged_tracking.py).",
  "NVDL":  {"reference": "NVDA",  "multiple": 2, "basis": "stock"},
  "AAPU":  {"reference": "AAPL",  "multiple": 2, "basis": "stock"},
  "MSFU":  {"reference": "MSFT",  "multiple": 2, "basis": "stock"},
@@ -20,5 +20,15 @@
  "SOXL.NE": {"reference": "SOXL", "multiple": 1, "basis": "measured", "twin": true, "note": "BetaPro 3x semiconductors in CAD vs Direxion SOXL (also 3x): about 1x each other"},
  "GDXU.TO": {"reference": "GDX", "multiple": null, "basis": "measured", "note": "declared multiple unknown; CAD listing with different close times, so facts only (corr and beta)"},
  "QPUX":  {"reference": null, "multiple": 2, "basis": "none", "note": "no matching price in the universe (best is QTUM, corr 0.70)"},
- "SPCL":  {"reference": null, "multiple": null, "basis": "none", "note": "no matching price in the universe"}
+ "SPCL":  {"reference": null, "multiple": null, "basis": "none", "note": "no matching price in the universe"},
+ "TECL": {"reference": "XLK", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 1.0, beta 2.96 on 2026-11-29 saved bars)"},
+ "ROM": {"reference": "XLK", "multiple": 2, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 1.99 on 2026-11-29 saved bars)"},
+ "FAS": {"reference": "XLF", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 2.97 on 2026-11-29 saved bars)"},
+ "UYG": {"reference": "XLF", "multiple": 2, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.998, beta 2.0 on 2026-11-29 saved bars)"},
+ "CURE": {"reference": "XLV", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 2.97 on 2026-11-29 saved bars)"},
+ "UGE": {"reference": "XLP", "multiple": 2, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.992, beta 1.99 on 2026-11-29 saved bars)"},
+ "ERX": {"reference": "XLE", "multiple": 2, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 1.99 on 2026-11-29 saved bars)"},
+ "DIG": {"reference": "XLE", "multiple": 2, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 1.99 on 2026-11-29 saved bars)"},
+ "UTSL": {"reference": "XLU", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.998, beta 2.97 on 2026-11-29 saved bars)"},
+ "DRN": {"reference": "XLRE", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.998, beta 2.97 on 2026-11-29 saved bars)"}
 }

@@ -1,0 +1,277 @@
+<title>Leveraged Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: one sentence, one picture (rules met against swing rank), then one compact row per fund. Dark-first, light under prefers-color-scheme. */
+:root{
+  --bg:#0E141B; --surface:#17202A; --surface2:#1E2A36; --line:#2A3846; --ink:#E7EDF3; --muted:#8FA0B0; --faint:#5F7183;
+  --accent:#5BA8FF; --accent-soft:#17324F; --mark:#F2C14E; --warn:#E3B358; --warn-soft:#352914;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#EEF2F6; --surface:#FFFFFF; --surface2:#F3F6F9; --line:#D5DDE5; --ink:#15202B; --muted:#52657A; --faint:#7C8D9E;
+  --accent:#1C6FD1; --accent-soft:#DCEAFB; --mark:#B9810A; --warn:#946209; --warn-soft:#F6EBD2; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#EEF2F6; --surface:#FFFFFF; --surface2:#F3F6F9; --line:#D5DDE5; --ink:#15202B; --muted:#52657A; --faint:#7C8D9E;
+  --accent:#1C6FD1; --accent-soft:#DCEAFB; --mark:#B9810A; --warn:#946209; --warn-soft:#F6EBD2; color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:26px 64px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2{margin:0;text-wrap:balance} h1{font-size:1.5rem;font-weight:700;letter-spacing:-.01em} h2{font-size:1rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.top{display:flex;flex-direction:column;gap:8px}
+.sentence{font-size:1.25rem;font-weight:600;max-width:56ch}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.86rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{margin-bottom:2px}
+.hint{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+svg text{font-family:var(--sans);fill:var(--muted);font-size:11px}
+svg .dot{fill:var(--accent);fill-opacity:.8;stroke:var(--surface);stroke-width:1.2;cursor:pointer}
+svg .dot.sel{fill:var(--mark);fill-opacity:1;stroke:var(--ink);stroke-width:1.6}
+svg .lab{fill:var(--ink);font-size:11px;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ctl .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl .lbl{font-size:.74rem;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.btn{font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:4px 12px}
+.btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.btn:focus-visible,.row .hd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.colhead,.row .hd{display:grid;grid-template-columns:1.25fr .9fr .95fr 1.35fr .7fr 1.1fr 1.15fr;gap:12px;align-items:center}
+.colhead{padding:0 14px;font-size:.7rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.row.sel{border-color:var(--mark)}
+.row .hd{width:100%;text-align:left;background:none;border:none;color:inherit;font:inherit;padding:12px 14px;cursor:pointer}
+.sym{font-weight:700;font-size:1rem} .sub{font-size:.74rem;color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{font-family:var(--mono);font-weight:600;font-size:1.05rem}
+.cell small{display:block;font-size:.72rem;color:var(--muted);font-weight:400;font-family:var(--sans)}
+.sq{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.sq i{width:9px;height:9px;border-radius:2px;border:1.5px solid var(--faint);display:inline-block}
+.sq i.y{background:var(--accent);border-color:var(--accent)} .sq i.u{border-style:dotted}
+.ruler{position:relative;height:16px;margin-top:3px}
+.ruler .t{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:var(--line)}
+.ruler .f{position:absolute;left:0;top:6px;height:4px;border-radius:2px;background:var(--accent);opacity:.4}
+.ruler .u{position:absolute;top:3px;width:2px;height:10px;background:var(--faint);left:50%}
+.ruler .p{position:absolute;top:1px;width:3px;height:14px;border-radius:2px;background:var(--mark);transform:translateX(-1.5px)}
+.det{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.det[hidden]{display:none}
+.det ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 20px}
+.det li{display:flex;gap:7px;align-items:center;color:var(--muted)} .det li.y{color:var(--ink)}
+.det .g{width:15px;height:15px;border-radius:50%;display:inline-grid;place-items:center;font-size:.66rem;font-weight:700;flex:none}
+.det li.y .g{background:var(--accent);color:var(--bg)} .det li.n .g{border:1.5px solid var(--faint);color:var(--faint)} .det li.u .g{border:1.5px dotted var(--faint);color:var(--faint)}
+.foot{font-size:.78rem;color:var(--faint);display:flex;flex-direction:column;gap:4px}
+.dash{color:var(--faint)}
+@media (max-width:820px){
+  .colhead{display:none}
+  .row .hd{grid-template-columns:1fr 1fr;gap:10px 14px}
+  .row .hd .cell::before{content:attr(data-l);display:block;font-size:.66rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:1px}
+  .det ul{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1>Leveraged Board</h1>
+    <p class="sentence" id="sentence"></p>
+    <div id="banners" class="top"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Where your funds sit</h2>
+    <p class="hint">Across: how many of your 4 trend rules the underlying meets. Up: how wild its swing is against its own last 2 years. Calm and rules met is the bottom right. Tap a dot to find its row.</p>
+    <svg id="plot" viewBox="0 0 760 330" role="img" aria-label="Each fund by trend rules met and swing rank" style="width:100%;height:auto;display:block"></svg>
+    <p class="hint" id="unplotted" style="margin-top:6px"></p>
+  </div>
+
+  <div class="panel">
+    <div class="ctl">
+      <div class="grp" id="sorts"><span class="lbl">Sort</span></div>
+      <div class="grp" id="lists"><span class="lbl">Show</span></div>
+    </div>
+  </div>
+
+  <div class="colhead" aria-hidden="true">
+    <span>Fund</span><span>Price today</span><span>Trend rules</span><span>Swing of the underlying</span><span>Drag</span><span>Options expect / moved</span><span>Getting in and out</span>
+  </div>
+  <div class="rows" id="rows"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+var DATA = {"generated_epoch": 1795970792.337847, "funds": [{"order": 0, "list": "AI_Leveraged", "symbol": "QPUX", "sta_ticker": "QPUX", "conid": "866508540", "ibkr": {"last": 3.23, "ts": 1795814825.0, "is_close": false, "change_pct": 14.54, "bid": 3.23, "ask": 3.32, "spread_pct": 2.748091603053431, "volume": 265286.26, "iv_daily_pct": 22.355961931871096, "iv_annual_pct": 354.88989354814817}, "sta": {"state": "ok", "multiple": 2.0, "underlying": null, "own": true, "und_error": null, "fund_error": null, "rules_met": null, "rules_unknown": null, "rules_total": null, "checklist": [], "swing": 13.616537202226853, "fund_swing": 13.616537202226853, "rank_pct": 86.08414239482201, "rank_max": false, "usual": 11.361002188808133, "span_days": 477.0, "drag_pct": null, "hold": 15.0, "range_pct": 14.434907134935951, "recovery": {"level": 6.32, "window": 20, "gain_pct": 91.51515151515153, "smooth": 38.38899938765059, "drag": null}, "notes": ["no underlying matched for this fund"]}}, {"order": 1, "list": "AI_Leveraged", "symbol": "DRAL", "sta_ticker": "DRAL", "conid": "895506712", "ibkr": {"last": 3.52, "ts": 1795815605.0, "is_close": false, "change_pct": 14.66, "bid": 3.52, "ask": 3.55, "spread_pct": 0.8486562942008431, "volume": 200663.244194, "iv_daily_pct": 12.211899324894267, "iv_annual_pct": 193.85789189656677}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "DRAM", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 1, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": null}], "swing": 8.17280117136436, "fund_swing": 15.208440043330395, "rank_pct": 100.0, "rank_max": true, "usual": 5.708994698569512, "span_days": 239.0, "drag_pct": 9.533631078957628, "hold": 15.0, "range_pct": 10.686621190156439, "recovery": {"level": 6.885, "window": 20, "gain_pct": 93.94366197183099, "smooth": 39.26365712985962, "drag": 46.41791431411455}, "notes": []}}, {"order": 2, "list": "AI_Leveraged", "symbol": "SPCL", "sta_ticker": "SPCL", "conid": "871422657", "ibkr": {"last": 7.72, "ts": 1795808024.0, "is_close": false, "change_pct": -0.64, "bid": 6.08, "ask": 8.73, "spread_pct": 35.78663065496286, "volume": 42684.88, "iv_daily_pct": 12.837143373074616, "iv_annual_pct": 203.78333345781772}, "sta": {"state": "ok", "multiple": null, "underlying": null, "own": true, "und_error": null, "fund_error": null, "rules_met": null, "rules_unknown": null, "rules_total": null, "checklist": [], "swing": 12.386069385504706, "fund_swing": 12.386069385504706, "rank_pct": 85.91549295774648, "rank_max": false, "usual": 7.519146284652324, "span_days": 233.0, "drag_pct": null, "hold": 15.0, "range_pct": 13.30955265401356, "recovery": {"level": 13.6223, "window": 20, "gain_pct": 59.511709601873555, "smooth": null, "drag": null}, "notes": ["no underlying matched for this fund", "leverage multiple not known: drag and implied underlying moves are skipped"]}}, {"order": 3, "list": "AI_Leveraged", "symbol": "UBOT", "sta_ticker": "UBOT", "conid": "416854785", "ibkr": {"last": 15.49, "ts": 1795802400.0, "is_close": false, "change_pct": 7.12, "bid": 13.91, "ask": 15.66, "spread_pct": 11.836320595197837, "volume": 7047.47, "iv_daily_pct": 3.926756389020221, "iv_annual_pct": 62.335325186889044}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "BOTZ", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 3.1571740971346705, "fund_swing": 6.264163951116741, "rank_pct": 96.48033126293996, "rank_max": false, "usual": 1.492545268418208, "span_days": 735.0, "drag_pct": 1.4840401911914158, "hold": 15.0, "range_pct": 2.79390862829245, "recovery": {"level": 18.63, "window": 20, "gain_pct": 20.271142672692054, "smooth": 9.66820080255355, "drag": 10.491131773106277}, "notes": []}}, {"order": 4, "list": "AI_Leveraged", "symbol": "URAA", "sta_ticker": "URAA", "conid": "712146384", "ibkr": {"last": 10.58, "ts": 1795816749.0, "is_close": false, "change_pct": 10.44, "bid": 10.5, "ask": 10.59, "spread_pct": 0.8534850640113785, "volume": 104680.71, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "URA", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 3.7527199080488627, "fund_swing": 7.20288407223964, "rank_pct": 92.96066252587993, "rank_max": false, "usual": 2.957319523519047, "span_days": 735.0, "drag_pct": 2.0902803590372, "hold": 15.0, "range_pct": 6.816572874592852, "recovery": {"level": 14.91, "window": 20, "gain_pct": 40.793201133144485, "smooth": 18.656310887008654, "drag": 19.916222196556}, "notes": []}}, {"order": 5, "list": "AI_Leveraged", "symbol": "COPZ", "sta_ticker": "COPZ", "conid": "854950287", "ibkr": {"last": 7.25, "ts": null, "is_close": true, "change_pct": null, "bid": null, "ask": null, "spread_pct": null, "volume": 0.0, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "COPX", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 3.9641869077614604, "fund_swing": 7.7729016374251145, "rank_pct": 93.37474120082815, "rank_max": false, "usual": 2.3466253655542584, "span_days": 735.0, "drag_pct": 2.3296513400194674, "hold": 15.0, "range_pct": 4.339753981999552, "recovery": {"level": 12.24, "window": 20, "gain_pct": 68.82758620689656, "smooth": 29.93367008089034, "drag": 31.474139367628883}, "notes": []}}, {"order": 6, "list": "AI_Leveraged", "symbol": "GDXU", "sta_ticker": "GDXU.TO", "conid": "393460407", "ibkr": {"last": 23.87, "ts": 1795813199.0, "is_close": false, "change_pct": 10.82, "bid": 23.83, "ask": 23.9, "spread_pct": 0.293316572386341, "volume": 573312.0, "iv_daily_pct": 5.262075547046205, "iv_annual_pct": 83.53285966511052}, "sta": {"state": "ok", "multiple": null, "underlying": "GDX", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 4.404050125160351, "fund_swing": 8.200244357551014, "rank_pct": 97.72256728778468, "rank_max": false, "usual": 2.5721231461470935, "span_days": 735.0, "drag_pct": null, "hold": 15.0, "range_pct": 6.651242539439147, "recovery": {"level": 32.810001373291016, "window": 20, "gain_pct": 37.45287063150657, "smooth": null, "drag": null}, "notes": ["leverage multiple not known: drag and implied underlying moves are skipped"]}}, {"order": 7, "list": "AI_Leveraged", "symbol": "SOXL", "sta_ticker": "SOXL.NE", "conid": "805995437", "ibkr": {"last": 9.1, "ts": 1795813197.0, "is_close": false, "change_pct": 3.41, "bid": 8.76, "ask": 9.18, "spread_pct": 4.682274247491638, "volume": 3635936.0, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 3.0, "underlying": "SOXX", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 6.198438102980505, "fund_swing": 17.85762671040471, "rank_pct": 100.0, "rank_max": true, "usual": 2.270057919517025, "span_days": 735.0, "drag_pct": 15.877225842421494, "hold": 15.0, "range_pct": null, "recovery": {"level": 18.268800735473633, "window": 20, "gain_pct": 100.7560436225286, "smooth": 26.150664572850424, "drag": 33.63442439832176}, "notes": []}}, {"order": 8, "list": "AI_Leveraged", "symbol": "AVGC", "sta_ticker": "AVGC", "conid": "896724329", "ibkr": {"last": 14.48, "ts": 1795790212.0, "is_close": false, "change_pct": 5.16, "bid": 7.2, "ask": 21.58, "spread_pct": 99.93050729673384, "volume": 493.21, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "AVGO", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 5.198144965306663, "fund_swing": 10.312876138834216, "rank_pct": 93.58178053830227, "rank_max": false, "usual": 2.7069106554875946, "span_days": 735.0, "drag_pct": 3.972066858556833, "hold": 15.0, "range_pct": 5.6866758041337295, "recovery": {"level": 20.998, "window": 20, "gain_pct": 42.770695223525436, "smooth": 19.486691821108447, "drag": 21.93285604791764}, "notes": []}}, {"order": 9, "list": "Rotation_4_Single_Stock_2X", "symbol": "NVDL", "sta_ticker": "NVDL", "conid": "602261424", "ibkr": {"last": 13.62, "ts": 1795816799.0, "is_close": false, "change_pct": 0.37, "bid": 13.62, "ask": 13.63, "spread_pct": 0.0733944954128555, "volume": 39957047.4, "iv_daily_pct": 7.981926623285675, "iv_annual_pct": 126.70915697027661}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "NVDA", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 8.489483799675204, "fund_swing": 16.692499211437102, "rank_pct": 100.0, "rank_max": true, "usual": 2.3408187796891333, "span_days": 735.0, "drag_pct": 10.246844707692082, "hold": 15.0, "range_pct": 11.173520777567278, "recovery": {"level": 29.43, "window": 20, "gain_pct": 113.26086956521739, "smooth": 46.03454028592597, "drag": 54.145455429910626}, "notes": []}}, {"order": 10, "list": "Rotation_4_Single_Stock_2X", "symbol": "AAPU", "sta_ticker": "AAPU", "conid": "578561419", "ibkr": {"last": 50.15, "ts": 1795811480.0, "is_close": false, "change_pct": 1.52, "bid": 49.75, "ask": 50.4, "spread_pct": 1.2980529206190685, "volume": 261418.23, "iv_daily_pct": 2.759918745706875, "iv_annual_pct": 43.81235183931423}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "AAPL", "own": false, "und_error": null, "fund_error": null, "rules_met": 3, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 1.7520251992565599, "fund_swing": 3.533797011753893, "rank_pct": 66.45962732919256, "rank_max": false, "usual": 1.5068820467399815, "span_days": 735.0, "drag_pct": 0.45938045021844953, "hold": 15.0, "range_pct": 4.127136038091774, "recovery": null, "notes": []}}, {"order": 11, "list": "Rotation_4_Single_Stock_2X", "symbol": "MSFU", "sta_ticker": "MSFU", "conid": "583996502", "ibkr": {"last": 35.75, "ts": 1795816624.0, "is_close": false, "change_pct": 2.26, "bid": 35.75, "ask": 36.1, "spread_pct": 0.9742519137091202, "volume": 497681.77, "iv_daily_pct": 4.157805068237265, "iv_annual_pct": 66.00310926263847}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "MSFT", "own": false, "und_error": null, "fund_error": null, "rules_met": 1, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 2.391703606812195, "fund_swing": 4.83553112084441, "rank_pct": 86.12836438923395, "rank_max": false, "usual": 1.4025141609417753, "span_days": 735.0, "drag_pct": 0.8543662905914795, "hold": 15.0, "range_pct": 5.68116781377343, "recovery": {"level": 45.4, "window": 20, "gain_pct": 28.284826222096626, "smooth": 13.262891638036777, "drag": 13.749854185006495}, "notes": []}}, {"order": 12, "list": "Rotation_4_Single_Stock_2X", "symbol": "METU", "sta_ticker": "METU", "conid": "707923160", "ibkr": {"last": 21.95, "ts": 1795815513.0, "is_close": false, "change_pct": 6.14, "bid": 21.8, "ask": 22.22, "spread_pct": 1.9082235347569205, "volume": 1953604.29, "iv_daily_pct": 5.339697434104235, "iv_annual_pct": 84.76506892181706}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "META", "own": false, "und_error": null, "fund_error": null, "rules_met": 1, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 3.052237024002063, "fund_swing": 6.1002954852098625, "rank_pct": 80.95238095238095, "rank_max": false, "usual": 2.305573028274798, "span_days": 735.0, "drag_pct": 1.3877040003700492, "hold": 15.0, "range_pct": 5.59257447932152, "recovery": {"level": 23.28, "window": 20, "gain_pct": 5.722070844686655, "smooth": 2.8212384892764453, "drag": 3.5421778249398628}, "notes": []}}, {"order": 13, "list": "Rotation_4_Single_Stock_2X", "symbol": "GGLL", "sta_ticker": "GGLL", "conid": "583996488", "ibkr": {"last": 60.69, "ts": 1795816771.0, "is_close": false, "change_pct": 2.02, "bid": 60.6, "ask": 60.9, "spread_pct": 0.49382716049382247, "volume": 1103384.2, "iv_daily_pct": 4.6955476877973155, "iv_annual_pct": 74.53950870693633}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "GOOGL", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 2.3655146489431784, "fund_swing": 4.727054109619773, "rank_pct": 78.05383022774328, "rank_max": false, "usual": 1.8641811078472028, "span_days": 735.0, "drag_pct": 0.8358362347992032, "hold": 15.0, "range_pct": 5.800112733247159, "recovery": {"level": 72.1, "window": 20, "gain_pct": 19.64819117158978, "smooth": 9.383815608886948, "drag": 9.843836172807219}, "notes": []}}, {"order": 14, "list": "Rotation_4_Single_Stock_2X", "symbol": "NFXL", "sta_ticker": "NFXL", "conid": "733168177", "ibkr": {"last": 10.17, "ts": 1795815930.0, "is_close": false, "change_pct": 4.63, "bid": 10.07, "ask": 10.18, "spread_pct": 1.0864197530864141, "volume": 1011721.72, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "NFLX", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 2.1143399892263446, "fund_swing": 4.238356993144777, "rank_pct": 57.55693581780539, "rank_max": false, "usual": 1.9951198506202323, "span_days": 735.0, "drag_pct": 0.6683217681481946, "hold": 15.0, "range_pct": 5.427758278824898, "recovery": {"level": 12.31, "window": 20, "gain_pct": 20.450097847358116, "smooth": 9.74975983908033, "drag": 10.118349161236173}, "notes": []}}, {"order": 15, "list": "Rotation_4_Single_Stock_2X", "symbol": "AMZU", "sta_ticker": "AMZU", "conid": "583996487", "ibkr": {"last": 34.19, "ts": 1795813897.0, "is_close": false, "change_pct": 8.78, "bid": 34.0, "ask": 34.5, "spread_pct": 1.4598540145985401, "volume": 668397.01, "iv_daily_pct": 5.460265260059852, "iv_annual_pct": 86.67902382338275}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "AMZN", "own": false, "und_error": null, "fund_error": null, "rules_met": 2, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 2.853531574344039, "fund_swing": 5.653449624263303, "rank_pct": 88.81987577639751, "rank_max": false, "usual": 1.7249331674124329, "span_days": 735.0, "drag_pct": 1.2139675971088448, "hold": 15.0, "range_pct": 5.6346879146439255, "recovery": {"level": 39.06, "window": 20, "gain_pct": 15.255237533195643, "smooth": 7.356992102608606, "drag": 8.014625336393678}, "notes": []}}, {"order": 16, "list": "Rotation_4_Single_Stock_2X", "symbol": "TSLL", "sta_ticker": "TSLL", "conid": "578561429", "ibkr": {"last": 10.55, "ts": 1795816799.0, "is_close": false, "change_pct": 9.67, "bid": 10.54, "ask": 10.55, "spread_pct": 0.09483167377905702, "volume": 30771621.0, "iv_daily_pct": 6.277059313376175, "iv_annual_pct": 99.64522744797128}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "TSLA", "own": false, "und_error": null, "fund_error": null, "rules_met": 3, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 4.617643560983446, "fund_swing": 9.266116158167472, "rank_pct": 89.23395445134575, "rank_max": false, "usual": 3.0267681450090387, "span_days": 735.0, "drag_pct": 3.1477871410150127, "hold": 15.0, "range_pct": 8.246329571794508, "recovery": {"level": 11.39, "window": 20, "gain_pct": 7.048872180451138, "smooth": 3.4644248910953523, "drag": 5.132326259888265}, "notes": []}}, {"order": 17, "list": "Rotation_4_Single_Stock_2X", "symbol": "BRKU", "sta_ticker": "BRKU", "conid": "747569063", "ibkr": {"last": 29.07, "ts": 1795811286.0, "is_close": false, "change_pct": -0.89, "bid": 28.97, "ask": 29.75, "spread_pct": 2.656675749318805, "volume": 15884.28, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "BRK-B", "own": false, "und_error": null, "fund_error": null, "rules_met": 4, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.2500587871118063, "fund_swing": 2.53119674398023, "rank_pct": 83.02277432712215, "rank_max": false, "usual": 0.8858428364766558, "span_days": 735.0, "drag_pct": 0.234122550321747, "hold": 15.0, "range_pct": 2.698867834925742, "recovery": {"level": 30.81, "window": 20, "gain_pct": 4.369918699186992, "smooth": 2.1615968449920864, "drag": 2.2813989168233295}, "notes": []}}, {"order": 18, "list": "Rotation_4_Single_Stock_2X", "symbol": "ELIL", "sta_ticker": "ELIL", "conid": "771551303", "ibkr": {"last": 38.5, "ts": 1795804614.0, "is_close": false, "change_pct": -0.67, "bid": 37.9, "ask": 40.04, "spread_pct": 5.491403643828588, "volume": 6831.6, "iv_daily_pct": 4.290817689136476, "iv_annual_pct": 68.11461915943183}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "LLY", "own": false, "und_error": null, "fund_error": null, "rules_met": 4, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.91516854760009, "fund_swing": 3.802683490185097, "rank_pct": 41.821946169772254, "rank_max": false, "usual": 2.0304561419858933, "span_days": 735.0, "drag_pct": 0.548669863313056, "hold": 15.0, "range_pct": 5.368052186384623, "recovery": {"level": 41.85, "window": 20, "gain_pct": 8.393573569062385, "smooth": 4.112234424712247, "drag": 4.399031369261497}, "notes": []}}, {"order": 19, "list": "Rotation_4_Single_Stock_2X", "symbol": "COTG", "sta_ticker": "COTG", "conid": "815036792", "ibkr": {"last": 17.47, "ts": 1795802149.0, "is_close": false, "change_pct": 1.93, "bid": 17.02, "ask": 17.62, "spread_pct": 3.464203233256359, "volume": 22352.89, "iv_daily_pct": null, "iv_annual_pct": null}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "COST", "own": false, "und_error": null, "fund_error": null, "rules_met": 4, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.322010813853158, "fund_swing": 2.68376656141919, "rank_pct": 68.32298136645963, "rank_max": false, "usual": 1.1661553615328903, "span_days": 735.0, "drag_pct": 0.26181355770755754, "hold": 15.0, "range_pct": 3.111997271276337, "recovery": {"level": 17.7023, "window": 252, "gain_pct": 1.6608185791157304, "smooth": 0.8269897294944206, "drag": 0.9592388352629211}, "notes": []}}, {"order": 20, "list": "Rotation_2_Sector_Leverage", "symbol": "TECL", "sta_ticker": "TECL", "conid": "56539091", "ibkr": {"last": 111.0, "ts": 1795815797.0, "is_close": false, "change_pct": 7.52, "bid": 111.0, "ask": 111.7, "spread_pct": 0.628648405927259, "volume": 644462.72, "iv_daily_pct": 7.066226962195551, "iv_annual_pct": 112.17287549705304}, "sta": {"state": "ok", "multiple": 3.0, "underlying": "XLK", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 3.7857104984258636, "fund_swing": 11.146197870110765, "rank_pct": 96.48033126293996, "rank_max": false, "usual": 1.4055970557449875, "span_days": 735.0, "drag_pct": 6.245658971024737, "hold": 15.0, "range_pct": 9.48085571932708, "recovery": {"level": 173.11, "window": 20, "gain_pct": 55.46475078581052, "smooth": 15.84500474120869, "drag": 18.362332904667444}, "notes": []}}, {"order": 21, "list": "Rotation_2_Sector_Leverage", "symbol": "ROM", "sta_ticker": "ROM", "conid": "42808840", "ibkr": {"last": 33.55, "ts": 1795809523.0, "is_close": false, "change_pct": 4.32, "bid": 29.1, "ask": 40.0, "spread_pct": 31.54848046309696, "volume": 174462.03, "iv_daily_pct": 4.943393153986498, "iv_annual_pct": 78.473933509605}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "XLK", "own": false, "und_error": null, "fund_error": null, "rules_met": 0, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 3.7857104984258636, "fund_swing": 7.402892950379501, "rank_pct": 96.48033126293996, "rank_max": false, "usual": 1.4055970557449875, "span_days": 735.0, "drag_pct": 2.126798367083804, "hold": 15.0, "range_pct": 5.902946171628052, "recovery": {"level": 44.0, "window": 20, "gain_pct": 29.946839929119907, "smooth": 13.994227892959522, "drag": 15.226126787509031}, "notes": []}}, {"order": 22, "list": "Rotation_2_Sector_Leverage", "symbol": "FAS", "sta_ticker": "FAS", "conid": "97276826", "ibkr": {"last": 168.69, "ts": 1795814782.0, "is_close": false, "change_pct": 4.82, "bid": 165.5, "ask": 169.85, "spread_pct": 2.5943044580289216, "volume": 195006.08, "iv_daily_pct": 3.5150388986400922, "iv_annual_pct": 55.79951264712035}, "sta": {"state": "ok", "multiple": 3.0, "underlying": "XLF", "own": false, "und_error": null, "fund_error": null, "rules_met": 3, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.5306851958399754, "fund_swing": 4.466372355287171, "rank_pct": 94.61697722567288, "rank_max": false, "usual": 0.8705423936420555, "span_days": 735.0, "drag_pct": 1.0488099528499273, "hold": 15.0, "range_pct": 4.80644352117648, "recovery": {"level": 187.4, "window": 20, "gain_pct": 12.647270978600611, "smooth": 4.04955447185853, "drag": 4.415879536046963}, "notes": []}}, {"order": 23, "list": "Rotation_2_Sector_Leverage", "symbol": "UYG", "sta_ticker": "UYG", "conid": "74262522", "ibkr": {"last": 95.36, "ts": 1795813200.0, "is_close": false, "change_pct": 3.14, "bid": 87.26, "ask": 96.0, "spread_pct": 9.538360798864995, "volume": 5552.04, "iv_daily_pct": 2.300846801336911, "iv_annual_pct": 36.524810647175414}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "XLF", "own": false, "und_error": null, "fund_error": null, "rules_met": 3, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.5306851958399754, "fund_swing": 3.0489685237773507, "rank_pct": 94.61697722567288, "rank_max": false, "usual": 0.8705423936420555, "span_days": 735.0, "drag_pct": 0.35083271415817796, "hold": 15.0, "range_pct": 2.6623112085316154, "recovery": {"level": 101.94, "window": 20, "gain_pct": 7.611105246490024, "smooth": 3.735772637258572, "drag": 3.918222361195811}, "notes": []}}, {"order": 24, "list": "Rotation_2_Sector_Leverage", "symbol": "CURE", "sta_ticker": "CURE", "conid": "89506737", "ibkr": {"last": 162.0, "ts": 1795810230.0, "is_close": false, "change_pct": 0.61, "bid": 153.39, "ask": 170.0, "spread_pct": 10.27242648195678, "volume": 20656.92, "iv_daily_pct": 4.400799157050704, "iv_annual_pct": 69.86052083699308}, "sta": {"state": "ok", "multiple": 3.0, "underlying": "XLV", "own": false, "und_error": null, "fund_error": null, "rules_met": 4, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.4539707245236808, "fund_swing": 4.4480819427110445, "rank_pct": 92.13250517598344, "rank_max": false, "usual": 0.9477205008467708, "span_days": 735.0, "drag_pct": 0.9468032147997074, "hold": 15.0, "range_pct": 5.221086439837895, "recovery": {"level": 180.62, "window": 20, "gain_pct": 10.850619860071188, "smooth": 3.493412841317123, "drag": 3.8221161365973755}, "notes": []}}, {"order": 25, "list": "Rotation_2_Sector_Leverage", "symbol": "UGE", "sta_ticker": "UGE", "conid": "42808815", "ibkr": {"last": 22.48, "ts": 1795812278.0, "is_close": false, "change_pct": 0.0, "bid": 21.99, "ask": 23.34, "spread_pct": 5.956320317670424, "volume": 25753.92, "iv_daily_pct": 2.6995233495098536, "iv_annual_pct": 42.85360464729102}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "XLP", "own": false, "und_error": null, "fund_error": null, "rules_met": 4, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": true}, {"label": "Price above 200-day", "met": true}], "swing": 1.2556311574058476, "fund_swing": 2.4994789894936136, "rank_pct": 91.30434782608695, "rank_max": false, "usual": 0.8452841284346542, "span_days": 735.0, "drag_pct": 0.23621201982214624, "hold": 15.0, "range_pct": 2.8136872958808805, "recovery": {"level": 22.54, "window": 20, "gain_pct": 0.2584301148924162, "smooth": 0.12913168248909201, "drag": 0.24760012356288552}, "notes": []}}, {"order": 26, "list": "Rotation_2_Sector_Leverage", "symbol": "ERX", "sta_ticker": "ERX", "conid": "409199138", "ibkr": {"last": 99.98, "ts": 1795813542.0, "is_close": false, "change_pct": 3.86, "bid": 89.63, "ask": 107.93, "spread_pct": 18.526017412431678, "volume": 116826.19, "iv_daily_pct": 3.1487823578737175, "iv_annual_pct": 49.98537030960865}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "XLE", "own": false, "und_error": null, "fund_error": null, "rules_met": 1, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 1.9088832368805133, "fund_swing": 3.8127418923483405, "rank_pct": 92.96066252587993, "rank_max": false, "usual": 1.2682943814163457, "span_days": 735.0, "drag_pct": 0.5450842768381592, "hold": 15.0, "range_pct": 3.8546678684118554, "recovery": {"level": 128.79, "window": 20, "gain_pct": 30.169799878714375, "smooth": 14.091980383686199, "drag": 14.404206108170525}, "notes": []}}, {"order": 27, "list": "Rotation_2_Sector_Leverage", "symbol": "DIG", "sta_ticker": "DIG", "conid": "416180812", "ibkr": {"last": 63.56, "ts": 1795802100.0, "is_close": false, "change_pct": 2.27, "bid": 63.52, "ask": 65.35, "spread_pct": 2.8400713897726253, "volume": 7677.12, "iv_daily_pct": 3.183183834228282, "iv_annual_pct": 50.53147681661453}, "sta": {"state": "ok", "multiple": 2.0, "underlying": "XLE", "own": false, "und_error": null, "fund_error": null, "rules_met": 1, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": false}, {"label": "20-day above 50-day", "met": false}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 1.9088832368805133, "fund_swing": 3.7738199325121173, "rank_pct": 92.96066252587993, "rank_max": false, "usual": 1.2682943814163457, "span_days": 735.0, "drag_pct": 0.5450842768381592, "hold": 15.0, "range_pct": 3.5536060591165937, "recovery": {"level": 82.82, "window": 20, "gain_pct": 30.331399292162953, "smooth": 14.162778212586847, "drag": 14.475197683409412}, "notes": []}}, {"order": 28, "list": "Rotation_2_Sector_Leverage", "symbol": "UTSL", "sta_ticker": "UTSL", "conid": "274859315", "ibkr": {"last": 39.09, "ts": 1795814493.0, "is_close": false, "change_pct": 2.12, "bid": 35.0, "ask": 39.36, "spread_pct": 11.726734803657878, "volume": 100513.59, "iv_daily_pct": 3.072537085222838, "iv_annual_pct": 48.7750141291374}, "sta": {"state": "ok", "multiple": 3.0, "underlying": "XLU", "own": false, "und_error": null, "fund_error": null, "rules_met": 2, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": false}], "swing": 0.7670437959516667, "fund_swing": 2.255833868153411, "rank_pct": 16.977225672877847, "rank_max": false, "usual": 0.9173934768763645, "span_days": 735.0, "drag_pct": 0.2644101022855949, "hold": 15.0, "range_pct": 3.4972770388001244, "recovery": {"level": 39.88, "window": 20, "gain_pct": 3.3964220897070296, "smooth": 1.1195597798290935, "drag": 1.208840648365106}, "notes": []}}, {"order": 29, "list": "Rotation_2_Sector_Leverage", "symbol": "DRN", "sta_ticker": "DRN", "conid": "61760197", "ibkr": {"last": 10.22, "ts": 1795814520.0, "is_close": false, "change_pct": 3.23, "bid": 9.9, "ask": 10.33, "spread_pct": 4.251112209589715, "volume": 876912.28, "iv_daily_pct": 3.129650915122459, "iv_annual_pct": 49.681668071158455}, "sta": {"state": "ok", "multiple": 3.0, "underlying": "XLRE", "own": false, "und_error": null, "fund_error": null, "rules_met": 3, "rules_unknown": 0, "rules_total": 4, "checklist": [{"label": "Price above a rising 50-day", "met": true}, {"label": "20-day above 50-day", "met": true}, {"label": "ADX above 25, +DI above \u2212DI", "met": false}, {"label": "Price above 200-day", "met": true}], "swing": 1.18894320528302, "fund_swing": 3.56123079884456, "rank_pct": 86.12836438923395, "rank_max": false, "usual": 0.9163143728470414, "span_days": 735.0, "drag_pct": 0.6340947555280807, "hold": 15.0, "range_pct": 3.904174310475718, "recovery": {"level": 10.88, "window": 20, "gain_pct": 7.829534192269594, "smooth": 2.5445482953788234, "drag": 2.7622122772563484}, "notes": []}}], "summary": "10 of 28 funds meet 3 or more of your 4 trend rules: AAPU, TSLL, BRKU, ELIL, COTG, FAS, UYG, CURE, UGE, DRN.", "market_closed": true, "sta_down": false, "rules_line": 3, "lists": ["AI_Leveraged", "Rotation_4_Single_Stock_2X", "Rotation_2_Sector_Leverage"]};
+var F = DATA.funds, sortKey = 'rules', listSel = 'ALL', selSym = null, openSym = {};
+var MINUS = '−';
+function fin(x){ return typeof x === 'number' && isFinite(x); }
+function p1(x){ return x.toFixed(1) + '%'; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function volTxt(v){ if(!fin(v)) return null; if(v>=1e6) return (v/1e6).toFixed(1)+'M'; if(v>=1e3) return Math.round(v/1e3)+'K'; return String(Math.round(v)); }
+function spanTxt(d){ if(!fin(d)) return 'its history'; if(d>=700) return '2 years'; var m=Math.max(1,Math.round(d/30.4)); return m+' month'+(m===1?'':'s'); }
+function when(ts){ if(!fin(ts)) return null; var d=new Date(ts*1000); return d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'; }
+function key(f){ return f.symbol; }
+
+function squares(s){
+  if(!s || s.rules_met==null) return '';
+  var h='<span class="sq" aria-hidden="true">';
+  s.checklist.forEach(function(c){ h+='<i class="'+(c.met===true?'y':(c.met===null?'u':''))+'"></i>'; });
+  return h+'</span>';
+}
+function rulesCell(f){
+  var s=f.sta;
+  if(s.state!=='ok') return '<span class="dash">no STA data</span><small>'+(s.state==='unmapped'?'not in the leveraged map':'STA did not answer')+'</small>';
+  if(s.rules_met==null) return '<span class="dash">—</span><small>'+(s.own?'no underlying matched':'no trend data')+'</small>';
+  if(s.rules_unknown===s.rules_total) return '<span class="dash">—</span><small>not enough history</small>';
+  return '<span class="big">'+s.rules_met+' of '+s.rules_total+'</span>'+squares(s)+(s.rules_unknown?'<small>'+s.rules_unknown+' unknown</small>':'<small>'+esc(s.underlying)+' rules met</small>');
+}
+function swingCell(f){
+  var s=f.sta;
+  if(s.state!=='ok' || !fin(s.swing)) return '<span class="dash">—</span><small>no swing data</small>';
+  var who = s.own ? f.symbol : s.underlying;
+  var h='<span class="big">'+p1(s.swing)+'</span> <span class="sub">a day · '+esc(who)+'</span>';
+  if(fin(s.rank_pct)){
+    var pos=Math.max(2,Math.min(98,s.rank_pct));
+    h+='<div class="ruler" role="img" aria-label="'+esc(who)+' swing rank"><div class="t"></div><div class="f" style="width:'+pos+'%"></div><div class="u"></div><div class="p" style="left:'+pos+'%"></div></div>';
+    h+='<small>'+(s.rank_max?'wildest in ':'wilder than '+Math.floor(s.rank_pct)+'% of ')+spanTxt(s.span_days)+(fin(s.usual)?' · usual '+p1(s.usual):'')+'</small>';
+  } else h+='<small>not enough history to rank</small>';
+  return h;
+}
+function dragCell(f){
+  var s=f.sta;
+  if(s.state==='ok' && fin(s.drag_pct)) return '<span class="big">'+MINUS+p1(s.drag_pct)+'</span><small>in '+s.hold+' sessions</small>';
+  if(s.state==='ok' && s.multiple==null) return '<span class="dash">—</span><small>multiple not set</small>';
+  return '<span class="dash">—</span><small>n/a</small>';
+}
+function ivCell(f){
+  var i=f.ibkr, s=f.sta;
+  if(!fin(i.iv_daily_pct) && !(s.state==='ok' && fin(s.fund_swing))) return '<span class="dash">—</span><small>no options data</small>';
+  var a=fin(i.iv_daily_pct)?'<span class="big">'+p1(i.iv_daily_pct)+'</span>':'<span class="dash">—</span>';
+  var b=(s.state==='ok'&&fin(s.fund_swing))?'<span class="big">'+p1(s.fund_swing)+'</span>':'<span class="dash">—</span>';
+  return a+' <span class="dash">/</span> '+b+'<small>'+(fin(i.iv_daily_pct)?'a day: options market / last 20 sessions':'no options on this fund')+'</small>';
+}
+function liqCell(f){
+  var i=f.ibkr, parts=[];
+  parts.push(fin(i.spread_pct)?'<span class="big">'+i.spread_pct.toFixed(2)+'%</span>':'<span class="dash">—</span>');
+  var v=volTxt(i.volume);
+  return parts.join('')+'<small>bid-ask gap'+(v?' · volume '+v:'')+'</small>';
+}
+function priceCell(f){
+  var i=f.ibkr;
+  if(!fin(i.last)) return '<span class="dash">—</span><small>no IBKR quote</small>';
+  var c=fin(i.change_pct)?(i.change_pct>=0?'+':MINUS)+Math.abs(i.change_pct).toFixed(2)+'%':'';
+  return '<span class="big">'+i.last.toFixed(2)+'</span><small>'+c+'</small>';
+}
+function detail(f){
+  var s=f.sta, h='';
+  if(s.state==='ok'){
+    if(s.checklist.length){ h+='<ul>'; s.checklist.forEach(function(c){ h+='<li class="'+(c.met===true?'y':(c.met===null?'u':'n'))+'"><span class="g" aria-hidden="true">'+(c.met===true?'✓':(c.met===null?'?':'✕'))+'</span><span>'+esc(c.label)+'<span style="position:absolute;left:-9999px">: '+(c.met===true?'met':c.met===null?'unknown':'not met')+'</span></span></li>'; }); h+='</ul>'; }
+    if(s.recovery){ var r=s.recovery, nm={20:'20-day high',60:'60-day high',252:'1-year high'}[r.window]||'recent high';
+      h+='<p>Back to <b class="mono">'+r.level.toFixed(2)+'</b> ('+nm+'): fund <b class="mono">+'+r.gain_pct.toFixed(0)+'%</b>'+(fin(r.smooth)?' → '+esc(s.underlying||'underlying')+' <b class="mono">+'+r.smooth.toFixed(0)+'%</b> on a smooth path'+(fin(r.drag)?', <b class="mono">+'+r.drag.toFixed(0)+'%</b> with drag':''):'')+'.</p>'; }
+    else h+='<p class="muted">No higher recent close to recover to, or no recovery data.</p>';
+    if(fin(s.range_pct)) h+='<p class="muted">Typical daily high-to-low range: '+p1(s.range_pct)+'.</p>';
+    (s.notes||[]).forEach(function(n){ h+='<p class="muted">'+esc(n)+'.</p>'; });
+    if(s.und_error) h+='<p class="muted">'+esc(s.underlying)+' prices could not be loaded ('+esc(s.und_error)+').</p>';
+  } else h+='<p class="muted">STA has no leveraged-fund facts for '+esc(f.sta_ticker)+' right now.</p>';
+  var i=f.ibkr, t=when(i.ts);
+  h+='<p class="muted">IBKR: bid '+(fin(i.bid)?i.bid.toFixed(2):'—')+', ask '+(fin(i.ask)?i.ask.toFixed(2):'—')+(t?', last trade '+t:'')+'. STA ticker: '+esc(f.sta_ticker)+'.</p>';
+  return h;
+}
+function sorted(){
+  var a=F.filter(function(f){ return listSel==='ALL' || f.list===listSel; });
+  var rk=function(f){ return f.sta.state==='ok' && f.sta.rules_met!=null && f.sta.rules_unknown!==f.sta.rules_total ? f.sta.rules_met : -1; };
+  var rank=function(f){ return f.sta.state==='ok' && fin(f.sta.rank_pct) ? f.sta.rank_pct : 999; };
+  var sp=function(f){ return fin(f.ibkr.spread_pct)?f.ibkr.spread_pct:999; };
+  var ch=function(f){ return fin(f.ibkr.change_pct)?Math.abs(f.ibkr.change_pct):-1; };
+  a.sort(function(x,y){
+    if(sortKey==='rules') return (rk(y)-rk(x)) || (rank(x)-rank(y)) || (x.order-y.order);
+    if(sortKey==='calm') return (rank(x)-rank(y)) || (x.order-y.order);
+    if(sortKey==='spread') return (sp(x)-sp(y)) || (x.order-y.order);
+    if(sortKey==='move') return (ch(y)-ch(x)) || (x.order-y.order);
+    return x.order-y.order;
+  });
+  return a;
+}
+function rowsHtml(){
+  return sorted().map(function(f){
+    var k=key(f), open=!!openSym[k], sub=(f.sta.state==='ok'?((f.sta.multiple?f.sta.multiple+'x ':'')+(f.sta.underlying?'of '+f.sta.underlying:'no underlying matched')):'')+(f.sta.state==='ok'?' · ':'')+f.list;
+    return '<div class="row'+(selSym===k?' sel':'')+'" id="row-'+esc(k)+'"><button type="button" class="hd" aria-expanded="'+open+'" aria-controls="det-'+esc(k)+'" data-k="'+esc(k)+'">'
+      +'<span class="cell" data-l="Fund"><span class="sym">'+esc(f.symbol)+'</span><span class="sub" style="display:block">'+esc(sub)+'</span></span>'
+      +'<span class="cell" data-l="Price today">'+priceCell(f)+'</span>'
+      +'<span class="cell" data-l="Trend rules">'+rulesCell(f)+'</span>'
+      +'<span class="cell" data-l="Swing of the underlying">'+swingCell(f)+'</span>'
+      +'<span class="cell" data-l="Drag">'+dragCell(f)+'</span>'
+      +'<span class="cell" data-l="Options expect / moved">'+ivCell(f)+'</span>'
+      +'<span class="cell" data-l="Getting in and out">'+liqCell(f)+'</span></button>'
+      +'<div class="det" id="det-'+esc(k)+'" '+(open?'':'hidden')+'>'+detail(f)+'</div></div>';
+  }).join('');
+}
+function plot(){
+  var W=760,H=330,L=62,R=16,T=14,B=44, pw=W-L-R, ph=H-T-B, pts=[], miss=[];
+  F.forEach(function(f){
+    var s=f.sta;
+    if(s.state==='ok' && s.rules_met!=null && s.rules_unknown!==s.rules_total && fin(s.rank_pct)) pts.push({k:key(f),x:s.rules_met,y:s.rank_pct,sym:f.symbol,dx:0});
+    else miss.push(f.symbol);
+  });
+  var sx=function(v){ return L+ (v+0.5)/5*pw; }, sy=function(v){ return T+ph-(v/100)*ph; };
+  // spread dots sideways inside their column only (y stays exact)
+  var R_=6.5, colHalf=pw/5*0.46;
+  pts.sort(function(a,b){ return a.x-b.x || a.y-b.y; });
+  for(var it=0; it<200; it++){
+    for(var i=0;i<pts.length;i++) for(var j=i+1;j<pts.length;j++){
+      var a=pts[i], b=pts[j]; if(a.x!==b.x) continue;
+      var ddx=(a.dx-b.dx), ddy=(sy(a.y)-sy(b.y)), d=Math.sqrt(ddx*ddx+ddy*ddy);
+      if(d<R_*2.1){ var push=(R_*2.1-d)/2+0.01, dir=ddx===0?(i%2?1:-1):(ddx>0?1:-1); a.dx+=dir*push; b.dx-=dir*push; }
+    }
+    pts.forEach(function(p){ if(p.dx>colHalf) p.dx=colHalf; if(p.dx<-colHalf) p.dx=-colHalf; });
+  }
+  var g='';
+  g+='<rect x="'+(sx(3)-pw/10)+'" y="'+sy(50)+'" width="'+(pw*2/5)+'" height="'+(sy(0)-sy(50))+'" fill="var(--accent-soft)" opacity=".55"/>';   // soft corner: 3 or more rules met and calmer than the usual
+  [0,25,50,75,100].forEach(function(v){ g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(v)+'" y2="'+sy(v)+'" stroke="var(--line)" stroke-dasharray="2 4"/><text x="'+(L-6)+'" y="'+(sy(v)+4)+'" text-anchor="end">'+(v===0?'calmest':v===100?'wildest':v+'%')+'</text>'; });
+  [0,1,2,3,4].forEach(function(v){ g+='<text x="'+sx(v)+'" y="'+(H-22)+'" text-anchor="middle">'+v+' of 4</text>'; });
+  g+='<text x="'+(L+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">trend rules met by the underlying →</text>';
+  pts.forEach(function(p){ var cx=sx(p.x)+p.dx, cy=sy(p.y); g+='<circle class="dot'+(selSym===p.k?' sel':'')+'" data-k="'+esc(p.k)+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+R_+'" tabindex="0" role="button" aria-label="'+esc(p.sym)+': '+p.x+' of 4 rules, swing rank '+Math.floor(p.y)+'%"><title>'+esc(p.sym)+' · '+p.x+' of 4 rules · wilder than '+Math.floor(p.y)+'%</title></circle>'; });
+  if(selSym){ var sp=pts.filter(function(p){return p.k===selSym;})[0]; if(sp) g+='<text class="lab" x="'+(sx(sp.x)+sp.dx+10)+'" y="'+(sy(sp.y)+4)+'">'+esc(sp.sym)+'</text>'; }
+  document.getElementById('plot').innerHTML=g;
+  document.getElementById('unplotted').textContent = miss.length ? 'Not plotted (no trend rules or no swing ranking): '+miss.join(', ')+'.' : '';
+}
+function select(k, scroll){
+  selSym=k; openSym[k]=true; render();
+  var el=document.getElementById('row-'+k); if(scroll && el && el.scrollIntoView) el.scrollIntoView({block:'center'});
+}
+function render(){
+  document.getElementById('rows').innerHTML=rowsHtml();
+  plot();
+  document.querySelectorAll('.row .hd').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-k'); openSym[k]=!openSym[k]; selSym=k; render(); }; });
+  document.querySelectorAll('svg .dot').forEach(function(c){ var go=function(){ select(c.getAttribute('data-k'), true); }; c.onclick=go; c.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+}
+function controls(){
+  var s=document.getElementById('sorts'), l=document.getElementById('lists');
+  [['rules','Rules met'],['calm','Calmest'],['spread','Tightest gap'],['move','Biggest day move'],['order','Watchlist order']].forEach(function(o){
+    var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=o[1]; b.setAttribute('aria-pressed', String(sortKey===o[0]));
+    b.onclick=function(){ sortKey=o[0]; s.querySelectorAll('.btn').forEach(function(x){ x.setAttribute('aria-pressed','false'); }); b.setAttribute('aria-pressed','true'); render(); }; s.appendChild(b); });
+  [['ALL','All '+F.length]].concat((DATA.lists||[]).map(function(n){ return [n, n+' '+F.filter(function(f){return f.list===n;}).length]; })).forEach(function(o){
+    var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=o[1]; b.setAttribute('aria-pressed', String(listSel===o[0]));
+    b.onclick=function(){ listSel=o[0]; l.querySelectorAll('.btn').forEach(function(x){ x.setAttribute('aria-pressed','false'); }); b.setAttribute('aria-pressed','true'); render(); }; l.appendChild(b); });
+}
+(function init(){
+  var gen=new Date(DATA.generated_epoch*1000);
+  document.getElementById('eyebrow').textContent='STA + IBKR · '+F.length+' leveraged funds · built '+gen.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+  document.getElementById('sentence').textContent=DATA.summary;
+  var b=document.getElementById('banners'), h='';
+  if(DATA.market_closed) h+='<div class="banner">The market is closed: quotes are from the last session, and bid-ask gaps are wider than during the day.</div>';
+  if(DATA.sta_down) h+='<div class="banner">STA did not answer, so trend, swing and drag are missing. Start the backend and rebuild this page.</div>';
+  b.innerHTML=h;
+  var ts=F.map(function(f){return f.ibkr.ts;}).filter(fin), newest=ts.length?Math.max.apply(null,ts):null;
+  document.getElementById('foot').innerHTML=
+    '<p>Trend rules (your Reddit notes, not tested by STA): price above a rising 50-day, 20-day above 50-day, ADX above 25 with +DI above −DI, price above 200-day. They are measured on the underlying (the thing the fund copies), from STA’s saved daily bars. The line in the sentence at the top ('+DATA.rules_line+' of 4) is a display line, not a signal.</p>'
+    +'<p>Swing = the typical size of a daily move over the last 20 sessions. The ruler compares it with every 20-session stretch in the underlying’s saved history (grey tick = the usual). Drag = what a daily-resetting fund loses against a smooth path if swings stay like that, over the hold shown; a rough estimate that ignores fees.</p>'
+    +'<p>Options expect = the options market’s own expected daily move for the fund (IBKR), shown only for funds that have options. Moved = the fund’s own daily swing over the last 20 sessions (STA). Prices, bid-ask gap and volume are IBKR'+(newest?' (newest trade '+when(newest)+')':'')+'. Facts only: nothing here says buy or sell.</p>';
+  controls(); render();
+})();
+</script>

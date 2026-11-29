@@ -173,7 +173,7 @@ for e in IC.CATALOG:
 SIGNATURES = [r'ewm\(\s*alpha\s*=\s*1\s*/', r'def\s+(calculate_)?(rsi|adx|atr)\w*\(', r'function\s+(calculate)?(RSI|ATR|ADX)\w*\(', r'ta\.(atr|rsi|ema|sma)\(']
 ALLOWED = {
     # catalogued (see indicator_catalog.py copies)
-    'backend/backend.py', 'backend/simple_sr.py', 'backend/support_resistance.py', 'backend/pattern_detection.py', 'backend/mean_reversion.py',
+    'backend/backend.py', 'backend/indicators.py', 'backend/simple_sr.py', 'backend/support_resistance.py', 'backend/pattern_detection.py', 'backend/mean_reversion.py',
     'backend/backtest/trade_simulator.py', 'frontend/src/utils/technicalIndicators.js', 'frontend/src/utils/rsCalculator.js',
     # frozen research / backtests (results are records; not edited)
     'backend/backtest/gate5_combined.py', 'backend/backtest/nirmal_validation.py', 'backend/backtest/parameter_stability.py',

@@ -83,7 +83,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 # /api/sectors/pullback-screen endpoint (SRPS discretionary screener).
 # Day 105: bumped to 2.46 for the new /api/sectors/sub-industry-pullback-screen
 # endpoint + the shared _srps_true_rs()/_srps_evaluate_candidate() refactor.
-BACKEND_VERSION = '2.62'
+BACKEND_VERSION = '2.64'
 
 # Day 116: market-hours test for "is /api/sr's last bar still forming?" Mirrors
 # paper_trading/live_signals.py's _prepare_ohlcv() guard (Day 99, Golden Rule 33 —
@@ -375,86 +375,7 @@ def calculate_rsi(closes: pd.Series, period: int = 14) -> float:
         return None
 
 
-def calculate_adx(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14) -> dict:
-    """
-    Calculate ADX (Average Directional Index) using Wilder's method.
-
-    ADX measures trend strength (0-100):
-    - < 20: No trend (choppy)
-    - 20-25: Weak trend developing
-    - 25-40: Strong trend
-    - > 40: Very strong trend
-
-    Parameters
-    ----------
-    high : pd.Series
-        High prices
-    low : pd.Series
-        Low prices
-    close : pd.Series
-        Close prices
-    period : int
-        ADX period (default 14)
-
-    Returns
-    -------
-    dict
-        {
-            'adx': float,           # ADX value (0-100)
-            'di_plus': float,       # +DI value
-            'di_minus': float,      # -DI value
-            'trend_strength': str   # 'choppy'/'weak'/'strong'/'very_strong'
-        }
-    """
-    try:
-        if len(close) < period * 2:
-            return None
-
-        # True Range
-        tr1 = high - low
-        tr2 = abs(high - close.shift(1))
-        tr3 = abs(low - close.shift(1))
-        tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
-
-        # Directional Movement
-        up_move = high - high.shift(1)
-        down_move = low.shift(1) - low
-
-        # +DM and -DM
-        plus_dm = up_move.where((up_move > down_move) & (up_move > 0), 0)
-        minus_dm = down_move.where((down_move > up_move) & (down_move > 0), 0)
-
-        # Wilder's smoothing
-        atr = tr.ewm(alpha=1/period, min_periods=period).mean()
-        plus_di = 100 * (plus_dm.ewm(alpha=1/period, min_periods=period).mean() / atr)
-        minus_di = 100 * (minus_dm.ewm(alpha=1/period, min_periods=period).mean() / atr)
-
-        # DX and ADX
-        dx = 100 * abs(plus_di - minus_di) / (plus_di + minus_di + 1e-10)
-        adx = dx.ewm(alpha=1/period, min_periods=period).mean()
-
-        adx_value = round(float(adx.iloc[-1]), 1)
-
-        # Determine trend strength
-        if adx_value < 20:
-            trend = 'choppy'
-        elif adx_value < 25:
-            trend = 'weak'
-        elif adx_value < 40:
-            trend = 'strong'
-        else:
-            trend = 'very_strong'
-
-        return {
-            'adx': adx_value,
-            'di_plus': round(float(plus_di.iloc[-1]), 1),
-            'di_minus': round(float(minus_di.iloc[-1]), 1),
-            'trend_strength': trend
-        }
-
-    except Exception as e:
-        print(f"ADX calculation error: {e}")
-        return None
+from indicators import calculate_adx  # noqa: E402,F401  Day 137: body moved to indicators.py, re-exported so backend.calculate_adx still works
 
 
 def calculate_obv(close: pd.Series, volume: pd.Series, lookback: int = 20) -> dict:
@@ -934,6 +855,22 @@ def get_provider_coverage():
     except Exception as e:
         print(f"⚠️ provider coverage unreadable: {e}")
         return jsonify({'error': f'coverage file unreadable: {type(e).__name__}'}), 500
+
+
+@app.route('/api/leveraged/<ticker>', methods=['GET'])
+def get_leveraged_check(ticker):
+    """Day 137 (plan LEVERAGED_FUND_CHECK_PLAN_DAY137.md): facts for a 2x/3x fund: the underlying's trend and realized volatility,
+    a rough daily-reset drag estimate and the recovery maths. {'applicable': False} for a ticker not in leveraged_underlyings.json.
+    Failures are named by exception CLASS only (never a message or URL); a missing input is null, never 0."""
+    try:
+        import leveraged_check
+        if not DATA_PROVIDER_AVAILABLE:
+            return jsonify({'error': 'data provider unavailable', 'ticker': ticker.upper()}), 503
+        return jsonify(leveraged_check.build(ticker, get_data_provider()))
+    except Exception as e:
+        import logging  # class name only: a traceback or message can carry a URL with a key (ENGINEER: keys checklist)
+        logging.getLogger('sta.leveraged').warning('leveraged check failed for %s: %s', ticker.upper(), type(e).__name__)
+        return jsonify({'error': type(e).__name__, 'ticker': ticker.upper()}), 500
 
 
 @app.route('/api/provenance/<ticker>', methods=['GET'])
