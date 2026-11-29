@@ -2,7 +2,7 @@
 
 > **Purpose:** Single source of truth for project roadmap - Claude reads this at session start
 > **Location:** Git `/docs/claude/stable/` (rarely changes)
-> **Last Updated:** Day 136 (2026-11-27)
+> **Last Updated:** Day 137 (2026-11-29)
 > **Note:** README.md roadmap should mirror this file for external users
 
 ---
@@ -63,6 +63,7 @@ Rows keep their old numbers because code comments, memory and other docs cite th
 | 26 | **Page layout review (Day 128, user asked).** No layout plan exists; the Analyze redesign was about what cards SAY. Do it screen by screen like the Analyze redesign (Golden Rule 49) after the data audit; the user names the 2-3 least intuitive screens first. Known small item: page-level horizontal scroll at 390px (tab bar). | design session |
 | 27 | **Alpaca follow-ups (Day 129).** In-session daily bar check on a market day; user to confirm Alpaca's terms of use (never put Alpaca prices in shared Artifacts); US OHLCV cache cleared Day 134 (only RIVN and RSP were old); Golden Rule 54 note: backtests via the orchestrator now read Alpaca data. | small |
 | 30 | **Canada has ONE price source (Yahoo) (Day 135, measured).** VFV.TO showed old saved prices on Nov 24 at 6:02 pm: Yahoo rate-limited during the Sectors Rotation batch and nothing backs it up (Alpaca, Twelve Data, Tradier are US only). The page now says so (v4.72); the cause is open: a second Canada source (EODHD is 20 calls/day, 1 year of history) and spacing the Sectors batch's Yahoo calls. Plan + Opus review first. | small-medium |
+| 31 | **Remove the Scan Market tab entirely — PARKED (user, Day 137: "the scan tab is not helpful at all, I want to totally remove it"; then "park it in roadmap").** Plan written, NOT built, Opus review NOT done: `docs/claude/design/REMOVE_SCAN_TAB_PLAN_DAY137.md`. Frontend only: the tab block and scan state in `App.jsx`, the Sectors tab's "Scan stocks in <sector>" button (its only consumer), and four unused fetch functions in `api.js`; backend routes `/api/scan/*` and `/api/mr/scan` left in place (`/api/breakout/batch` stays for `/breakout-watch`). Needs: Opus review, build, `/three-pass`, stamp. | small |
 | 28 | **Parked idea: "Data Trail" visual** (where each price came from; mockup at claude.ai/artifact/CywKP2TrX2vv728AnCnoGR). User: not important while the Data Sources tab covers it. Build only if raised. | parked |
 
 **Closed rows (1, 7, 9, 11, 12, 13, 14, 17, 18, 25), the "Done as of Day N" notes, every COMPLETE section, per-day version paragraphs (Days 84-130), PLANNED / DEFERRED / RESEARCH items, the update log and the IBKR Screener research:** `docs/claude/history/ROADMAP_HISTORY.md` (read on request; it is long, so search it for the heading **"Closed priority rows"** for rows 1, 7, 9, 11-14, 17, 18, 25).

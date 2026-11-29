@@ -1454,6 +1454,8 @@ TOLERANCES = {
 
 ## Roadmap
 
+> **Day 137:** removing the Scan Market tab is parked as ROADMAP #31 (plan written, not built; the tab still works today).
+>
 > **Day 136 (v4.74):** the Data Sources tab now says whether a ticker's last provider check answered, failed or was never recorded, shows "no key" for a provider without a key, and every sentence on it was checked by a statement audit (0 wrong) and a rare-state page test. Open data items: Scan, Sectors and Context audit and the direct provider calls, a second Canada price source (ROADMAP #30).
 >
 > **Day 135 (v4.73):** the Alpaca startup warning (ROADMAP #29) is done (`.env` now wins over a stale launch environment); the Analyze header says when prices are a saved copy and carries thin-data and leveraged-comparison notes; a second Canada price source (ROADMAP #30) is the main open data item, and thin-ETF close differences are not being pursued. Open priorities are mirrored in `docs/claude/stable/ROADMAP.md`.
