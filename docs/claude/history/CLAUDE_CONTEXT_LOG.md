@@ -243,3 +243,14 @@ Summary as it stood in CLAUDE_CONTEXT.md: (v4.71, Trade Setup void-plan banner)
 - **Alpaca was not serving the app** (401, stale env in the parent process); a full restart fixed it. 97 of 138 cached frames are Alpaca now; only RIVN and RSP needed their US cache frames cleared.
 - **Trade Setup void rule:** live price strictly below the support zone's low (or the plan stop when there is no zone) gives a plain-facts banner, muted numbers, a last-trade tick and "Sizing is off"; the plan numbers stay at the last close. Plan + Opus review `PLAN_VOID_BELOW_SUPPORT_PLAN_DAY133.md`; three passes, audit 124 PASS / 0 WRONG, page checker 52/52 (A15).
 - Priorities: refresh `data_audit_latest.json`, Alpaca startup warning (#29), thin tickers, Data Sources tab statement audit.
+
+
+## Day 135
+
+Summary as it stood in CLAUDE_CONTEXT.md:
+
+### Day 135 Summary (v4.73, Backend v2.61)
+- **Data audit refreshed** (117 tickers, after the Nov 24 close, offline replay with `--now`); the stop hook now ignores the generated `data_audit_latest.json`. **`.env` now wins** over a stale launch environment (`backend/env_loader.py`, `/api/health` `env_overridden`).
+- **Analyze header** says when prices are a saved copy (VFV.TO: Yahoo rate limit, Canada has one source; `priceFreshness`, A16) and carries two fact lines (`dataNotes`, A17): the Data Sources tab's own thin-data wording (7 of 117 tickers, one shared builder) and, for 19 leveraged funds, the audit's measured comparison with the underlying. No prices changed.
+- **Leveraged funds:** audit check C11 (facts only), `reference/leveraged_underlyings.json`, Tradier-blocked grading fixed (NVDL/QPUX no longer FAIL), DRAL/AVGC RS1 audit row fixed (the audit was wrong), QPUX +48% verified with IBKR, NVDL tab line now shows "NVDA x2 that day: +63.0%".
+- User decision: thin-ETF close differences (XDRV.TO, CARS.TO, FINN.NE) are not pursued. Data-source work about 85% done (estimate). Plans: `ENV_OVERRIDE`, `STALE_PRICE_AND_LEVERAGED`, `DATA_NOTES`, `NVDL_JUMP_NOTE` (all `_PLAN_DAY135.md`).

@@ -3,7 +3,7 @@
 > **Purpose:** ONE file to reference in every session - handles all scenarios
 > **Location:** Git `/docs/claude/` (root of claude docs)
 > **Usage:** Add this file to Claude context. That's it.
-> **Last Updated:** Day 137 — 2026-11-29
+> **Last Updated:** Day 138 — 2026-11-30
 
 ---
 
@@ -13,16 +13,21 @@
 
 | Field | Value |
 |-------|-------|
-| Current Day | 137 |
+| Current Day | 138 |
 | Version | v4.75 (Backend v2.64, Frontend v4.71) |
-| Latest Status | PROJECT_STATUS_DAY137_SHORT.md |
-| Latest Issues | KNOWN_ISSUES_DAY137.md |
+| Latest Status | PROJECT_STATUS_DAY138_SHORT.md |
+| Latest Issues | KNOWN_ISSUES_DAY138.md |
 | Latest API | API_CONTRACTS_DAY137.md |
-| Focus | **Next: decide the Scan tab removal (ROADMAP #31: Opus review, build), run `/leveraged-board` on a market day, confirm SPCL/GDXU multiples (#32), then the Sectors/Context audit and the second Canada source (#30).** Day 137: Leveraged Fund Check card + route, 10 sector funds, Leveraged Board artifact and skill. Open for the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key. |
+| Focus | **Next: decide the Scan tab removal (ROADMAP #31: Opus review, build), decide whether to bring the Canadian leveraged funds into STA (#33; none of the 10 is there yet), confirm SPCL/GDXU multiples (#32), then the Sectors/Context audit and the second Canada source (#30).** Day 138: no STA code changed; the Leveraged Board and its skill gained Canadian look-alike quotes, quote-time labels, a stale-last mark and a colour redesign (82 tests). Open for the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key. |
 
 ---
 
 ## RECENT DAY SUMMARIES (Last 3 days only — older in history/CLAUDE_CONTEXT_LOG.md)
+
+### Day 138 Summary (no version change: v4.75, Backend v2.64)
+- **No STA code changed.** Work was on the Leveraged Board artifact (claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd, now version 7) and the `/leveraged-board` skill: Canadian look-alike quotes inside the matched US rows from `ca_matches.json` and the new IBKR list `Canada_Leveraged` (id 129, 10 funds; Canadian contract ids need `@SMART`), the quote time labelled (closed banner also uses the New York clock), each price next to the fund's usual swing and today's move as a multiple of it, a mark for a last trade well outside the bid-ask, and a colour redesign (tiles, coloured labelled dots, day-move pills, watchlist colours, swing gradient).
+- **The 10 Canadian funds are NOT in STA** (`/api/leveraged/<ticker>` returns `applicable: false`); ROADMAP #33. The six Global X PowerStock funds have about 7 weeks of history and trade very thinly.
+- Proof: 82 board tests (32 at session start), mutation checks, headless-browser page checks. Bug found by the browser: a variable named `dir` shadowed a helper and blanked the chart.
 
 ### Day 137 Summary (v4.75, Backend v2.64)
 - **Leveraged Fund Check** (new route `/api/leveraged/<ticker>`, new Analyze card): the underlying's trend rules met (x of 4, the user's Reddit-notes rules), swing and its rank against its own history, daily-reset drag for a 15-session hold, recovery maths. First version was cluttered; redesigned to three tiles after a mock the user approved (claude.ai/artifact/T1wYk7CTuR8qneuBmkCnB4). Two Opus reviews applied. 10 sector funds joined the map/audit (134 tickers).
@@ -33,12 +38,6 @@
 - **Data Sources tab finished** (ROADMAP #20 + #16 merged): new attempt log (`providers/attempt_log.py`, `fetch_attempts` in `provider_state.db`) so the tab says "no provider check recorded / answered by X at T / failed at T, saved data shown"; `/api/provenance` has `ohlcv.attempt` and `fundamentals.attempt`; "no key" label; cache-lifetime sentence names the exceptions.
 - **Statement audit** `backend/audit_data_sources_tab.py`: 96 PASS, 0 WRONG, 0 MISLEADING, 27 UNVERIFIED (reasons listed). **Rare-state page test** `test_data_sources_rare_states.js`: 25 checks; page check A18; page checker 64/64.
 - Found and fixed: three older tests would have polluted the live state file (redirected, guard test); a legacy direct-Yahoo path; unknown attempt state; Market Backdrop audit tolerance (8 false WRONGs); phone overflow of the report path. Plan `DATA_SOURCES_PROVENANCE_PLAN_DAY136.md` (Opus: GO WITH CHANGES).
-
-### Day 135 Summary (v4.73, Backend v2.61)
-- **Data audit refreshed** (117 tickers, after the Nov 24 close, offline replay with `--now`); the stop hook now ignores the generated `data_audit_latest.json`. **`.env` now wins** over a stale launch environment (`backend/env_loader.py`, `/api/health` `env_overridden`).
-- **Analyze header** says when prices are a saved copy (VFV.TO: Yahoo rate limit, Canada has one source; `priceFreshness`, A16) and carries two fact lines (`dataNotes`, A17): the Data Sources tab's own thin-data wording (7 of 117 tickers, one shared builder) and, for 19 leveraged funds, the audit's measured comparison with the underlying. No prices changed.
-- **Leveraged funds:** audit check C11 (facts only), `reference/leveraged_underlyings.json`, Tradier-blocked grading fixed (NVDL/QPUX no longer FAIL), DRAL/AVGC RS1 audit row fixed (the audit was wrong), QPUX +48% verified with IBKR, NVDL tab line now shows "NVDA x2 that day: +63.0%".
-- User decision: thin-ETF close differences (XDRV.TO, CARS.TO, FINN.NE) are not pursued. Data-source work about 85% done (estimate). Plans: `ENV_OVERRIDE`, `STALE_PRICE_AND_LEVERAGED`, `DATA_NOTES`, `NVDL_JUMP_NOTE` (all `_PLAN_DAY135.md`).
 
 ## HOW THE DOCS ARE LAYERED (Day 133)
 
@@ -97,7 +96,7 @@ Single source: `.claude/commands/sta-end.md`. Claude runs every step and never a
 
 No freeze, no live gates. STA is an on-demand analysis tool (paper trading discontinued Day 113). Pick by what the user wants. Source of truth: the latest `PROJECT_STATUS_DAY[N]_SHORT.md` "Next Session Priorities" and `ROADMAP.md` "OPEN PRIORITIES".
 
-1. Scan tab removal (ROADMAP #31): run the Opus review, build, three passes. Run `/leveraged-board` on a market day; confirm SPCL and GDXU.TO multiples (#32).
+1. Scan tab removal (ROADMAP #31): run the Opus review, build, three passes. Decide on the Canadian leveraged funds in STA (#33). Confirm SPCL and GDXU.TO multiples (#32).
 2. Sectors and Context data audit; ~17 direct provider calls; 117-ticker page audit (#20).
 3. Second Canada source plan + Sectors batch Yahoo spacing (ROADMAP #30).
 4. Alpaca in-session bar check (#27); Twelve Data re-measure, `rsi_4h` (#22), Tradier stall retry (#23).

@@ -7,13 +7,15 @@ Refresh the user's one-page board of leveraged ETFs: STA's Leveraged Fund Check 
 **Published page:** https://claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd (private). Always publish with `url` set to this link; never create a second copy. Source file: `docs/claude/design/artifacts_src/leveraged_board/latest/board.html`.
 
 ## Step 1: Find the three lists (contract ids come from the lists, never from a symbol search: Golden Rule 58)
-1. `get_watchlists`. Use these by NAME (ids can change): `AI_Leveraged` (was id 122), `Rotation_4_Single_Stock_2X` (was 128), `Rotation_2_Sector_Leverage` (was 126). If one is missing, say so and continue with the others. If the user names other leveraged lists, add them.
+1. `get_watchlists`. Use these by NAME (ids can change): `AI_Leveraged` (was id 122), `Rotation_4_Single_Stock_2X` (was 128), `Rotation_2_Sector_Leverage` (was 126). Also read `Canada_Leveraged` (was id 129, created Day 137: the 10 Canadian look-alikes). If one list is missing, say so and continue with the others. If the user names other leveraged lists, add them.
 2. `get_watchlist` for each id. Each instrument gives `contract_description` (the symbol) and `contract_id_ex` (the contract id; some already carry an exchange, such as `854950287@VALUE`). Use the id as given; if it has no `@exchange`, add `@SMART`.
 
 ## Step 2: IBKR snapshots
 `get_price_snapshot` with `contract_id_exs` and `market_data_names = ["last","bid_ask","volume","change","implied_vol_underlying"]`, at most 20 contracts per call (the batch limit is 100 data points: 20 x 5). One call per list works for today's sizes. Do not repeat a batch because a field is missing: null means unavailable, not zero. Keep each raw entry exactly as returned (hyphenated keys such as `bid-ask`, `implied-vol-underlying`): the generator parses them.
 - `implied-vol-underlying` is the fund's OWN options' implied move (daily_iv, annual_iv, fractions). Only funds that have options return it; a missing one is normal.
-- Outside market hours the last trade is old and bid-ask gaps are wide. The generator detects this (newest trade older than 30 minutes) and puts a banner on the page. Do not hide it.
+- Outside market hours the last trade is old and bid-ask gaps are wide. The generator detects this (newest trade older than 30 minutes) and puts a banner on the page. It also uses the real New York clock (outside Mon-Fri 9:30-16:00 it says the market is closed and gives the newest trade time); when the market is open, the page says "Quotes as of <time>" and that it does not update itself. Do not hide either.
+- Canadian funds (TSE) need `@SMART` after the conid; `@TSE` returned nothing on 30 Nov 2026.
+- Each row also shows the fund's usual daily swing and today's move as a multiple of it, and marks a last trade that is more than a full bid-ask gap outside the bid-ask (read bid and ask then). These come from the generator; the skill only supplies fresh quotes.
 
 ## Step 3: Check STA is up, then write the input file
 1. `curl -s -m 5 localhost:5001/api/health`. If it does not answer, tell the user the page will have no trend, swing or drag columns and ask whether to start STA (`./start.sh` from the repo root). Do not start or restart it without asking.
@@ -21,11 +23,13 @@ Refresh the user's one-page board of leveraged ETFs: STA's Leveraged Fund Check 
 ```
 {"lists":[{"name":"AI_Leveraged","funds":[{"symbol":"QPUX","conid":"866508540","snapshot":{<the raw entry for that contract>}}, ...]}, ...]}
 ```
-Do NOT write `generated_epoch` (the generator uses the real clock). Keep list and fund order as IBKR returned them.
+Put the Canada_Leveraged snapshots in a SEPARATE top-level key, not in `lists`: `"canada":[{"ticker":"AAPP.TO","snapshot":{<raw entry>}}, ...]` (ticker = the `.TO` ticker used in `ca_matches.json`: AAPP.TO AMZP.TO GOOP.TO NVDP.TO TSLP.TO SPCP.TO CFOU.TO NRGU.TO QQU.TO TQQQ.TO). Snapshot it with the same call (10 contracts, ask for last, bid_ask, volume, change). Do NOT write `generated_epoch` (the generator uses the real clock). Keep list and fund order as IBKR returned them.
 
 ## Step 4: Build
 `python3 docs/claude/design/artifacts_src/leveraged_board/build_board.py docs/claude/design/artifacts_src/leveraged_board/latest/ibkr_input.json docs/claude/design/artifacts_src/leveraged_board/latest/board.html`
 It asks STA (`/api/leveraged/<ticker>`) for every fund. IBKR symbol to STA ticker: `GDXU` to `GDXU.TO`, `SOXL` to `SOXL.NE` (the user's Canadian listings); everything else is the same symbol (see memory `reference_user_tickers_in_sta`). It prints the one-sentence summary. If `test_build_board.py` has not been run since the generator changed, run it first (`python3 docs/claude/design/artifacts_src/leveraged_board/test_build_board.py`).
+
+**Canadian look-alikes (added Day 137, Board and skill only, NOT in STA):** the generator reads `docs/claude/design/artifacts_src/leveraged_board/ca_matches.json` (hand-kept facts: Canadian ticker, multiple, how close the match is, notes, date checked). Each row shows one line, `Canada: <ticker> · <multiple>x` or `Canada: none found`; the expanded row has the full facts. The Canadian funds' live quotes come from the `Canada_Leveraged` list and are shown INSIDE the matched US row (price in C$ on the row line; bid, ask, gap, last, volume in the expanded row). They never become extra rows, so the 30-row board and the trend count do not change. Take the contract ids from the list (Golden Rule 58). A fund missing from the file shows "none found" and the page says the search was limited to 20 results per query, so it is not proof. When a new fund joins a list, or the user asks to re-check, search IBKR (`search_contracts`) and Questrade (`search_symbols`) for the Canadian ticker, use the `.TO`/`.NE` form (bare AMZP, GOOP, TSLP, NRGU are different US funds), then update the JSON and its `checked` date. Facts only: no verdict words in the notes (the test checks this).
 
 ## Step 5: Publish
 Artifact tool: `file_path` = `.../latest/board.html`, `url` = the published link above. If the publish says the live version was not viewed, read it once with `action: "read"`, then publish again (the live page is generated, so nothing is lost).

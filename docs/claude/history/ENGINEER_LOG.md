@@ -94,3 +94,16 @@ last_updated: Day 133 (2026-11-24)
 | "Last 2 years" was written into a caption while real series span 5 to 15 months | Put the real span in the data and the words |
 
 - **Day 137 (Leveraged Fund Check):** what worked: two Opus reviews that ran the proposed maths on real saved bars (found the 99.79 vs 100 rank and the short-history captions), an audit that recomputes every number for all 31 funds with separate maths and fails when the formula is broken, and a published mock before the rebuild.
+
+## Day 138 (Leveraged Board, Board and skill only)
+
+| Miss | Habit that catches it |
+|---|---|
+| I told the user the Board was "refreshed" with midday quotes and they compared it with a closing screenshot: the page never said when its quotes were taken | Put the quote time on the page in plain words, next to anything the user may compare with another screen |
+| A new helper named `dir` was shadowed by a `var dir` already inside the plot code, so the chart came out blank; the 73 Python tests passed because they only read page text | After adding a function to a page script, load the page in a headless browser and read the page errors (Puppeteer, `headless: 'shell'`) |
+| The first "last price is stale" flag marked NVDL for sitting one cent outside a two-cent gap (normal noise) | Run a new flag on the real data and look at who gets flagged before publishing; set the threshold from the gap, not from a fixed cent |
+| The after-hours trade at 4:42 PM kept the "market closed" banner off (newest trade less than 30 minutes old) | Use the real clock as well as the data's own timestamps when the question is "is the market open" |
+| Page-code tests matched text that appears in several places, so four breakages survived at first | Make each test match the exact line it protects, then switch that line off and watch the test fail |
+| Table the user pasted had TECL as a semis match and SOXL and GDXU listed as needing a Canadian match (both already are); I only caught it by reading the listings | Verify a pasted mapping against the real listings and the app's own twin map before agreeing with it |
+
+- **Day 138:** what worked: asking Questrade and IBKR for the real listings before vetting the user's table; writing the ten contract ids to a separate IBKR list so the skill reads them by name; mutation checks with try/finally restore and an md5 compare. What I would do differently: add the quote time to the first version of the Board, not after the user hit the mismatch.

@@ -441,3 +441,17 @@ macOS Python keeps bytecode in `~/Library/Caches/com.apple.python/...`, not `__p
 
 ### Info (Day 137): the Leveraged Board generator and skill have no Opus review
 They live outside the stop hook's paths. Offered to the user at close.
+
+## Day 138
+
+### Info (Day 138): Day 137's open Medium+ items carried unchanged
+All 13 Medium headings of `KNOWN_ISSUES_DAY137.md` are in `KNOWN_ISSUES_DAY138.md` word for word (heading count check passed). No new Medium+ issue; no STA code changed.
+
+### Low (Day 138): the six Global X PowerStock funds trade very thinly
+AAPP.TO AMZP.TO GOOP.TO NVDP.TO TSLP.TO SPCP.TO launched 14 Oct 2026, hold about C$1.4M to C$2.7M each and trade a few thousand shares a day (AAPP and TSLP showed only a close with 0 volume at the midday refresh). The row price can be an old close or a stale last trade (GOOP last 14.59 against bid 15.29 earlier in the day). The Board now marks a last more than one bid-ask gap outside the bid-ask and shows bid and ask in the expanded row. Not an STA issue (STA does not hold these funds).
+
+### Low (Day 138): the 10 Canadian funds are not in STA
+`/api/leveraged/<ticker>` returns `applicable: false` for AAPP.TO, CFOU.TO, NRGU.TO, QQU.TO and TQQQ.TO (the other five were not tested). They need entries in `backend/reference/leveraged_underlyings.json` and `providers/fallback_policy.NO_TRADIER`, plus a first fetch (a code change, so a plan). Tracked as ROADMAP #33.
+
+### Info (Day 138): process facts
+IBKR Canadian contract ids need `@SMART` in `get_price_snapshot` batches; `@TSE` returned `{}` for all ten. The Board's "market closed" banner now also uses the real New York clock (outside Mon-Fri 9:30-16:00 it is closed regardless of the last trade); US holidays are not known to it, so the 30-minute rule still covers those. A page-code variable named `dir` shadowed a helper function inside the plot code: after adding a function to the page script, load the page in a headless browser and read the page errors.

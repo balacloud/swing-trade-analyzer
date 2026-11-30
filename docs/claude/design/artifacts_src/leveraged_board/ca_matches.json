@@ -1,0 +1,27 @@
+{
+  "_about": "Canadian-listed funds that look like each US fund on the Leveraged Board. Checked 2026-11-30 against IBKR and Questrade listings and Global X's PowerStock page. Facts only. A fund missing from this file shows 'none found'. Search limit: Questrade search returns at most 20 results per query, so 'none found' is not proof. Not part of STA; the board generator reads this file.",
+  "checked": "2026-11-30",
+  "kinds": {
+    "same_company": "same company, lower multiple",
+    "sector_other_index": "same sector, different index",
+    "wider_proxy": "wider index, partly overlapping",
+    "already_ca": "this row is already the Canadian fund",
+    "candidate": "possible match, not confirmed"
+  },
+  "matches": {
+    "AAPU": {"ticker": "AAPP.TO", "name": "Global X Apple PowerStock ETF", "multiple": 1.33, "kind": "same_company", "note": "CAD-hedged. Launched 14 Oct 2026, so very little history. Questrade shows about $2.7M in size."},
+    "AMZU": {"ticker": "AMZP.TO", "name": "Global X Amazon PowerStock ETF", "multiple": 1.33, "kind": "same_company", "note": "CAD-hedged. Launched 14 Oct 2026, so very little history. About $2.2M in size. The bare ticker AMZP is a different US fund."},
+    "GGLL": {"ticker": "GOOP.TO", "name": "Global X Alphabet PowerStock ETF", "multiple": 1.33, "kind": "same_company", "note": "CAD-hedged. Launched 14 Oct 2026, so very little history. About $1.4M in size. The bare ticker GOOP is a different US fund."},
+    "NVDL": {"ticker": "NVDP.TO", "name": "Global X NVIDIA PowerStock ETF", "multiple": 1.33, "kind": "same_company", "note": "CAD-hedged. Launched 14 Oct 2026, so very little history. About $1.4M in size."},
+    "TSLL": {"ticker": "TSLP.TO", "name": "Global X Tesla PowerStock ETF", "multiple": 1.33, "kind": "same_company", "note": "CAD-hedged. Launched 14 Oct 2026, so very little history. About $2.5M in size. The bare ticker TSLP is a different US fund."},
+    "SPCL": {"ticker": "SPCP.TO", "name": "Global X SpaceX PowerStock ETF", "multiple": 1.33, "kind": "candidate", "note": "Not checked what SPCL holds, so this may not be the same exposure. CAD-hedged. Launched 14 Oct 2026."},
+    "FAS": {"ticker": "CFOU.TO", "name": "BetaPro S&P/TSX Capped Financials 2X Daily Bull", "multiple": 2, "kind": "sector_other_index", "note": "Tracks Canadian financials (TSX), not US financials. FAS is 3x."},
+    "UYG": {"ticker": "CFOU.TO", "name": "BetaPro S&P/TSX Capped Financials 2X Daily Bull", "multiple": 2, "kind": "sector_other_index", "note": "Tracks Canadian financials (TSX), not US financials."},
+    "ERX": {"ticker": "NRGU.TO", "name": "BetaPro S&P/TSX Capped Energy 2X Daily Bull", "multiple": 2, "kind": "sector_other_index", "note": "Tracks Canadian energy (TSX), not US energy. The bare ticker NRGU is a different US 3x oil ETN."},
+    "DIG": {"ticker": "NRGU.TO", "name": "BetaPro S&P/TSX Capped Energy 2X Daily Bull", "multiple": 2, "kind": "sector_other_index", "note": "Tracks Canadian energy (TSX), not US oil and gas. The bare ticker NRGU is a different US 3x oil ETN."},
+    "TECL": {"ticker": "TQQQ.TO", "name": "BetaPro 3X Nasdaq-100 Daily Leveraged Bull", "multiple": 3, "kind": "wider_proxy", "note": "Nasdaq-100 has heavy tech overlap but also holds non-tech names. TECL is 3x US technology."},
+    "ROM": {"ticker": "QQU.TO", "name": "BetaPro Nasdaq-100 2X Daily Bull", "multiple": 2, "kind": "wider_proxy", "note": "Nasdaq-100 has heavy tech overlap but also holds non-tech names. ROM is 2x US technology."},
+    "SOXL": {"ticker": "SOXL.NE", "name": "BetaPro 3X Semiconductor Daily Leveraged Bull Alternative ETF", "multiple": 3, "kind": "already_ca", "note": "STA treats SOXL.NE as the Canadian twin of US SOXL. Questrade lists it as SOXL.TO on Aequitas NEO."},
+    "GDXU": {"ticker": "GDXU.TO", "name": "BetaPro Canadian Gold Miners 2X Daily Bull", "multiple": 2, "kind": "already_ca", "note": "Tracks Canadian gold miners, not the US GDX index. The contract id on your list matches this TSX fund (price 23.76 vs STA's GDXU.TO close 23.87)."}
+  }
+}

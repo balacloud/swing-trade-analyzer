@@ -87,4 +87,97 @@ except ValueError:
     ok(True, 'render uses allow_nan=False, so a NaN can never reach the page')
 d3 = bb.assemble({'generated_epoch': 1, 'lists': []}, fetch=fake); h3 = bb.render(d3)
 ok(d3['funds'] == [] and 'No trend data' in d3['summary'] and '</script>' in h3, 'empty input renders')
+
+# ---- Canadian look-alikes (ca_matches.json) ----
+import tempfile, os
+ca_map, ca_checked = bb.load_ca()
+ok(ca_checked == '2026-11-30' and len(ca_map) == 14, 'ca file loads: 14 funds with a match, check date kept')
+ok(all(m['ticker'].endswith(('.TO', '.NE')) for m in ca_map.values()), 'every Canadian ticker carries its exchange suffix (bare AMZP/NRGU are different US funds)')
+ok(ca_map['AAPU']['ticker'] == 'AAPP.TO' and ca_map['AAPU']['multiple'] == 1.33 and ca_map['NVDL']['ticker'] == 'NVDP.TO', 'PowerStock rows map to .TO with 1.33x')
+ok(ca_map['FAS']['ticker'] == 'CFOU.TO' == ca_map['UYG']['ticker'] and ca_map['ERX']['ticker'] == 'NRGU.TO' == ca_map['DIG']['ticker'], 'sector proxies')
+ok(ca_map['TECL']['ticker'] == 'TQQQ.TO' and ca_map['TECL']['multiple'] == 3 and ca_map['ROM']['ticker'] == 'QQU.TO', 'TECL is not matched to the semiconductor fund')
+ok(ca_map['SOXL']['kind'] == 'already_ca' and ca_map['GDXU']['kind'] == 'already_ca' and ca_map['SPCL']['kind'] == 'candidate', 'already-Canadian rows and the unconfirmed candidate are labelled')
+ok(not any(re.search(r'\b(buy|sell|avoid|best|worst|strong|weak)\b', (m['note'] + m['kind_text']), re.I) for m in ca_map.values()), 'no verdict words in the Canadian notes')
+dd = bb.assemble(inp, fetch=fake)
+ok(dd['funds'][0]['ca']['ticker'] == 'SOXL.NE' and dd['funds'][3]['ca'] is None and dd['ca_checked'] == '2026-11-30', 'assemble attaches the match, or None when there is none')
+hh = bb.render(dd)
+ok('Canada: none found' in hh and 'function caDetail' in hh and 'h+=caDetail(f);' in hh and "'+caLine(f)+'" in hh, 'page has the none-found line, and the row and the detail both call the Canadian helpers')
+ok(bb.load_ca('/nonexistent/ca.json') == ({}, None), 'missing file gives an empty map, not a crash')
+with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as t:
+    t.write('{not json'); bad = t.name
+ok(bb.load_ca(bad) == ({}, None), 'broken file gives an empty map, not a crash'); os.unlink(bad)
+with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as t:
+    json.dump({'kinds': {'a': 'x'}, 'matches': {'q': {'ticker': 'Q.TO', 'kind': 'zzz'}, 'r': {'kind': 'a'}, 'w': {'ticker': 'W.TO', 'kind': 'a', 'multiple': float('nan')}}}, t); odd = t.name
+om, _ = bb.load_ca(odd)
+ok(list(om) == ['W'] and om['W']['multiple'] is None, 'unknown kind and missing ticker are dropped; a NaN multiple becomes None'); os.unlink(odd)
+try:
+    json.dumps(bb.assemble({'lists': []}, fetch=fake, ca=({'X': {'multiple': None}}, None)), allow_nan=False); ok(True, 'assemble with injected ca map serialises')
+except ValueError:
+    ok(False, 'assemble with injected ca map serialises')
+
+# ---- Canadian quotes inside matched rows ----
+def byc_soxl_kind(d):
+    f = [x for x in d['funds'] if x['symbol'] == 'SOXL']
+    return f[0].get('ca', {}).get('quote') if f else None
+cq_snap = {'last': {'price': 21.62, 'is_close': True}, 'volume': {'volume': 0.0}, 'bid-ask': {'bid': 21.28, 'ask': 21.35}}
+inp2 = {'generated_epoch': 1795816800, 'canada': [{'ticker': 'cfou.to', 'snapshot': {'last': {'price': 71.25, 'ts': 1795813000}, 'volume': {'volume': 11027.0}, 'bid-ask': {'bid': 71.48, 'ask': 71.55}}},
+                                                  {'ticker': 'AAPP.TO', 'snapshot': cq_snap}, {'snapshot': {}}, 'junk'],
+        'lists': [{'name': 'L', 'funds': [{'symbol': 'FAS', 'conid': '1', 'snapshot': snap}, {'symbol': 'UYG', 'conid': '2', 'snapshot': snap}, {'symbol': 'AAPU', 'conid': '3', 'snapshot': snap},
+                                          {'symbol': 'NVDL', 'conid': '4', 'snapshot': snap}, {'symbol': 'BRKU', 'conid': '5', 'snapshot': snap}, {'symbol': 'SOXL', 'conid': '6', 'snapshot': snap}]}]}
+d4 = bb.assemble(inp2, fetch=lambda t, b: payload())
+byc = {f['symbol']: f['ca'] for f in d4['funds']}
+ok(byc['FAS']['quote']['last'] == 71.25 and byc['UYG']['quote']['last'] == 71.25, 'one Canadian fund shared by two US funds (CFOU for FAS and UYG) gives both rows the quote; ticker case ignored')
+ok(byc['AAPU']['quote']['is_close'] is True and byc['AAPU']['quote']['volume'] == 0.0 and byc['AAPU']['quote']['spread_pct'] is not None, 'a close with zero volume keeps is_close and zero (not a dash)')
+ok(byc['NVDL']['quote'] is None, 'a matched fund with no quote this refresh has quote None')
+ok(byc['BRKU'] is None, 'a fund with no Canadian match is still None')
+ok(len(d4['funds']) == 6 and len([f for f in d4['funds'] if f['symbol'] in ('CFOU', 'AAPP')]) == 0, 'Canadian funds never become extra rows')
+ok(d4['summary'] == bb.summary_line(d4['funds']), 'trend sentence unchanged by Canadian quotes')
+h4 = bb.render(d4)
+ok('function caQuote' in h4 and "+caQuote(c);" in h4 and "' · C$'" in h4, 'page code shows the Canadian price in the row line and the quote in the detail')
+ok("if(c.kind==='already_ca') return '';" in h4 and byc_soxl_kind(d4) is None, 'rows that ARE the Canadian fund never say no Canadian quote')
+d5 = bb.assemble({'generated_epoch': 1, 'canada': 'oops', 'lists': []}, fetch=fake)
+ok(d5['funds'] == [], 'a malformed canada key does not crash')
+try:
+    json.dumps(d4, allow_nan=False); ok(True, 'embedded data with Canadian quotes has no NaN')
+except ValueError:
+    ok(False, 'embedded data with Canadian quotes has no NaN')
+
+# ---- quote-time label, today vs usual swing, last-outside-bid-ask mark ----
+def lo(last, bid, ask, close=False):
+    return bb.parse_snapshot({'last': {'price': last, 'is_close': close}, 'bid-ask': {'bid': bid, 'ask': ask}})['last_outside']
+ok(lo(39.62, 38.77, 38.94) is True and lo(14.59, 15.29, 15.45) is True and lo(68.73, 68.45, 68.50) is True, 'last more than a full gap above the ask or below the bid is flagged (ELIL, an old GOOP last, GGLL)')
+ok(lo(13.86, 13.87, 13.89) is False and lo(15.52, 15.58, 15.69) is False, 'a last just outside a normal gap is not flagged (NVDL, GOOP)')
+ok(lo(48.82, 48.69, 48.82) is False and lo(10.42, 10.37, 10.44) is False and lo(10.0, 10.0, 10.0) is False, 'last inside or exactly on the bid or ask is not flagged')
+ok(lo(7.25, None, None) is False and lo(7.25, 8.0, None) is False and lo(5.0, 9.0, 8.0) is False and lo(5.0, 0, 8.0) is False, 'missing, crossed or zero book is not flagged')
+ok(lo(7.25, 8.0, 8.5, close=True) is False and bb.parse_snapshot(None)['last_outside'] is False, 'a close is not flagged; garbage snapshot is not flagged')
+ok(lo(10.0, 10.01, 10.02) is False and lo(9.99, 10.01, 10.02) is True and lo(9.98, 10.0, 10.0) is True, 'exactly one gap outside is not flagged, more is; a locked book flags any real distance')
+v2 = bb.sta_view(payload()); ok(v2['fund_usual'] == 7.2, 'the fund\'s own usual swing (median of its rank) is kept separately from the underlying usual')
+pp = payload(); pp['fund']['vol_rank'] = None; ok(bb.sta_view(pp)['fund_usual'] is None, 'no fund rank -> fund_usual None')
+dq = bb.assemble({'generated_epoch': 1795816800, 'lists': [{'name': 'L', 'funds': [{'symbol': 'A', 'conid': '1', 'snapshot': {'last': {'price': 1, 'ts': 100}}}, {'symbol': 'B', 'conid': '2', 'snapshot': {'last': {'price': 1, 'ts': 300}}}, {'symbol': 'C', 'conid': '3', 'snapshot': {}}]}]}, fetch=fake)
+ok(dq['newest_ts'] == 300 and bb.assemble({'lists': []}, fetch=fake)['newest_ts'] is None, 'newest_ts is the newest trade time, or None')
+hq = bb.render(dq)
+import datetime as _dt
+ok(bb.regular_hours(1796074924) is False and bb.regular_hours(1796056740) is True and bb.regular_hours(1796056740 + 86400 * 5) is False and bb.regular_hours(1796056740 - 86400 * 2) is False, 'regular hours: 16:42 ET false, 11:39 ET true, a Saturday false, a Sunday false')
+ok(dq['regular_hours'] is False or dq['regular_hours'] is True, 'regular_hours is in the data')
+ok("DATA.market_closed || DATA.regular_hours===false" in hq, 'the closed banner also uses the New York clock')
+ok("DATA.newest_ts" in hq and "closing quotes" in hq and "else if(fin(nq)) h+='<div class=\"asof\">" in hq and "Quotes as of '+when(nq)+'. The page does not update itself." in hq, 'page code labels the quote time both when closed and when open')
+ok("usual swing '+p1(s.fund_usual)" in hq and "toFixed(1)+'×'" in hq, 'price cell shows the fund usual swing and today as a multiple of it')
+ok("if(i.last_outside) h+='<small" in hq and "read bid and ask" in hq and "c.quote&&c.quote.last_outside?" in hq and "(i.last_outside?', bid-ask midpoint" in hq, 'price cell, Canadian line and detail all show the outside-bid-ask mark')
+ok("not say how far a fund can move in one day: a fund can jump while it meets 0 of 4." in hq, 'footer says the trend rules are not a day-move guide')
+ok(not re.search(r'\b(buy|sell|avoid|best|worst|strong|weak)\b', ' '.join(re.findall(r"closing quotes[^<]*|usual swing[^<]*|outside the bid-ask[^<]*|not say how far[^<]*", hq)), re.I), 'no verdict words in the new text')
+try:
+    json.dumps(dq, allow_nan=False); ok(True, 'new fields serialise without NaN')
+except ValueError:
+    ok(False, 'new fields serialise without NaN')
+
+# ---- colour and layout (the look): facts only, colour never carries a verdict word ----
+ok("function chip(f)" in hq and "'+chip(f)+'" not in hq and "+chip(f), s=f.sta;" in hq and "'▲ +'" in hq and "'▼ '+MINUS" in hq, 'price cell shows the day move as a chip with an arrow and a sign (not colour alone)')
+ok("+dirOf(f)+'\" id=\"row-'" in hq and ".row.up{border-left-color:var(--up)}" in hq and ".row.down{border-left-color:var(--down)}" in hq, 'each row carries its day-move direction and a coloured left stripe')
+ok("pts.push({k:key(f),x:s.rules_met,y:s.rank_pct,sym:f.symbol,dx:0,d:dirOf(f)});" in hq and "class=\"dl\"" in hq and "'<circle class=\"dot '+p.d+" in hq, 'plot dots are coloured by the day move and carry the ticker')
+ok("id=\"tiles\"" in hq and "funds up today" in hq and "funds down today" in hq and "biggest move today" in hq, 'summary tiles: up, down, rules met, biggest move')
+ok("(ok&&f.sta.multiple?'<span class=\"mult\">'+f.sta.multiple+'x</span>':'')" in hq, 'the row shows the fund multiple as a badge')
+ok("function lc(name)" in hq and "style=\"--c:'+lc(f.list)+'\"" in hq and "b.style.setProperty('--c', lc(o[0]))" in hq, 'each watchlist has its own colour on the row tag and on the filter button')
+ok("<span class=\"gapbar\"" in hq and "linear-gradient(90deg,#38BDF8,#FBBF24 55%,#FB7185)" in hq, 'gap bar and the swing ruler gradient are on the page')
+ok("var(--up)" in hq and "--up:#0E8F63" in hq and "--l3:#A8730C" in hq and hq.count("--up:#34D399") == 1, 'dark and light themes both define the up and down colours')
+ok(not re.search(r'\b(buy|sell|avoid|best|worst|strong|weak)\b', ' '.join(re.findall(r"funds (?:up|down) today|biggest move today[^<]*|meet '\+DATA\.rules_line\+'\+ of your 4 trend rules", hq)), re.I), 'no verdict words in the tiles')
 print(f'{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)
