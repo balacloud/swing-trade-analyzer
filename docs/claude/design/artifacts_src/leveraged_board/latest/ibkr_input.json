@@ -1,1 +1,1116 @@
-{"lists": [{"name": "AI_Leveraged", "funds": [{"symbol": "QPUX", "conid": "866508540", "snapshot": {"volume": {"volume": 409135.560749}, "last": {"price": 3.65, "ts": 1796072492, "halted": false, "is_close": false}, "change": {"change": 0.34999999999999964, "change_pct": 10.61}, "implied-vol-underlying": {"daily_iv": 0.12887790363358947, "annual_iv": 2.045873295034952, "is_valid": true}, "bid-ask": {"bid": 3.4, "bid_size": 1.0, "ask": 3.7, "ask_size": 1.0}}}, {"symbol": "DRAL", "conid": "895506712", "snapshot": {"volume": {"volume": 1563999.157294}, "last": {"price": 4.14, "ts": 1796073248, "halted": false, "is_close": false}, "change": {"change": 0.5899999999999994, "change_pct": 16.62}, "implied-vol-underlying": {"daily_iv": 0.09910716422175535, "annual_iv": 1.5732774580536175, "is_valid": true}, "bid-ask": {"bid": 4.13, "bid_size": 23800.0, "ask": 4.14, "ask_size": 4900.0}}}, {"symbol": "SPCL", "conid": "871422657", "snapshot": {"volume": {"volume": 102839.4072}, "last": {"price": 9.42, "ts": 1796072402, "halted": false, "is_close": false}, "change": {"change": 0.879999999999999, "change_pct": 10.3}, "implied-vol-underlying": {"daily_iv": 0.10914898674236864, "annual_iv": 1.7326864486499607, "is_valid": true}, "bid-ask": {"bid": 9.25, "bid_size": 3.0, "ask": 9.73, "ask_size": 3.0}}}, {"symbol": "UBOT", "conid": "416854785", "snapshot": {"volume": {"volume": 42861.447212}, "last": {"price": 16.32, "ts": 1796059666, "halted": false, "is_close": false}, "change": {"change": 0.8300000000000001, "change_pct": 5.36}, "implied-vol-underlying": {"daily_iv": 0.03923713465192369, "annual_iv": 0.6228702026864699, "is_valid": true}, "bid-ask": {"bid": 15.89, "bid_size": 801.0, "ask": 16.61, "ask_size": 80.0}}}, {"symbol": "URAA", "conid": "712146384", "snapshot": {"volume": {"volume": 111179.072274}, "last": {"price": 10.92, "ts": 1796065145, "halted": false, "is_close": false}, "change": {"change": 0.33000000000000007, "change_pct": 3.12}, "bid-ask": {"bid": 10.68, "bid_size": 1000.0, "ask": 11.0, "ask_size": 1000.0}}}, {"symbol": "COPZ", "conid": "854950287@VALUE", "snapshot": {"volume": {"volume": 0.0}, "last": {"price": 7.25, "is_close": true}, "change": {}, "bid-ask": {}}}, {"symbol": "GDXU", "conid": "393460407", "snapshot": {"volume": {"volume": 405704.0}, "last": {"price": 23.39, "ts": 1796072377, "halted": false, "is_close": false}, "change": {"change": -0.4800000000000004, "change_pct": -2.01}, "implied-vol-underlying": {"daily_iv": 0.0592505176099995, "annual_iv": 0.9405728078874708, "is_valid": true}, "bid-ask": {"bid": 23.34, "bid_size": 100.0, "ask": 23.41, "ask_size": 100.0}}}, {"symbol": "SOXL", "conid": "805995437", "snapshot": {"volume": {"volume": 2482762.0}, "last": {"price": 10.09, "ts": 1796072398, "halted": false, "is_close": false}, "change": {"change": 0.9900000000000002, "change_pct": 10.88}, "bid-ask": {"bid": 10.040000000000001, "bid_size": 100.0, "ask": 10.08, "ask_size": 100.0}}}, {"symbol": "AVGC", "conid": "896724329", "snapshot": {"volume": {"volume": 16233.039272}, "last": {"price": 16.44, "ts": 1796067394, "halted": false, "is_close": false}, "change": {"change": 1.7300000000000004, "change_pct": 11.76}, "bid-ask": {"bid": 14.48, "bid_size": 2.0, "ask": 20.04, "ask_size": 100.0}}}]}, {"name": "Rotation_4_Single_Stock_2X", "funds": [{"symbol": "NVDL", "conid": "602261424", "snapshot": {"volume": {"volume": 42675271.797326}, "last": {"price": 13.86, "ts": 1796074867, "halted": false, "is_close": false}, "change": {"change": 0.05999999999999872, "change_pct": 0.43}, "implied-vol-underlying": {"daily_iv": 0.0739465543820471, "annual_iv": 1.173865159230061, "is_valid": true}, "bid-ask": {"bid": 13.870000000000001, "bid_size": 2200.0, "ask": 13.89, "ask_size": 6400.0}}}, {"symbol": "AAPU", "conid": "578561419", "snapshot": {"volume": {"volume": 360804.469944}, "last": {"price": 48.82, "ts": 1796074135, "halted": false, "is_close": false}, "change": {"change": -1.4500000000000028, "change_pct": -2.88}, "implied-vol-underlying": {"daily_iv": 0.0264959933640382, "annual_iv": 0.4206108550851766, "is_valid": true}, "bid-ask": {"bid": 48.69, "bid_size": 100.0, "ask": 48.82, "ask_size": 200.0}}}, {"symbol": "MSFU", "conid": "583996502", "snapshot": {"volume": {"volume": 960724.893365}, "last": {"price": 34.31, "ts": 1796074553, "halted": false, "is_close": false}, "change": {"change": -1.0799999999999983, "change_pct": -3.05}, "implied-vol-underlying": {"daily_iv": 0.03910839795957446, "annual_iv": 0.6208265710510793, "is_valid": true}, "bid-ask": {"bid": 34.26, "bid_size": 100.0, "ask": 34.36, "ask_size": 100.0}}}, {"symbol": "METU", "conid": "707923160", "snapshot": {"volume": {"volume": 2014958.620366}, "last": {"price": 22.26, "ts": 1796074639, "halted": false, "is_close": false}, "change": {"change": 0.240000000000002, "change_pct": 1.09}, "implied-vol-underlying": {"daily_iv": 0.051084781127067866, "annual_iv": 0.8109457598543248, "is_valid": true}, "bid-ask": {"bid": 22.21, "bid_size": 600.0, "ask": 22.34, "ask_size": 800.0}}}, {"symbol": "GGLL", "conid": "583996488", "snapshot": {"volume": {"volume": 3137271.212564}, "last": {"price": 68.73, "ts": 1796073770, "halted": false, "is_close": false}, "change": {"change": 8.470000000000006, "change_pct": 14.06}, "implied-vol-underlying": {"daily_iv": 0.04463625538806554, "annual_iv": 0.7085785872839298, "is_valid": true}, "bid-ask": {"bid": 68.45, "bid_size": 100.0, "ask": 68.5, "ask_size": 1.0}}}, {"symbol": "NFXL", "conid": "733168177", "snapshot": {"volume": {"volume": 1246682.27342}, "last": {"price": 10.42, "ts": 1796072399, "halted": false, "is_close": false}, "change": {"change": 0.1999999999999993, "change_pct": 1.96}, "bid-ask": {"bid": 10.370000000000001, "bid_size": 800.0, "ask": 10.44, "ask_size": 1300.0}}}, {"symbol": "AMZU", "conid": "583996487", "snapshot": {"volume": {"volume": 1248652.919546}, "last": {"price": 35.19, "ts": 1796074553, "halted": false, "is_close": false}, "change": {"change": 1.2999999999999972, "change_pct": 3.84}, "implied-vol-underlying": {"daily_iv": 0.04736612782962907, "annual_iv": 0.7519139688317646, "is_valid": true}, "bid-ask": {"bid": 35.050000000000004, "bid_size": 100.0, "ask": 35.230000000000004, "ask_size": 100.0}}}, {"symbol": "TSLL", "conid": "578561429", "snapshot": {"volume": {"volume": 48851045.787436}, "last": {"price": 11.23, "ts": 1796074924, "halted": false, "is_close": false}, "change": {"change": 0.5899999999999999, "change_pct": 5.55}, "implied-vol-underlying": {"daily_iv": 0.054853784410456366, "annual_iv": 0.8707768321249161, "is_valid": true}, "bid-ask": {"bid": 11.23, "bid_size": 633.0, "ask": 11.24, "ask_size": 1300.0}}}, {"symbol": "BRKU", "conid": "747569063", "snapshot": {"volume": {"volume": 50174.243771}, "last": {"price": 28.87, "ts": 1796072371, "halted": false, "is_close": false}, "change": {"change": -0.6499999999999986, "change_pct": -2.2}, "bid-ask": {"bid": 28.72, "bid_size": 100.0, "ask": 28.92, "ask_size": 500.0}}}, {"symbol": "ELIL", "conid": "771551303", "snapshot": {"volume": {"volume": 29507.94974}, "last": {"price": 39.62, "ts": 1796071366, "halted": false, "is_close": false}, "change": {"change": 1.009999999999998, "change_pct": 2.62}, "implied-vol-underlying": {"daily_iv": 0.04102194536554935, "annual_iv": 0.6512031943999332, "is_valid": true}, "bid-ask": {"bid": 38.77, "bid_size": 100.0, "ask": 38.94, "ask_size": 800.0}}}, {"symbol": "COTG", "conid": "815036792", "snapshot": {"volume": {"volume": 39070.0542}, "last": {"price": 16.97, "ts": 1796072100, "halted": false, "is_close": false}, "change": {"change": -0.4400000000000013, "change_pct": -2.53}, "bid-ask": {"bid": 16.78, "bid_size": 200.0, "ask": 16.89, "ask_size": 800.0}}}]}, {"name": "Rotation_2_Sector_Leverage", "funds": [{"symbol": "TECL", "conid": "56539091", "snapshot": {"volume": {"volume": 1023959.658796}, "last": {"price": 115.10000000000001, "ts": 1796074236, "halted": false, "is_close": false}, "change": {"change": 3.75, "change_pct": 3.37}, "implied-vol-underlying": {"daily_iv": 0.06380201491245463, "annual_iv": 1.0128255876191363, "is_valid": true}, "bid-ask": {"bid": 114.5, "bid_size": 10.0, "ask": 116.0, "ask_size": 50.0}}}, {"symbol": "ROM", "conid": "42808840", "snapshot": {"volume": {"volume": 446831.590208}, "last": {"price": 34.61, "ts": 1796072399, "halted": false, "is_close": false}, "change": {"change": 0.75, "change_pct": 2.22}, "implied-vol-underlying": {"daily_iv": 0.04485813623445132, "annual_iv": 0.7121008365252816, "is_valid": true}, "bid-ask": {"bid": 34.09, "bid_size": 7.0, "ask": 35.28, "ask_size": 400.0}}}, {"symbol": "FAS", "conid": "97276826", "snapshot": {"volume": {"volume": 293801.356663}, "last": {"price": 164.0, "ts": 1796073034, "halted": false, "is_close": false}, "change": {"change": -2.3600000000000136, "change_pct": -1.42}, "implied-vol-underlying": {"daily_iv": 0.03345873360568434, "annual_iv": 0.5311409298228014, "is_valid": true}, "bid-ask": {"bid": 164.0, "bid_size": 500.0, "ask": 167.0, "ask_size": 20.0}}}, {"symbol": "UYG", "conid": "74262522", "snapshot": {"volume": {"volume": 29116.102914}, "last": {"price": 94.09, "ts": 1796071692, "halted": false, "is_close": false}, "change": {"change": -0.6400000000000006, "change_pct": -0.68}, "implied-vol-underlying": {"daily_iv": 0.024923295333983905, "annual_iv": 0.3956450478356275, "is_valid": true}, "bid-ask": {"bid": 90.02, "bid_size": 4.0, "ask": 96.22, "ask_size": 5.0}}}, {"symbol": "CURE", "conid": "89506737", "snapshot": {"volume": {"volume": 144880.325414}, "last": {"price": 160.70000000000002, "ts": 1796072309, "halted": false, "is_close": false}, "change": {"change": -2.2399999999999807, "change_pct": -1.37}, "implied-vol-underlying": {"daily_iv": 0.038096626696245445, "annual_iv": 0.604765200172378, "is_valid": true}, "bid-ask": {"bid": 160.22, "bid_size": 47.0, "ask": 162.74, "ask_size": 800.0}}}, {"symbol": "UGE", "conid": "42808815", "snapshot": {"volume": {"volume": 180151.514106}, "last": {"price": 21.92, "ts": 1796072206, "halted": false, "is_close": false}, "change": {"change": -0.5599999999999987, "change_pct": -2.49}, "implied-vol-underlying": {"daily_iv": 0.024945082076851113, "annual_iv": 0.3959909016566559, "is_valid": true}, "bid-ask": {"bid": 19.7, "bid_size": 16.0, "ask": 23.62, "ask_size": 5.0}}}, {"symbol": "ERX", "conid": "409199138", "snapshot": {"volume": {"volume": 286394.59919}, "last": {"price": 100.53, "ts": 1796072382, "halted": false, "is_close": false}, "change": {"change": 1.5900000000000034, "change_pct": 1.61}, "implied-vol-underlying": {"daily_iv": 0.030574781985558366, "annual_iv": 0.4853596171428305, "is_valid": true}, "bid-ask": {"bid": 99.0, "bid_size": 1000.0, "ask": 102.84, "ask_size": 9.0}}}, {"symbol": "DIG", "conid": "416180812", "snapshot": {"volume": {"volume": 40862.457384}, "last": {"price": 64.71000000000001, "ts": 1796072389, "halted": false, "is_close": false}, "change": {"change": 1.1600000000000037, "change_pct": 1.83}, "implied-vol-underlying": {"daily_iv": 0.03062884243082777, "annual_iv": 0.48621780010652, "is_valid": true}, "bid-ask": {"bid": 63.35, "bid_size": 100.0, "ask": 65.95, "ask_size": 100.0}}}, {"symbol": "UTSL", "conid": "274859315", "snapshot": {"volume": {"volume": 179357.342278}, "last": {"price": 38.15, "ts": 1796072367, "halted": false, "is_close": false}, "change": {"change": -0.4200000000000017, "change_pct": -1.09}, "implied-vol-underlying": {"daily_iv": 0.03006134743692626, "annual_iv": 0.47720909636169495, "is_valid": true}, "bid-ask": {"bid": 37.79, "bid_size": 100.0, "ask": 38.5, "ask_size": 100.0}}}, {"symbol": "DRN", "conid": "61760197", "snapshot": {"volume": {"volume": 4628548.114856}, "last": {"price": 9.790000000000001, "ts": 1796072378, "halted": false, "is_close": false}, "change": {"change": -0.29999999999999893, "change_pct": -2.97}, "implied-vol-underlying": {"daily_iv": 0.03474194494627357, "annual_iv": 0.5515112783432228, "is_valid": true}, "bid-ask": {"bid": 9.75, "bid_size": 1.0, "ask": 10.290000000000001, "ask_size": 9.0}}}]}], "canada": [{"ticker": "AAPP.TO", "snapshot": {"volume": {"volume": 5200.0}, "last": {"price": 21.38, "ts": 1796071801, "halted": false, "is_close": false}, "change": {"change": -0.240000000000002, "change_pct": -1.11}, "bid-ask": {"bid": 21.11, "bid_size": 100.0, "ask": 21.23, "ask_size": 100.0}}}, {"ticker": "AMZP.TO", "snapshot": {"volume": {"volume": 6810.0}, "last": {"price": 19.55, "ts": 1796072100, "halted": false, "is_close": false}, "change": {"change": 0.5199999999999996, "change_pct": 2.73}, "bid-ask": {"bid": 19.32, "bid_size": 200.0, "ask": 19.43, "ask_size": 100.0}}}, {"ticker": "GOOP.TO", "snapshot": {"volume": {"volume": 6704.0}, "last": {"price": 15.52, "ts": 1796071801, "halted": false, "is_close": false}, "change": {"change": 1.1600000000000001, "change_pct": 8.08}, "bid-ask": {"bid": 15.58, "bid_size": 100.0, "ask": 15.69, "ask_size": 100.0}}}, {"ticker": "NVDP.TO", "snapshot": {"volume": {"volume": 11789.0}, "last": {"price": 11.26, "ts": 1796071834, "halted": false, "is_close": false}, "change": {"change": 0.23000000000000043, "change_pct": 2.09}, "bid-ask": {"bid": 11.200000000000001, "bid_size": 100.0, "ask": 11.3, "ask_size": 100.0}}}, {"ticker": "TSLP.TO", "snapshot": {"volume": {"volume": 13000.0}, "last": {"price": 21.71, "ts": 1796072090, "halted": false, "is_close": false}, "change": {"change": 1.0199999999999996, "change_pct": 4.93}, "bid-ask": {"bid": 21.66, "bid_size": 100.0, "ask": 21.77, "ask_size": 100.0}}}, {"ticker": "SPCP.TO", "snapshot": {"volume": {"volume": 8224.0}, "last": {"price": 15.6, "ts": 1796071802, "halted": false, "is_close": false}, "change": {"change": 0.6399999999999988, "change_pct": 4.28}, "bid-ask": {"bid": 15.68, "bid_size": 100.0, "ask": 15.76, "ask_size": 100.0}}}, {"ticker": "CFOU.TO", "snapshot": {"volume": {"volume": 13910.0}, "last": {"price": 71.4, "ts": 1796072100, "halted": false, "is_close": false}, "change": {"change": 0.6000000000000085, "change_pct": 0.85}, "bid-ask": {"bid": 71.09, "bid_size": 100.0, "ask": 71.3, "ask_size": 100.0}}}, {"ticker": "NRGU.TO", "snapshot": {"volume": {"volume": 16977.0}, "last": {"price": 62.120000000000005, "ts": 1796072370, "halted": false, "is_close": false}, "change": {"change": 1.3100000000000023, "change_pct": 2.15}, "bid-ask": {"bid": 61.97, "bid_size": 100.0, "ask": 62.160000000000004, "ask_size": 100.0}}}, {"ticker": "QQU.TO", "snapshot": {"volume": {"volume": 602437.0}, "last": {"price": 31.05, "ts": 1796072399, "halted": false, "is_close": false}, "change": {"change": 1.0199999999999996, "change_pct": 3.4}, "bid-ask": {"bid": 30.63, "bid_size": 100.0, "ask": 31.04, "ask_size": 700.0}}}, {"ticker": "TQQQ.TO", "snapshot": {"volume": {"volume": 857186.0}, "last": {"price": 25.400000000000002, "ts": 1796072398, "halted": false, "is_close": false}, "change": {"change": 0.8000000000000007, "change_pct": 3.25}, "bid-ask": {"bid": 25.39, "bid_size": 100.0, "ask": 25.47, "ask_size": 100.0}}}]}
+{
+"lists": [
+{
+"name": "AI_Leveraged",
+"funds": [
+{
+"symbol": "QPUX",
+"conid": "866508540",
+"snapshot": {
+"volume": {
+"volume": 146211.488694
+},
+"last": {
+"price": 4.21,
+"ts": 1796228599,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.040000000000000036,
+"change_pct": 0.96
+},
+"implied-vol-underlying": {
+"daily_iv": 0.09753675021343335,
+"annual_iv": 1.5483479085250247,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 4.23,
+"bid_size": 13200.0,
+"ask": 4.29,
+"ask_size": 7200.0
+}
+}
+},
+{
+"symbol": "DRAL",
+"conid": "895506712",
+"snapshot": {
+"volume": {
+"volume": 973744.102837
+},
+"last": {
+"price": 4.44,
+"ts": 1796230029,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.1299999999999999,
+"change_pct": -2.84
+},
+"implied-vol-underlying": {
+"daily_iv": 0.09109362537530542,
+"annual_iv": 1.4460664725980459,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 4.43,
+"bid_size": 12564.0,
+"ask": 4.44,
+"ask_size": 2700.0
+}
+}
+},
+{
+"symbol": "SPCL",
+"conid": "871422657",
+"snapshot": {
+"volume": {
+"volume": 8196.215328
+},
+"last": {
+"price": 10.370000000000001,
+"ts": 1796223134,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.33000000000000007,
+"change_pct": 3.29
+},
+"implied-vol-underlying": {
+"daily_iv": 0.09510624341423729,
+"annual_iv": 1.5097648092218785,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 10.0,
+"bid_size": 1805.0,
+"ask": 10.07,
+"ask_size": 1800.0
+}
+}
+},
+{
+"symbol": "UBOT",
+"conid": "416854785",
+"snapshot": {
+"volume": {
+"volume": 70077.78298
+},
+"last": {
+"price": 16.26,
+"ts": 1796222111,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.14999999999999858,
+"change_pct": -0.91
+},
+"implied-vol-underlying": {
+"daily_iv": 0.040228673406814915,
+"annual_iv": 0.6386103924508187,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 16.2,
+"bid_size": 400.0,
+"ask": 16.26,
+"ask_size": 400.0
+}
+}
+},
+{
+"symbol": "URAA",
+"conid": "712146384",
+"snapshot": {
+"volume": {
+"volume": 22981.631499
+},
+"last": {
+"price": 11.48,
+"ts": 1796228967,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.0600000000000005,
+"change_pct": 0.53
+},
+"bid-ask": {
+"bid": 11.43,
+"bid_size": 1100.0,
+"ask": 11.5,
+"ask_size": 1500.0
+}
+}
+},
+{
+"symbol": "COPZ",
+"conid": "854950287@VALUE",
+"snapshot": {
+"volume": {
+"volume": 0.0
+},
+"last": {
+"price": 7.25,
+"is_close": true
+},
+"change": {},
+"bid-ask": {}
+}
+},
+{
+"symbol": "GDXU",
+"conid": "393460407",
+"snapshot": {
+"volume": {
+"volume": 135493.0
+},
+"last": {
+"price": 23.73,
+"ts": 1796228970,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.3200000000000003,
+"change_pct": 1.37
+},
+"implied-vol-underlying": {
+"daily_iv": 0.05272270511161851,
+"annual_iv": 0.8369469970316188,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 23.830000000000002,
+"bid_size": 1900.0,
+"ask": 23.85,
+"ask_size": 2400.0
+}
+}
+},
+{
+"symbol": "SOXL",
+"conid": "805995437",
+"snapshot": {
+"volume": {
+"volume": 1797771.0
+},
+"last": {
+"price": 10.71,
+"ts": 1796229133,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.8899999999999988,
+"change_pct": -7.67
+},
+"bid-ask": {
+"bid": 10.700000000000001,
+"bid_size": 10300.0,
+"ask": 10.71,
+"ask_size": 500.0
+}
+}
+},
+{
+"symbol": "AVGC",
+"conid": "896724329",
+"snapshot": {
+"volume": {
+"volume": 1060.1747
+},
+"last": {
+"price": 17.150000000000002,
+"ts": 1796225312,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.5899999999999999,
+"change_pct": -3.33
+},
+"bid-ask": {
+"bid": 17.39,
+"bid_size": 5200.0,
+"ask": 17.47,
+"ask_size": 5200.0
+}
+}
+}
+]
+},
+{
+"name": "Rotation_4_Single_Stock_2X",
+"funds": [
+{
+"symbol": "NVDL",
+"conid": "602261424",
+"snapshot": {
+"volume": {
+"volume": 24947456.92681
+},
+"last": {
+"price": 13.96,
+"ts": 1796230039,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.9399999999999995,
+"change_pct": -6.31
+},
+"implied-vol-underlying": {
+"daily_iv": 0.06617634954768538,
+"annual_iv": 1.0505169814635433,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 13.96,
+"bid_size": 1600.0,
+"ask": 13.97,
+"ask_size": 4500.0
+}
+}
+},
+{
+"symbol": "AAPU",
+"conid": "578561419",
+"snapshot": {
+"volume": {
+"volume": 103011.160924
+},
+"last": {
+"price": 48.19,
+"ts": 1796227903,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.04999999999999716,
+"change_pct": 0.1
+},
+"implied-vol-underlying": {
+"daily_iv": 0.026747586067847256,
+"annual_iv": 0.42460476544091913,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 48.03,
+"bid_size": 390.0,
+"ask": 48.11,
+"ask_size": 150.0
+}
+}
+},
+{
+"symbol": "MSFU",
+"conid": "583996502",
+"snapshot": {
+"volume": {
+"volume": 818149.053948
+},
+"last": {
+"price": 32.18,
+"ts": 1796229648,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.7100000000000009,
+"change_pct": -2.16
+},
+"implied-vol-underlying": {
+"daily_iv": 0.03909315200639239,
+"annual_iv": 0.62058454904736,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 32.27,
+"bid_size": 240.0,
+"ask": 32.29,
+"ask_size": 40.0
+}
+}
+},
+{
+"symbol": "METU",
+"conid": "707923160",
+"snapshot": {
+"volume": {
+"volume": 1314507.061551
+},
+"last": {
+"price": 23.05,
+"ts": 1796230043,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.23000000000000043,
+"change_pct": -0.99
+},
+"implied-vol-underlying": {
+"daily_iv": 0.04848005456742106,
+"annual_iv": 0.7695970075934231,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 23.03,
+"bid_size": 1300.0,
+"ask": 23.05,
+"ask_size": 5000.0
+}
+}
+},
+{
+"symbol": "GGLL",
+"conid": "583996488",
+"snapshot": {
+"volume": {
+"volume": 872538.447954
+},
+"last": {
+"price": 68.18,
+"ts": 1796229956,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -3.2299999999999898,
+"change_pct": -4.52
+},
+"implied-vol-underlying": {
+"daily_iv": 0.04201249823699209,
+"annual_iv": 0.6669277337497237,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 68.19,
+"bid_size": 200.0,
+"ask": 68.28,
+"ask_size": 600.0
+}
+}
+},
+{
+"symbol": "NFXL",
+"conid": "733168177",
+"snapshot": {
+"volume": {
+"volume": 711440.815339
+},
+"last": {
+"price": 9.92,
+"ts": 1796229993,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.3100000000000005,
+"change_pct": -3.03
+},
+"bid-ask": {
+"bid": 9.950000000000001,
+"bid_size": 1600.0,
+"ask": 9.96,
+"ask_size": 1600.0
+}
+}
+},
+{
+"symbol": "AMZU",
+"conid": "583996487",
+"snapshot": {
+"volume": {
+"volume": 845303.881934
+},
+"last": {
+"price": 36.07,
+"ts": 1796230007,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.00999999999999801,
+"change_pct": -0.03
+},
+"implied-vol-underlying": {
+"daily_iv": 0.04085122348660713,
+"annual_iv": 0.6484930685897005,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 35.95,
+"bid_size": 200.0,
+"ask": 36.050000000000004,
+"ask_size": 800.0
+}
+}
+},
+{
+"symbol": "TSLL",
+"conid": "578561429",
+"snapshot": {
+"volume": {
+"volume": 15944033.224114
+},
+"last": {
+"price": 11.81,
+"ts": 1796229976,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.11999999999999922,
+"change_pct": -1.01
+},
+"implied-vol-underlying": {
+"daily_iv": 0.05254261396623002,
+"annual_iv": 0.8340881387274826,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 11.82,
+"bid_size": 9648.0,
+"ask": 11.83,
+"ask_size": 7250.0
+}
+}
+},
+{
+"symbol": "BRKU",
+"conid": "747569063",
+"snapshot": {
+"volume": {
+"volume": 58959.735782
+},
+"last": {
+"price": 28.5,
+"ts": 1796224733,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.23000000000000043,
+"change_pct": -0.8
+},
+"bid-ask": {
+"bid": 28.61,
+"bid_size": 1200.0,
+"ask": 28.71,
+"ask_size": 900.0
+}
+}
+},
+{
+"symbol": "ELIL",
+"conid": "771551303",
+"snapshot": {
+"volume": {
+"volume": 46004.48682
+},
+"last": {
+"price": 40.0,
+"ts": 1796226182,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 2.240000000000002,
+"change_pct": 5.93
+},
+"implied-vol-underlying": {
+"daily_iv": 0.04061701989756058,
+"annual_iv": 0.6447752018730448,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 39.86,
+"bid_size": 100.0,
+"ask": 40.01,
+"ask_size": 600.0
+}
+}
+},
+{
+"symbol": "COTG",
+"conid": "815036792",
+"snapshot": {
+"volume": {
+"volume": 17648.9471
+},
+"last": {
+"price": 17.0,
+"ts": 1796223721,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.23000000000000043,
+"change_pct": 1.37
+},
+"bid-ask": {
+"bid": 17.12,
+"bid_size": 530.0,
+"ask": 17.14,
+"ask_size": 100.0
+}
+}
+}
+]
+},
+{
+"name": "Rotation_2_Sector_Leverage",
+"funds": [
+{
+"symbol": "TECL",
+"conid": "56539091",
+"snapshot": {
+"volume": {
+"volume": 460666.436935
+},
+"last": {
+"price": 118.13,
+"ts": 1796229651,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -4.570000000000007,
+"change_pct": -3.72
+},
+"implied-vol-underlying": {
+"daily_iv": 0.05715783931688133,
+"annual_iv": 0.9073525698615479,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 118.60000000000001,
+"bid_size": 120.0,
+"ask": 118.81,
+"ask_size": 720.0
+}
+}
+},
+{
+"symbol": "ROM",
+"conid": "42808840",
+"snapshot": {
+"volume": {
+"volume": 32400.102691
+},
+"last": {
+"price": 35.24,
+"ts": 1796228482,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.9299999999999997,
+"change_pct": -2.57
+},
+"implied-vol-underlying": {
+"daily_iv": 0.040030242577488176,
+"annual_iv": 0.6354604006897376,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 35.34,
+"bid_size": 2494.0,
+"ask": 35.38,
+"ask_size": 2320.0
+}
+}
+},
+{
+"symbol": "FAS",
+"conid": "97276826",
+"snapshot": {
+"volume": {
+"volume": 96089.464782
+},
+"last": {
+"price": 168.21,
+"ts": 1796229648,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 4.789999999999992,
+"change_pct": 2.93
+},
+"implied-vol-underlying": {
+"daily_iv": 0.030188872781206088,
+"annual_iv": 0.47923349844262886,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 167.84,
+"bid_size": 90.0,
+"ask": 168.04,
+"ask_size": 100.0
+}
+}
+},
+{
+"symbol": "UYG",
+"conid": "74262522",
+"snapshot": {
+"volume": {
+"volume": 2649.2386
+},
+"last": {
+"price": 93.33,
+"is_close": true
+},
+"change": {},
+"implied-vol-underlying": {
+"daily_iv": 0.0207421012757757,
+"annual_iv": 0.3292706498677085,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 95.07000000000001,
+"bid_size": 100.0,
+"ask": 95.15,
+"ask_size": 100.0
+}
+}
+},
+{
+"symbol": "CURE",
+"conid": "89506737",
+"snapshot": {
+"volume": {
+"volume": 25568.868134
+},
+"last": {
+"price": 163.0,
+"ts": 1796227371,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 9.159999999999997,
+"change_pct": 5.95
+},
+"implied-vol-underlying": {
+"daily_iv": 0.034849991820960484,
+"annual_iv": 0.5532264693053788,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 162.18,
+"bid_size": 140.0,
+"ask": 162.45000000000002,
+"ask_size": 100.0
+}
+}
+},
+{
+"symbol": "UGE",
+"conid": "42808815",
+"snapshot": {
+"volume": {
+"volume": 4837.54841
+},
+"last": {
+"price": 22.0,
+"ts": 1796229901,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.5300000000000011,
+"change_pct": 2.47
+},
+"implied-vol-underlying": {
+"daily_iv": 0.02319212929897882,
+"annual_iv": 0.36816363899491633,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 21.94,
+"bid_size": 1700.0,
+"ask": 22.01,
+"ask_size": 100.0
+}
+}
+},
+{
+"symbol": "ERX",
+"conid": "409199138",
+"snapshot": {
+"volume": {
+"volume": 95089.680618
+},
+"last": {
+"price": 105.64,
+"ts": 1796229114,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 2.469999999999999,
+"change_pct": 2.39
+},
+"implied-vol-underlying": {
+"daily_iv": 0.029139788700117686,
+"annual_iv": 0.4625798049448891,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 105.72,
+"bid_size": 200.0,
+"ask": 105.82000000000001,
+"ask_size": 350.0
+}
+}
+},
+{
+"symbol": "DIG",
+"conid": "416180812",
+"snapshot": {
+"volume": {
+"volume": 4020.65209
+},
+"last": {
+"price": 66.48,
+"is_close": true
+},
+"change": {},
+"implied-vol-underlying": {
+"daily_iv": 0.028236294537433735,
+"annual_iv": 0.44823727975212746,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 68.12,
+"bid_size": 660.0,
+"ask": 68.2,
+"ask_size": 270.0
+}
+}
+},
+{
+"symbol": "UTSL",
+"conid": "274859315",
+"snapshot": {
+"volume": {
+"volume": 52209.622866
+},
+"last": {
+"price": 40.69,
+"ts": 1796229280,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 1.7899999999999991,
+"change_pct": 4.6
+},
+"implied-vol-underlying": {
+"daily_iv": 0.028310196284593466,
+"annual_iv": 0.44941043361875443,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 40.64,
+"bid_size": 1300.0,
+"ask": 40.69,
+"ask_size": 90.0
+}
+}
+},
+{
+"symbol": "DRN",
+"conid": "61760197",
+"snapshot": {
+"volume": {
+"volume": 321671.790677
+},
+"last": {
+"price": 9.84,
+"ts": 1796229858,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.16000000000000014,
+"change_pct": 1.65
+},
+"implied-vol-underlying": {
+"daily_iv": 0.0337576992607718,
+"annual_iv": 0.5358868624662669,
+"is_valid": true
+},
+"bid-ask": {
+"bid": 9.84,
+"bid_size": 2700.0,
+"ask": 9.85,
+"ask_size": 3300.0
+}
+}
+}
+]
+}
+],
+"canada": [
+{
+"ticker": "AAPP.TO",
+"conid": "933311913",
+"snapshot": {
+"volume": {
+"volume": 5104.0
+},
+"last": {
+"price": 21.03,
+"ts": 1796228764,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 0.030000000000001137,
+"change_pct": 0.14
+},
+"bid-ask": {
+"bid": 21.02,
+"bid_size": 3900.0,
+"ask": 21.06,
+"ask_size": 5000.0
+}
+}
+},
+{
+"ticker": "AMZP.TO",
+"conid": "933311910",
+"snapshot": {
+"volume": {
+"volume": 7002.0
+},
+"last": {
+"price": 19.73,
+"ts": 1796228764,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.010000000000001563,
+"change_pct": -0.05
+},
+"bid-ask": {
+"bid": 19.67,
+"bid_size": 3900.0,
+"ask": 19.73,
+"ask_size": 5000.0
+}
+}
+},
+{
+"ticker": "GOOP.TO",
+"conid": "933380068",
+"snapshot": {
+"volume": {
+"volume": 6802.0
+},
+"last": {
+"price": 15.47,
+"ts": 1796228764,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.4399999999999995,
+"change_pct": -2.77
+},
+"bid-ask": {
+"bid": 15.46,
+"bid_size": 3900.0,
+"ask": 15.5,
+"ask_size": 5000.0
+}
+}
+},
+{
+"ticker": "NVDP.TO",
+"conid": "933311916",
+"snapshot": {
+"volume": {
+"volume": 2784.0
+},
+"last": {
+"price": 11.200000000000001,
+"ts": 1796228638,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.5299999999999994,
+"change_pct": -4.52
+},
+"bid-ask": {
+"bid": 11.15,
+"bid_size": 3900.0,
+"ask": 11.19,
+"ask_size": 5000.0
+}
+}
+},
+{
+"ticker": "TSLP.TO",
+"conid": "933311927",
+"snapshot": {
+"volume": {
+"volume": 18101.0
+},
+"last": {
+"price": 22.26,
+"ts": 1796228764,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.14999999999999858,
+"change_pct": -0.67
+},
+"bid-ask": {
+"bid": 22.3,
+"bid_size": 3400.0,
+"ask": 22.330000000000002,
+"ask_size": 4400.0
+}
+}
+},
+{
+"ticker": "SPCP.TO",
+"conid": "933311922",
+"snapshot": {
+"volume": {
+"volume": 9540.0
+},
+"last": {
+"price": 15.72,
+"ts": 1796228764,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.129999999999999,
+"change_pct": -0.82
+},
+"bid-ask": {
+"bid": 15.71,
+"bid_size": 3900.0,
+"ask": 15.74,
+"ask_size": 5000.0
+}
+}
+},
+{
+"ticker": "CFOU.TO",
+"conid": "393460325",
+"snapshot": {
+"volume": {
+"volume": 12905.0
+},
+"last": {
+"price": 71.83,
+"ts": 1796228549,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 1.7000000000000028,
+"change_pct": 2.42
+},
+"bid-ask": {
+"bid": 71.95,
+"bid_size": 100.0,
+"ask": 72.0,
+"ask_size": 1300.0
+}
+}
+},
+{
+"ticker": "NRGU.TO",
+"conid": "412860649",
+"snapshot": {
+"volume": {
+"volume": 9446.0
+},
+"last": {
+"price": 65.06,
+"ts": 1796229099,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": 1.5300000000000011,
+"change_pct": 2.41
+},
+"bid-ask": {
+"bid": 65.02,
+"bid_size": 1000.0,
+"ask": 65.08,
+"ask_size": 1000.0
+}
+}
+},
+{
+"ticker": "QQU.TO",
+"conid": "393460393",
+"snapshot": {
+"volume": {
+"volume": 173978.0
+},
+"last": {
+"price": 31.3,
+"ts": 1796229074,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.4400000000000013,
+"change_pct": -1.39
+},
+"bid-ask": {
+"bid": 31.330000000000002,
+"bid_size": 17800.0,
+"ask": 31.35,
+"ask_size": 19600.0
+}
+}
+},
+{
+"ticker": "TQQQ.TO",
+"conid": "791760005",
+"snapshot": {
+"volume": {
+"volume": 407905.0
+},
+"last": {
+"price": 26.21,
+"ts": 1796229136,
+"halted": false,
+"is_close": false
+},
+"change": {
+"change": -0.5700000000000003,
+"change_pct": -2.13
+},
+"bid-ask": {
+"bid": 26.17,
+"bid_size": 11300.0,
+"ask": 26.2,
+"ask_size": 13100.0
+}
+}
+}
+]
+}
