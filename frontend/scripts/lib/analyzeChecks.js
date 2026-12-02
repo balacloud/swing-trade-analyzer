@@ -606,8 +606,40 @@ function checkA19(dom, api) {
   // the underlying's ADX row (the only underlying ADX on the page, labelled with the symbol)
   if (u.symbol && Number.isFinite(u.adx) && !card.includes(`${u.symbol} ADX, +DI, ${MINUS}DI`)) problems.push('underlying ADX row label missing');
   if (u.symbol && Number.isFinite(u.adx) && !card.includes(`${u.adx.toFixed(1)}, ${Number.isFinite(u.di_plus) ? u.di_plus.toFixed(1) : '\u2014'}, ${Number.isFinite(u.di_minus) ? u.di_minus.toFixed(1) : '\u2014'}`)) problems.push(`underlying ADX numbers ${u.adx.toFixed(1)} missing`);
+  // Day 139: the "What <underlying> shows" rows. Expected strings are built HERE from the raw payload (independent of utils/leveragedCheck.js).
+  const rd = u.read;
+  if (u.symbol && rd && typeof rd === 'object') {
+    const sym = u.symbol;
+    const zt = (z) => `${z.low === z.high ? z.high.toFixed(2) : `${z.low.toFixed(2)}\u2013${z.high.toFixed(2)}`} (turned ${z.swings}\u00d7)`;
+    if (!card.includes(`What ${sym} shows`)) problems.push('underlying read block missing');
+    const lv = rd.levels;
+    if (lv && typeof lv === 'object') {
+      const sup = lv.support ? `Support ${zt(lv.support)}` : `No support zone within ${Math.round(lv.support_window_pct)}% below`;
+      const res = lv.resistance ? `Resistance ${zt(lv.resistance)}` : `No resistance zone within ${Math.round(lv.resistance_window_pct)}% above`;
+      if (!card.includes(`${sym} levels${sup} \u00b7 ${res}`) && !card.includes(`${sup} \u00b7 ${res}`)) problems.push(`underlying levels "${sup} \u00b7 ${res}" missing`);
+    } else if (!card.includes(`${sym} levelsNot shown`) && !/Not shown: /.test(card)) problems.push('underlying levels failed but the card does not say so');
+    const bo = rd.breakout;
+    if (bo && Number.isFinite(bo.level) && Number.isFinite(bo.pct_from_level)) {
+      const rel = `${Math.abs(bo.pct_from_level).toFixed(1)}% ${bo.pct_from_level >= 0 ? 'above' : 'under'} it`;
+      if (!card.includes(bo.level.toFixed(2)) || !card.includes(rel)) problems.push(`underlying 60-day high ${bo.level.toFixed(2)} / "${rel}" missing`);
+      if (!bo.date && !card.includes('No close above it in the last 10 sessions')) problems.push('no-breakout sentence missing');
+      if (bo.date && /No close above it in the last 10 sessions/.test(card)) problems.push('"no close above" shown although a breakout date exists');
+    }
+    if (Number.isFinite(rd.rsi2) && !new RegExp(`${sym} RSI\\(2\\)\\s*${Math.round(rd.rsi2)}(?!\\d)`).test(card)) problems.push(`underlying RSI(2) ${Math.round(rd.rsi2)} missing`);
+    if (/NOT_READY|FAILED_BREAKOUT|EXTENDED_CHASE|BREAKOUT_(WATCH|CONFIRMED|LIGHT)|RETEST_ENTRY/.test(card)) problems.push('a raw breakout status code is printed');
+    if (/RSI\(14\)/.test(card)) problems.push('RSI(14) shown (dropped on purpose, Day 139)');
+  }
+  // the support-zone low edge on the stop line must be the nearest support zone /api/sr gives (same stock, same answer)
+  const zl = card.match(/support zone's low edge is (\d+\.\d\d)/);
+  if (zl) {
+    const zs = api.sr && api.sr.body && api.sr.body.meta && Array.isArray(api.sr.body.meta.zones) ? api.sr.body.meta.zones : [];
+    const nz = zs.find(z => z && z.nearest === true && z.side === 'support');
+    if (!nz) problems.push('stop line quotes a support zone low edge but /api/sr has no nearest support zone');
+    else if (nz.low.toFixed(2) !== zl[1]) problems.push(`stop line zone low ${zl[1]} does not match /api/sr (${nz.low.toFixed(2)})`);
+  }
+  if (/Your stop vs normal movement/.test(card) && !/can gap through a stop/.test(card)) problems.push('gap sentence missing from the stop line');
   if (/NaN|Infinity|undefined/.test(card)) problems.push('NaN/undefined printed');
-  if (/\b(too choppy|avoid|should buy|days of room)\b/i.test(card)) problems.push('verdict wording on the card');
+  if (/\b(too choppy|avoid|should buy|days of room|don't chase|breakout failed|oversold)\b/i.test(card)) problems.push('verdict wording on the card');
   if (!/not tested/.test(card)) problems.push('the "not tested" footer is missing');
   // the +DI/-DI text on the Technical Read must equal the /api/sr ADX block when both exist
   const m = api.sr && api.sr.body && api.sr.body.meta && api.sr.body.meta.adx;

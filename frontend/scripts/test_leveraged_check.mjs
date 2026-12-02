@@ -102,4 +102,45 @@ const words = describeLeveragedCheck(base(), PLAN); const text = [words.trend.ti
 ok(!/\b(too choppy|avoid|should buy|strong|weak|bullish|bearish|safe|danger)\b/i.test(text), 'no verdict words in any tile text');
 d = base(); d.underlying.sma200 = null; d.underlying.sma50 = null; d.underlying.sma50_rising = null; v = describeLeveragedCheck(d); ok(v.details.some(([k, val]) => /20 \/ 50 \/ 200/.test(k) && /—/.test(val)), 'missing averages show a dash in the details, not 0');
 d = base(); d.fund.newest_date = '2026-11-26'; v = describeLeveragedCheck(d); ok(v.details.some(([k, val]) => k === 'Newest bars' && /different exchange calendars/.test(val)), 'differing newest dates in the details');
+
+// ---- underlying read (Day 139): rows name the symbol, facts only, nothing invented ----
+const READ = () => ({ levels: { support: { low: 130.75, high: 130.75, swings: 1 }, resistance: { low: 154.59, high: 162.96, swings: 5 }, support_window_pct: 20, resistance_window_pct: 30 },
+  breakout: { level: 198.81, pct_from_level: -27.14, date: null }, rsi2: 91.0485, errors: {} });
+d = base(); d.underlying.read = READ(); v = describeLeveragedCheck(d, PLAN);
+ok(v.read && v.read.title === 'What SOXX shows (the fund follows it)' && v.read.rows.map((r) => r.id).join() === 'levels,breakout,rsi2', 'read: three rows, titled with the underlying');
+ok(v.read.rows.every((r) => r.label.startsWith('SOXX ')), 'read: every row label names the symbol (Rule 63)');
+ok(v.read.rows[0].text === 'Support 130.75 (turned 1×) · Resistance 154.59–162.96 (turned 5×)', 'read: levels text (single swing = a price, zone = a range, turn counts)');
+ok(v.read.rows[1].text === '198.81. SOXX is 27.1% under it. No close above it in the last 10 sessions.', 'read: breakout text, plain facts');
+ok(v.read.rows[2].text === '91', 'read: RSI(2) is a whole number');
+ok(/Common trader rules, not tested\./.test(v.read.note) && /Saved bars to Nov 27\./.test(v.read.note), 'read: note says not tested and the bar date');
+ok(!/NOT_READY|FAILED_BREAKOUT|EXTENDED|don't chase|failed|oversold|strong|weak|buy|sell|avoid/i.test(all(v.read)), 'read: no engine status code, no advice or verdict words');
+d = base(); d.underlying.read = READ(); d.underlying.read.levels.support = null; d.underlying.read.levels.resistance = null; v = describeLeveragedCheck(d, PLAN);
+ok(v.read.rows[0].text === 'No support zone within 20% below · No resistance zone within 30% above', 'read: no zones -> says so with the real window');
+d = base(); d.underlying.read = READ(); d.underlying.read.breakout = { level: 41.59, pct_from_level: 2.5, date: '2026-11-24' }; v = describeLeveragedCheck(d, PLAN);
+ok(v.read.rows[1].text === 'Closed above the 60-day high (41.59) on Nov 24. SOXX is now 2.5% above it.', 'read: a breakout in the last 10 sessions, dated');
+d = base(); d.underlying.read = READ(); d.underlying.read.breakout.pct_from_level = 0; d.underlying.read.breakout.date = '2026-11-24'; v = describeLeveragedCheck(d, PLAN);
+ok(/SOXX is now 0\.0% above it\./.test(v.read.rows[1].text), 'read: exactly at the high reads "above" (0.0%), never "under"');
+d = base(); d.underlying.read = { levels: null, breakout: null, rsi2: null, errors: { levels: 'Need at least 60 completed daily bars, got 59', breakout: 'Need at least 80 bars, got 59', rsi2: 'not enough movement or history' } }; v = describeLeveragedCheck(d, PLAN);
+ok(v.read.rows.length === 3 && v.read.rows.every((r) => /^Not shown: /.test(r.text)) && /got 59/.test(v.read.rows[0].text), 'read: every failed part says why, none is a number');
+d = base(); d.underlying.read = READ(); delete d.underlying.read.levels.support.swings; v = describeLeveragedCheck(d, PLAN);
+ok(v.read.rows[0].text.startsWith('Support 130.75 · Resistance') && !/undefined|NaN/.test(all(v.read)), 'read: a zone without a turn count prints no "undefined×"');
+d = base(); d.underlying.read = READ(); d.underlying.read.rsi2 = 0; v = describeLeveragedCheck(d, PLAN);
+ok(v.read.rows[2].text === '0', 'read: RSI(2) of 0 is shown (zero is not missing)');
+d = base(); v = describeLeveragedCheck(d, PLAN); ok(v.read && /not available from this server version/.test(v.read.note) && v.read.rows.length === 0, 'read: old server without the field says so');
+d = base(); d.underlying.symbol = null; d.underlying.read = READ(); v = describeLeveragedCheck(d, PLAN); ok(v.read === null, 'read: no underlying matched -> no block');
+d = base(); d.underlying.error = 'RuntimeError'; d.underlying.read = READ(); v = describeLeveragedCheck(d, PLAN); ok(v.read === null, 'read: underlying failed -> no block');
+
+// ---- stop line: structure fact and gap sentence (Day 139) ----
+const Z = { low: 9.5, high: 10, swings: 3, side: 'support', nearest: true };
+d = base(); v = describeLeveragedCheck(d, PLAN, false, Z);
+ok(v.stop.zone === "The support zone's low edge is 9.50, 5.0% below the buy (10.00)." && v.stop.kind === 'ratio' && /The stop is 20\.6% below/.test(v.stop.text), 'stop: zone-low line added, the stop text is unchanged');
+ok(v.stop.gap === 'A 3x fund can gap through a stop, so a loss can be bigger than planned.', 'stop: gap sentence uses the fund multiple');
+d = base(); d.multiple = null; v = describeLeveragedCheck(d, PLAN, false, Z); ok(/^A leveraged fund can gap/.test(v.stop.gap), 'stop: gap sentence without a multiple');
+v = describeLeveragedCheck(base(), PLAN, true, Z); ok(v.stop.zone === '', 'stop: zone line hidden when the plan is void');
+v = describeLeveragedCheck(base(), PLAN, false, null); ok(v.stop.zone === '', 'stop: no zone -> no line');
+v = describeLeveragedCheck(base(), PLAN, false, { low: 9, high: 9, swings: 1 }); ok(v.stop.zone === '', 'stop: a single-price zone below the buy has no low edge to show');
+v = describeLeveragedCheck(base(), PLAN, false, { low: 10.5, high: 11, swings: 2 }); ok(v.stop.zone === '', 'stop: a zone above the buy is not shown (never a negative distance)');
+v = describeLeveragedCheck(base(), { state: 'no_support' }, false, Z); ok(v.stop.zone === '', 'stop: no plan -> no zone line');
+ok(!/buy it|sell|avoid|should/i.test(all(v.stop)), 'stop: no advice wording');
+
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

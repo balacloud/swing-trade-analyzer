@@ -11,6 +11,7 @@
 import React from 'react';
 import { calculateRiskReward } from '../utils/riskRewardCalc';
 import { zoneSpan, formatZoneRange } from '../utils/keyLevels';
+import { nearestZone } from '../utils/nearestZone';
 import useMissingInputWarning from '../hooks/useMissingInputWarning';
 import { formatMoney, roundMoney } from '../utils/formatMoney';
 
@@ -101,13 +102,13 @@ export default function PullbackPlan({ srData, ticker, onSizePlan, status }) {
   // Day 126: the nearest support / resistance zones, shaded on the same price scale (no new numbers).
   const zones = Array.isArray(srData?.meta?.zones) ? srData.meta.zones : [];
   const scaleLo = lo - pad, scaleHi = hi + pad;
-  const supportBand = zoneSpan(zones.find((z) => z.nearest && z.side === 'support'), scaleLo, scaleHi);
-  const resistanceBand = zoneSpan(zones.find((z) => z.nearest && z.side === 'resistance'), scaleLo, scaleHi);
+  const supportBand = zoneSpan(nearestZone(zones, 'support'), scaleLo, scaleHi);
+  const resistanceBand = zoneSpan(nearestZone(zones, 'resistance'), scaleLo, scaleHi);
   const atHigh = target == null && srData?.meta?.nearHigh52w === true;
   // Day 127: the wording follows the backend's entry basis (the Buy IS the last close when that close is inside the nearest support zone). A payload without
   // entryBasis (an old response) keeps the previous wording.
   const buyIsLastClose = srData?.meta?.entryBasis === 'last_close_inside_zone';
-  const insideSupport = buyIsLastClose || (srData?.meta?.entryBasis == null && zones.some((z) => z.nearest && z.side === 'support' && z.insideZone === true));
+  const insideSupport = buyIsLastClose || (srData?.meta?.entryBasis == null && nearestZone(zones, 'support')?.insideZone === true);
   const nowNearEntry = Math.abs(pNow - pEntry) < 12;
   const pLive = liveTick != null ? pos(liveTick) : null;
   // keep the live label inside the bar: left-aligned near the left edge, right-aligned near the right edge

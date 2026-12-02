@@ -17,6 +17,7 @@
 
 import { formatMoney } from './formatMoney.js';   // explicit extension: the page-check scripts load this file with plain node ESM
 
+import { nearestZone } from './nearestZone.js';
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 
 /** "$94.00 – $95.10", or one price when the zone is a single price. Shared with the page checker (A10). */
@@ -31,7 +32,7 @@ function sideLimitPct(meta, key, fallback) {
 }
 
 function describeSide(zones, side, { currentPrice, limitPct }) {
-  const z = zones.find((q) => q && q.nearest === true && q.side === side && isNum(q.low) && isNum(q.high));
+  const z = nearestZone(zones, side);
   if (!z) return { kind: 'none', limitPct };
   const isCeiling = side === 'resistance';
   const edge = isCeiling ? z.low : z.high;

@@ -101,6 +101,43 @@ for fund in [k for k in MAP if not k.startswith('_')]:
             want = [tri(gt(cl_, s50), rising), gt(s20, s50), tri(gt(adx, 25), gt(dp_, dm_)), gt(cl_, s200)]
             gotr = [r['met'] for r in (ud.get('checklist') or [])]
             rec(fund, f'{under} four trend rules (recomputed from the saved bars; ADX/DI taken from the payload)', 'PASS' if gotr == want else 'WRONG', f'api {gotr} vs {want}')
+            # Day 139: the underlying read. RSI(2) and the 60-day high are recomputed here with SEPARATELY WRITTEN maths (no import of the engines).
+            rdd = ud.get('read')
+            if not isinstance(rdd, dict):
+                rec(fund, f'{under} read present', 'WRONG', 'api has no read block')
+            else:
+                x = uc.to_numpy(dtype=float)
+                if len(x) >= 3 and rdd.get('rsi2') is not None:
+                    dl = np.diff(x, prepend=np.nan); g = np.where(dl > 0, dl, 0.0); l_ = np.where(dl < 0, -dl, 0.0)   # first row counts as 0 (the engine's own convention)
+                    wts = 0.5 ** np.arange(len(x) - 1, -1, -1)
+                    ag, al = float((g * wts).sum() / wts.sum()), float((l_ * wts).sum() / wts.sum())
+                    want_rsi = 100.0 if al == 0 else 100.0 - 100.0 / (1.0 + ag / al)
+                    rec(fund, f'{under} RSI(2) (independent weighted average)', 'PASS' if close(rdd['rsi2'], want_rsi, 1e-6) else 'WRONG', f'api {rdd["rsi2"]} vs {want_rsi}')
+                else:
+                    rec(fund, f'{under} RSI(2) present', 'UNVERIFIED' if rdd.get('rsi2') is None else 'WRONG', str(rdd.get('errors')))
+                bo = rdd.get('breakout')
+                if len(u) >= 80:
+                    hi, cl2 = u['high'].astype(float).to_numpy(), u['close'].astype(float).to_numpy(); t_ = len(u) - 1
+                    pivot = float(hi[t_ - 69: t_ - 9].max()); pct = round((cl2[t_] - pivot) / pivot * 100.0, 2)
+                    first = next((i for i in range(t_ - 9, t_ + 1) if cl2[i] > pivot), None)
+                    want_date = str(u.index[first])[:10] if first is not None else None
+                    good = bo is not None and close(bo['level'], pivot, 1e-2 / max(1.0, pivot)) and abs(bo['pct_from_level'] - pct) <= 0.011 and bo['date'] == want_date
+                    rec(fund, f'{under} 60-day high, distance and breakout date (independent)', 'PASS' if good else 'WRONG', f'api {bo} vs level {pivot:.2f} pct {pct} date {want_date}')
+                else:
+                    rec(fund, f'{under} 60-day high needs 80 bars', 'PASS' if bo is None and rdd.get('errors', {}).get('breakout') else 'WRONG', f'api {bo} {rdd.get("errors")}')
+                lv = rdd.get('levels')
+                try:
+                    sr = json.load(urllib.request.urlopen(f'{BASE}/api/sr/{under}', timeout=120))
+                    if (sr.get('meta', {}).get('candle') or {}).get('barComplete') is False:
+                        rec(fund, f'{under} levels vs /api/sr', 'UNVERIFIED', 'market open: /api/sr measures from the forming bar; rerun after the close')
+                    else:
+                        zz = sr.get('meta', {}).get('zones') or []
+                        pk = lambda side: next((z for z in zz if z.get('nearest') and z.get('side') == side), None)
+                        same = lambda a, b: (a is None and b is None) or (a is not None and b is not None and a['low'] == b['low'] and a['high'] == b['high'] and a['swings'] == b['swings'])
+                        good = lv is not None and same(lv['support'], pk('support')) and same(lv['resistance'], pk('resistance'))
+                        rec(fund, f'{under} nearest support / resistance zone equals /api/sr', 'PASS' if good else 'WRONG', f'api {lv} vs sr {pk("support")} {pk("resistance")}')
+                except Exception as e:
+                    rec(fund, f'{under} levels vs /api/sr', 'UNVERIFIED', type(e).__name__)
             rec(fund, f'{under} newest completed date', 'PASS' if ud.get('newest_date') == str(u.index[-1])[:10] else 'WRONG', f'api {ud.get("newest_date")} vs {str(u.index[-1])[:10]}')
         except Exception as e:
             rec(fund, f'{under} bars readable', 'UNVERIFIED', type(e).__name__)

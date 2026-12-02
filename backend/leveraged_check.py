@@ -18,8 +18,12 @@ import numpy as np
 import pandas as pd
 
 import data_quality
+from breakout_detection import detect_breakout, prepare_breakout_frame
+from constants import RESISTANCE_PROXIMITY_PCT, SUPPORT_PROXIMITY_PCT
 from indicators import calculate_adx
 from market_time import drop_empty_close, drop_forming_bar
+from mean_reversion import calculate_rsi_short
+from simple_sr import SimpleSRError, compute_simple_sr
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +33,7 @@ MAX_HOPS = 2             # SOXL.NE -> SOXL -> SOXX
 LEVEL_WINDOWS = (20, 60, 252)
 MIN_TREND_BARS = 200
 ADX_MIN = 25             # trend rule (c): ADX above this. The user's Reddit-notes convention, NOT tested by STA (one place, Golden Rule 59)
+RSI2_MIN_CLOSES = 10     # RSI(2) uses a 0.5-decay average: after 10 closes the first bar's weight is under 0.1%, so the warm-up value is gone (3 closes can print 100)
 RANK_MIN_WINDOWS = 60    # fewest rolling 20-session windows for a swing ranking to mean anything (a new fund gets "not enough history")
 
 
@@ -175,6 +180,52 @@ def median_range_pct(df, window=VOL_WINDOW):
         return None
 
 
+def _zone(z):
+    return None if z is None else {'low': z['low'], 'high': z['high'], 'swings': z['swings']}
+
+
+def underlying_read(df):
+    """What STA's own engines say about the UNDERLYING (Day 139, plan LEVERAGED_UNDERLYING_READ_PLAN_DAY139.md). The same three engines the
+    Analyze page runs on a stock, run on the underlying's completed bars the card already fetched (no extra fetch). Reuse, not a copy:
+    simple_sr.compute_simple_sr (nearest support / resistance zone), breakout_detection.detect_breakout (60-day high), RSI(2) from
+    mean_reversion.calculate_rsi_short. Facts only; each part fails alone. Expected not-enough-data errors give the engine's own message
+    (no URL in it); anything else is logged with the class name and returns the class only. Never a made-up number: a part that cannot be
+    computed is None and `errors` says why. RSI(14) is deliberately NOT here (not an STA engine number; Day 139 decision)."""
+    out = {'levels': None, 'breakout': None, 'rsi2': None, 'errors': {}}
+    try:
+        sr = compute_simple_sr(df)
+        zones = sr.get('zones') or []
+        pick = lambda side: next((z for z in zones if z.get('nearest') is True and z.get('side') == side), None)
+        out['levels'] = {'support': _zone(pick('support')), 'resistance': _zone(pick('resistance')),
+                         'support_window_pct': SUPPORT_PROXIMITY_PCT * 100.0, 'resistance_window_pct': RESISTANCE_PROXIMITY_PCT * 100.0}
+    except SimpleSRError as e:
+        out['errors']['levels'] = str(e)
+    except Exception as e:
+        logger.warning('leveraged_check: underlying levels failed: %s', type(e).__name__)
+        out['errors']['levels'] = type(e).__name__
+    try:
+        frame, _ = prepare_breakout_frame(df)
+        b = detect_breakout(frame)
+        out['breakout'] = {'level': b['breakoutLevel'], 'pct_from_level': b['pctFromLevel'], 'date': b['breakoutDate']}
+    except ValueError as e:
+        out['errors']['breakout'] = str(e)
+    except Exception as e:
+        logger.warning('leveraged_check: underlying breakout failed: %s', type(e).__name__)
+        out['errors']['breakout'] = type(e).__name__
+    try:
+        closes = df['close'].astype('float64').dropna()
+        r = calculate_rsi_short(closes, 2) if len(closes) >= RSI2_MIN_CLOSES else pd.Series(dtype='float64')
+        v = float(r.iloc[-1]) if len(r) else float('nan')
+        if math.isfinite(v):
+            out['rsi2'] = v
+        else:
+            out['errors']['rsi2'] = 'not enough history (needs %d closes) or no movement' % RSI2_MIN_CLOSES
+    except Exception as e:
+        logger.warning('leveraged_check: underlying RSI(2) failed: %s', type(e).__name__)
+        out['errors']['rsi2'] = type(e).__name__
+    return out
+
+
 def _all(parts):
     """Three-valued AND: any known-False part -> False; otherwise any unknown part -> None; otherwise True."""
     if any(p is False for p in parts):
@@ -293,6 +344,7 @@ def build(ticker, dp, hold=HOLD_SESSIONS):
             und['vol'] = _pct(sigma)
             und['checklist'] = checklist(und)
             und['vol_rank'] = vol_rank(udf['close'])
+            und['read'] = underlying_read(udf)
     else:
         out['notes'].append('no underlying matched for this fund')
     out['underlying'] = und

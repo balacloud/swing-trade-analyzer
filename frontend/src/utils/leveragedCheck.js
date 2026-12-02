@@ -52,7 +52,7 @@ function swingTile(sym, vol, rank, fundSym, fundVol) {
   return t;
 }
 
-export function describeLeveragedCheck(data, plan = null, planVoid = false) {
+export function describeLeveragedCheck(data, plan = null, planVoid = false, supportZone = null) {
   try {
     if (!data || typeof data !== 'object' || data.applicable !== true) return null;
     const fund = data.fund || {};
@@ -124,6 +124,44 @@ export function describeLeveragedCheck(data, plan = null, planVoid = false) {
     view.recovery = { from: fin(fund.close) ? money(fund.close) : null, uSym: hasUnd ? und.symbol : null, first: rows[0] || null, more: rows.slice(1),
       none: !fund.error && fin(fund.close) && rows.length === 0 ? `${fSym} is at its highest close of the last 20 sessions, so there is no higher recent close to recover to.` : null };
 
+    // ---- underlying read (Day 139): STA's own levels / breakout / RSI(2) engines run on the underlying; facts only, each row names the symbol ----
+    view.read = null;
+    if (hasUnd && !und.error) {
+      const rd = und.read && typeof und.read === 'object' ? und.read : null;
+      const sym = und.symbol;
+      const read = { title: `What ${sym} shows (the fund follows it)`, rows: [], note: '' };
+      if (!rd) {
+        read.note = 'The underlying read is not available from this server version.';
+      } else {
+        const er = rd.errors || {};
+        const zoneText = (z) => `${z.low === z.high ? money(z.high) : `${money(z.low)}–${money(z.high)}`}${fin(z.swings) ? ` (turned ${z.swings}×)` : ''}`;
+        const lv = rd.levels;
+        if (lv && typeof lv === 'object') {
+          const wp = fin(lv.support_window_pct) ? Math.round(lv.support_window_pct) : null;
+          const rp = fin(lv.resistance_window_pct) ? Math.round(lv.resistance_window_pct) : null;
+          const sup = lv.support && fin(lv.support.low) && fin(lv.support.high) ? `Support ${zoneText(lv.support)}` : `No support zone${wp !== null ? ` within ${wp}% below` : ' in the window'}`;
+          const res = lv.resistance && fin(lv.resistance.low) && fin(lv.resistance.high) ? `Resistance ${zoneText(lv.resistance)}` : `No resistance zone${rp !== null ? ` within ${rp}% above` : ' in the window'}`;
+          read.rows.push({ id: 'levels', label: `${sym} levels`, text: `${sup} · ${res}` });
+        } else {
+          read.rows.push({ id: 'levels', label: `${sym} levels`, text: `Not shown: ${er.levels || 'no answer'}` });
+        }
+        const b = rd.breakout;
+        if (b && typeof b === 'object' && fin(b.level) && fin(b.pct_from_level)) {
+          const rel = `${p1(Math.abs(b.pct_from_level))} ${b.pct_from_level >= 0 ? 'above' : 'under'} it`;
+          const bd = dayLabel(b.date);
+          read.rows.push({ id: 'breakout', label: `${sym} 60-day high`, text: bd
+            ? `Closed above the 60-day high (${money(b.level)}) on ${bd}. ${sym} is now ${rel}.`
+            : `${money(b.level)}. ${sym} is ${rel}. No close above it in the last 10 sessions.` });
+        } else {
+          read.rows.push({ id: 'breakout', label: `${sym} 60-day high`, text: `Not shown: ${er.breakout || 'no answer'}` });
+        }
+        read.rows.push({ id: 'rsi2', label: `${sym} RSI(2)`, text: fin(rd.rsi2) ? `${Math.round(rd.rsi2)}` : `Not shown: ${er.rsi2 || 'no answer'}` });
+        const ud0 = dayLabel(und.newest_date);
+        read.note = `Common trader rules, not tested. The same engines as the Breakout and Mean Reversion cards, run on ${sym} instead of the fund.${ud0 ? ` Saved bars to ${ud0}.` : ''}`;
+      }
+      view.read = read;
+    }
+
     // ---- stop line ----
     const range = fin(fund.median_range_pct) && fund.median_range_pct > 0 ? fund.median_range_pct : null;   // a zero range is no range (never divide by it)
     const stop = { kind: 'none', text: '', range, stopPct: null, ratio: null };
@@ -142,6 +180,13 @@ export function describeLeveragedCheck(data, plan = null, planVoid = false) {
       stop.kind = 'range';
       stop.text = `A normal day's high-to-low range is ${p1(range)}. There is no Trade Setup stop to compare it with.`;
     }
+    // Day 139: the structure fact (the support zone's low edge, read from /api/sr's nearest zone by utils/nearestZone) and the gap sentence.
+    // The stop NUMBER is untouched (utils/riskRewardCalc.js stays the one place). The zone line is hidden when the plan is void or has no stop.
+    stop.zone = '';
+    if (planOk && !planVoid && supportZone && fin(supportZone.low) && fin(supportZone.high) && supportZone.low < supportZone.high && plan.entry > supportZone.low) {
+      stop.zone = `The support zone's low edge is ${money(supportZone.low)}, ${p1(((plan.entry - supportZone.low) / plan.entry) * 100)} below the buy (${money(plan.entry)}).`;
+    }
+    stop.gap = `${L ? `A ${L}x fund` : 'A leveraged fund'} can gap through a stop, so a loss can be bigger than planned.`;
     view.stop = stop;
 
     // ---- details (folded; stays in the page for the checks) ----

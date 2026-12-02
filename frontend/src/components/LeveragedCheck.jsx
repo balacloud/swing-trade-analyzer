@@ -2,7 +2,7 @@
  * LeveragedCheck: the Leveraged Fund Check card, v2 (Day 137). Plans: LEVERAGED_FUND_CHECK_PLAN_DAY137.md, LEVERAGED_CARD_V2_PLAN_DAY137.md.
  * Design: docs/claude/design/mockups/leveraged_fund_check_mockup.html (approved). Three tiles (trend rules met, how wild, what holding costs),
  * one recovery row, one stop line, folded details. Facts and arithmetic, no verdict.
- * Props: data (the /api/leveraged payload or {error}), plan (utils/riskRewardCalc result), planVoid (Trade Setup plan is void).
+ * Props: data (the /api/leveraged payload or {error}), plan (utils/riskRewardCalc result), planVoid (Trade Setup plan is void), supportZone (utils/nearestZone of /api/sr meta.zones).
  * Folded parts use the `hidden` attribute (not conditional rendering) so the page checker (A19) still reads every number with both folds closed.
  * No loading card and no aria-live on purpose: the route answers instantly for non-leveraged tickers, so a loading card would flash on every ticker.
  */
@@ -11,15 +11,15 @@ import { describeLeveragedCheck } from '../utils/leveragedCheck';
 
 const SR = 'absolute -left-[9999px] w-px h-px overflow-hidden';
 
-export default function LeveragedCheck({ data, plan = null, planVoid = false }) {
+export default function LeveragedCheck({ data, plan = null, planVoid = false, supportZone = null }) {
   const [openMore, setOpenMore] = useState(false);
   const [openDet, setOpenDet] = useState(false);
   if (data && data.error) {
     return <div data-testid="card-leveraged-check" className="bg-gray-800 rounded-lg p-6 text-sm text-amber-400">Leveraged fund check unavailable: {data.error}</div>;
   }
-  const v = describeLeveragedCheck(data, plan, planVoid);
+  const v = describeLeveragedCheck(data, plan, planVoid, supportZone);
   if (!v) return null;
-  const { trend, swing, cost, recovery, stop } = v;
+  const { trend, swing, cost, recovery, stop, read } = v;
 
   const recRow = (r) => (
     <div key={r.window} data-testid={`lev-rec-${r.window}`} className="grid gap-x-4 gap-y-2 bg-gray-700/40 rounded-lg px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.3fr)] items-center">
@@ -105,11 +105,27 @@ export default function LeveragedCheck({ data, plan = null, planVoid = false }) 
         </div>
       )}
 
+      {/* underlying read (Day 139): STA's levels / breakout / RSI(2) engines on the underlying, facts only */}
+      {read && (
+        <div data-testid="lev-read" className="bg-gray-700/40 rounded-lg px-4 py-3 space-y-2">
+          <div className="text-xs font-semibold text-gray-400">{read.title}</div>
+          {read.rows.map((r) => (
+            <div key={r.id} data-testid={`lev-read-${r.id}`} className="grid gap-x-4 gap-y-0.5 sm:grid-cols-[11rem_minmax(0,1fr)] border-t border-dotted border-gray-700 pt-2 first:border-t-0 first:pt-0">
+              <span className="text-xs text-gray-400">{r.label}</span>
+              <span className="font-mono text-sm text-gray-100">{r.text}</span>
+            </div>
+          ))}
+          {read.note && <p className="text-[11px] text-gray-500">{read.note}</p>}
+        </div>
+      )}
+
       {/* stop */}
       {stop.text && (
         <div data-testid="lev-stop" className="bg-gray-700/40 rounded-lg px-4 py-3 space-y-2">
           <div className="text-xs font-semibold text-gray-400">Your stop vs normal movement</div>
           <p className="text-sm text-gray-200">{stop.text}</p>
+          {stop.zone && <p data-testid="lev-stop-zone" className="text-sm text-gray-200">{stop.zone}</p>}
+          <p data-testid="lev-stop-gap" className="text-sm text-amber-400">{stop.gap}</p>
           {stop.kind === 'ratio' && (
             <div className="flex items-center gap-2 text-[11px] text-gray-500" aria-hidden="true">
               <span className="h-2 rounded-sm bg-gray-500" style={{ width: `${Math.min(300, Math.round(stop.range * 5))}px` }} /><span>normal day</span>

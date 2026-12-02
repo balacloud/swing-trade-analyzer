@@ -17,6 +17,7 @@
 import { calculateRiskReward } from './riskRewardCalc';
 import { basisLabel, formatCloseDate } from './liveQuote';
 
+import { nearestZone } from './nearestZone.js';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const NONE = { void: false, factOnly: false, reason: null, zoneLow: null, zoneHigh: null, belowStop: false, livePrice: null };
 
@@ -32,7 +33,7 @@ export function planStatus(args) {
     const thin = liveState === 'pre' || liveState === 'post';
     if (!usable && !thin) return NONE;                     // closed / unavailable / unknown: the card stays as it was
 
-    const zone = (Array.isArray(zones) ? zones : []).find((z) => z && z.nearest === true && z.side === 'support' && isNum(z.low) && isNum(z.high));
+    const zone = nearestZone(zones, 'support');
     const belowStop = isNum(stop) && livePrice < stop;
     let reason = null;
     if (zone && livePrice < zone.low) reason = 'below_support';

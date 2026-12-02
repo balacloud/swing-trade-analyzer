@@ -224,6 +224,60 @@ if real_map_symbols():
     r = lc.build('SOXL.NE', DP({'SOXL.NE': wild(40, 0.15), 'SOXX': wild(40, 0.05)}))
     ok(r['underlying']['vol_rank'] is None and r['fund']['vol_rank'] is None, 'short history: vol_rank None (no ruler)')
 
+# ---- underlying read (Day 139): reuse of the three engines on the underlying frame ----
+from simple_sr import compute_simple_sr
+from breakout_detection import detect_breakout, prepare_breakout_frame
+from mean_reversion import calculate_rsi_short
+uf = wild(300, 0.03)
+rd = lc.underlying_read(uf)
+sr_ = compute_simple_sr(uf); zs_ = sr_['zones']
+nz = lambda side: next((z for z in zs_ if z['nearest'] and z['side'] == side), None)
+ok(rd['errors'] == {} and rd['levels'] is not None and rd['breakout'] is not None and rd['rsi2'] is not None, 'read: every part computed on a normal frame')
+ok((rd['levels']['support'] or {}).get('low') == (nz('support') or {}).get('low') and (rd['levels']['resistance'] or {}).get('high') == (nz('resistance') or {}).get('high'), 'read: nearest support / resistance zones equal compute_simple_sr on the same frame')
+ok(rd['levels']['support_window_pct'] == 20.0 and rd['levels']['resistance_window_pct'] == 30.0 and set(rd['breakout']) == {'level', 'pct_from_level', 'date'}, 'read: window percents come from constants; breakout carries only what the card shows')
+bo_ = detect_breakout(prepare_breakout_frame(uf)[0])
+ok(rd['breakout']['level'] == bo_['breakoutLevel'] and rd['breakout']['pct_from_level'] == bo_['pctFromLevel'] and rd['breakout']['date'] == bo_['breakoutDate'], 'read: breakout level / pct / date equal detect_breakout')
+ok(near(rd['rsi2'], float(calculate_rsi_short(uf['close'].astype(float), 2).iloc[-1])) and 0 <= rd['rsi2'] <= 100, 'read: RSI(2) equals the mean-reversion engine value, inside 0-100')
+ok('rsi14' not in rd and 'rsi' not in rd, 'read: no RSI(14) (dropped on purpose, Day 139)')
+down = pd.DataFrame({'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': np.linspace(200, 100, 120), 'volume': 1000}, index=pd.bdate_range(end='2026-11-27', periods=120))
+up = down.copy(); up['close'] = np.linspace(100, 200, 120)
+ok(lc.underlying_read(down)['rsi2'] < 5 and lc.underlying_read(up)['rsi2'] > 95, 'read: RSI(2) is near 0 after a straight fall and near 100 after a straight rise')
+bk = pd.DataFrame({'open': 100.0, 'high': 100.0, 'low': 100.0, 'close': 100.0, 'volume': 1000.0}, index=pd.bdate_range(end='2026-11-27', periods=100))
+bk.iloc[-4:, bk.columns.get_loc('close')] = 110.0; bk.iloc[-4:, bk.columns.get_loc('high')] = 111.0; bk.iloc[-4:, bk.columns.get_loc('low')] = 109.0
+rbk = lc.underlying_read(bk); bko = detect_breakout(prepare_breakout_frame(bk)[0])
+ok(bko['breakoutAge'] is not None and rbk['breakout']['date'] == bko['breakoutDate'] and rbk['breakout']['date'] is not None, 'read: a real breakout carries its date through')
+# short histories: the engines' own limits, each part fails alone
+r59 = lc.underlying_read(wild(59, 0.03)); r60 = lc.underlying_read(wild(60, 0.03))
+ok(r59['levels'] is None and 'at least 60' in r59['errors']['levels'] and r59['rsi2'] is not None, 'read: 59 bars -> levels say why, RSI(2) still there')
+ok(r60['levels'] is not None and 'levels' not in r60['errors'] and r60['breakout'] is None and 'at least 80' in r60['errors']['breakout'], 'read: 60 bars -> levels ok, breakout says it needs 80')
+ok(lc.underlying_read(wild(79, 0.03))['breakout'] is None and lc.underlying_read(wild(80, 0.03))['breakout'] is not None, 'read: breakout at 79 / 80 bars')
+r3 = lc.underlying_read(wild(300, 0.03).iloc[:3]); r9 = lc.underlying_read(wild(300, 0.03).iloc[:9]); r10 = lc.underlying_read(wild(300, 0.03).iloc[:10])
+ok(r3['rsi2'] is None and r9['rsi2'] is None and 'needs 10 closes' in r9['errors']['rsi2'] and r10['rsi2'] is not None, 'read: RSI(2) needs 10 closes (3 closes can print a warm-up 100); 9 -> reason, 10 -> value')
+ok(lc.underlying_read(wild(300, 0.03).iloc[0:0])['rsi2'] is None and lc.underlying_read(wild(300, 0.03).iloc[:1])['levels'] is None, 'read: empty and one-row frames never raise')
+tzf = wild(300, 0.03); tzf.index = tzf.index.tz_localize('America/New_York'); rtz = lc.underlying_read(tzf)
+ok(rtz['errors'] == {} and rtz['levels'] is not None, 'read: tz-aware dates work')
+nnf = wild(300, 0.03); nnf.iloc[150, nnf.columns.get_loc('close')] = float('nan'); rnn = lc.underlying_read(nnf); json.dumps(lc.clean(rnn), allow_nan=False)
+ok(rnn['errors'] == {} and rnn['rsi2'] is not None, 'read: a NaN close row is dropped, every part still computed, JSON valid')
+nov = wild(300, 0.03).drop(columns=['volume']); rnv = lc.underlying_read(nov)
+ok(rnv['breakout'] is None and 'Missing OHLCV' in rnv['errors']['breakout'] and rnv['levels'] is not None, 'read: no volume column -> breakout says why (not a KeyError), levels kept')
+flat = pd.DataFrame({'open': 50.0, 'high': 50.0, 'low': 50.0, 'close': 50.0, 'volume': 1000}, index=pd.bdate_range(end='2026-11-27', periods=120))
+rf = lc.underlying_read(flat); json.dumps(lc.clean(rf), allow_nan=False)
+ok(rf['rsi2'] is None and 'rsi2' in rf['errors'] and rf['levels'] is None, 'read: flat series -> RSI(2) None with a reason, levels say ATR unavailable, payload is valid JSON')
+# an unexpected engine failure: class name only, no message / key text, the other parts survive
+_orig = lc.compute_simple_sr
+def _boom(*a, **k): raise RuntimeError('HTTP 429 https://x/?apikey=SECRETKEY123')
+lc.compute_simple_sr = _boom
+rb = lc.underlying_read(uf)
+lc.compute_simple_sr = _orig
+ok(rb['errors']['levels'] == 'RuntimeError' and 'SECRETKEY' not in json.dumps(rb) and rb['breakout'] is not None and rb['rsi2'] is not None, 'read: unexpected failure -> class name only, no key text, other parts kept')
+if real_map_symbols():
+    dpr = DP({'SOXL.NE': wild(300, 0.15), 'SOXX': wild(400, 0.05)}); r = lc.build('SOXL.NE', dpr)
+    json.dumps(r, allow_nan=False)
+    ok(r['underlying']['read']['rsi2'] is not None and r['underlying']['read']['levels'] is not None and dpr.calls == ['SOXL.NE', 'SOXX'], 'build: underlying.read present, still one fetch per symbol')
+    ok('read' not in r['fund'] and 'read' not in lc.build('QPUX', DP({'QPUX': wild(300, 0.1)}))['underlying'], 'build: the fund and a no-underlying fund get no read')
+    r = lc.build('SOXL.NE', DP({'SOXL.NE': wild(300, 0.15)}, boom={'SOXX'}))
+    ok('read' not in r['underlying'], 'build: underlying failed -> no read block (the tiles already say why)')
+
 r = lc.build('AAPL', DP({})); ok(r == {'applicable': False, 'ticker': 'AAPL'}, 'unmapped ticker: applicable False and no fetch')
 r = lc.build('', DP({})); ok(r['applicable'] is False, 'empty ticker')
 

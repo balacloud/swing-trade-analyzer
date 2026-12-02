@@ -52,6 +52,7 @@ import { planStatusFromSr } from './utils/planStatus'; // Day 133: is the Trade 
 import DataSourcesTab from './components/DataSourcesTab'; // Day 126: Data Sources tab v2 (quality, identity, real chains)
 import LeveragedCheck from './components/LeveragedCheck'; // Day 137: leveraged fund facts (underlying trend, swings, drag, recovery)
 import { calculateRiskReward } from './utils/riskRewardCalc';
+import { nearestZone } from './utils/nearestZone';
 import PullbackPlan from './components/PullbackPlan'; // Day 123: redesign Step 3, Trade Setup pullback plan
 import RegimeRead from './components/RegimeRead'; // Day 123: redesign Step 4
 import TechnicalRead from './components/TechnicalRead'; // Day 123: redesign Step 4
@@ -1090,7 +1091,7 @@ function App() {
                 {/* Day 123 (Step 6): the fundamentals-unavailable banner moved into the Fundamentals card's "Can't check" state. */}
                 {/* Day 124: Market backdrop moved to the top of the page (above the stock header). */}
                 {levCheck.ticker === analysisResult.ticker && !levCheck.loading && (levCheck.data?.applicable || (levCheck.data?.error && rawAnalysisData?.stock?.instrumentClass === 'Leveraged ETF')) && (
-                  <LeveragedCheck data={levCheck.data} plan={calculateRiskReward(srData)} planVoid={planStatusFromSr(srData, live).void === true} />
+                  <LeveragedCheck data={levCheck.data} plan={calculateRiskReward(srData)} planVoid={planStatusFromSr(srData, live).void === true} supportZone={nearestZone(srData?.meta?.zones, 'support')} />
                 )}
                 <TechnicalRead
                   ticker={analysisResult.ticker}
