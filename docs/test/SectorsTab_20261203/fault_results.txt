@@ -1,0 +1,35 @@
+baseline 200 11 3 True
+D1 XLK fails: http 200 sectors 10 sectorCount 10 error field anywhere False cached anyway True ranks 10
+   next request after provider recovers: sectors 10 cached flag True
+D1 IWM fails: size funds ['QQQ', 'MDY'] size_signal Neutral cached True
+D2 all sectors fail: http 200 sectors 0 cached True
+D2 SPY fails: http 500 Insufficient SPY data cached False
+D3 XLE stale by 1 sessions: shown, price is old close True any date/stale field []
+D3 XLE stale by 5 sessions: shown, price is old close True any date/stale field []
+D3 XLE stale by 30 sessions: shown, price is old close True any date/stale field []
+D3 SPY stale 5 sessions: http 200 all rows silently as of 5 sessions ago True timestamp 2026-12-03
+D4 XLRE 20 bars: DROPPED sectors 10
+D4 XLRE 40 bars: DROPPED sectors 10
+D4 XLRE 60 bars: DROPPED sectors 10
+D4 XLRE 100 bars: shown thin=True sectors 11
+D4 XLRE 150 bars: shown thin=False sectors 11
+D4 zero close 5 back: INVALID JSON: Infinity (inf, 1.74)
+D4 zero close 21 back: INVALID JSON: Infinity (0.06, inf)
+D5 ?period=3mo: http 200 sectors,(0, 'thin', 0, 'period', '3mo') | NEXT NORMAL REQUEST gets sectors=0 period=3mo cached=True
+D5 ?period=6mo: http 200 sectors,(11, 'thin', 11, 'period', '6mo') | NEXT NORMAL REQUEST gets sectors=11 period=6mo cached=True
+D5 ?period=1y: http 200 sectors,(11, 'thin', 0, 'period', '1y') | NEXT NORMAL REQUEST gets sectors=11 period=1y cached=True
+D5 ?period=5d: http 200 sectors,(11, 'thin', 0, 'period', '5d') | NEXT NORMAL REQUEST gets sectors=11 period=5d cached=True
+D5 ?period=banana: http 200 sectors,(11, 'thin', 0, 'period', 'banana') | NEXT NORMAL REQUEST gets sectors=11 period=banana cached=True
+D6 old rrgVersion treated as miss: True
+D6 fetched Thu 09:45 -> kept until Thu 2026-12-03 16:30
+D6 fetched Thu 16:05 -> kept until Fri 2026-12-04 16:30
+D6 fetched Thu 07:00 pre-market -> kept until Thu 2026-12-03 16:30
+D6 fetched Fri 17:00 -> kept until Mon 2026-12-07 16:30
+D6 fetched day before Christmas holiday, 17:00 -> kept until Fri 2026-12-25 16:30
+D9 edges [(100, 0, 'Leading'), (100, -0.01, 'Weakening'), (99.99, 0, 'Improving'), (99.99, -0.01, 'Lagging'), (100, -0.0, 'Leading')]
+C4 clusters 21 covered 6
+C6/D1 errored [('Semis', False, 'HTTP 403 for url https://api.example/x?apikey=FAKE123'), ('Communication Services', True, 'HTTP 403 for url https://api.example/x?apikey=FAKE123')] cached partial True
+D2 all proxies fail: http 200 errored 21 cached True
+D3 SPY 5 sessions stale: http 200 any as-of date in answer []
+D5 sub ?period=3mo: resolved 0 | next normal request resolved 0 period 3mo
+temp dbs only: []

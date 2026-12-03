@@ -9,6 +9,7 @@ import RrgChart from './RrgChart';
 
 const num = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—');
 const signed = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? `${v > 0 ? '+' : ''}${v.toFixed(d)}` : '—');
+const pct = (v) => (typeof v === 'number' && Number.isFinite(v) ? `${signed(v, 1)}%` : '—'); // no "—%"
 const COLS = 'md:grid md:grid-cols-[minmax(120px,1.3fr)_minmax(150px,2fr)_84px_96px_112px] md:gap-x-3';
 
 function Spark({ points, color }) {
@@ -89,8 +90,8 @@ function Row({ r, showChanges }) {
               ))}
             </div>
           )}
-          {showChanges && r.weekChange != null && (
-            <div>1 week {signed(r.weekChange, 1)}% · 1 month {signed(r.monthChange, 1)}%</div>
+          {showChanges && (r.weekChange != null || r.monthChange != null) && (
+            <div>1 week {pct(r.weekChange)} · 1 month {pct(r.monthChange)}</div>
           )}
           {r.onScan && (
             <button type="button" onClick={r.onScan}

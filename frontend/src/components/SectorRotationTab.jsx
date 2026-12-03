@@ -4,6 +4,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import SectorLeaderboard from './SectorLeaderboard';
+import { listNotes, rowDateNote, missingText, joinNotes } from '../utils/rotationNotes';
 import { fetchSubIndustryRotation, fetchSrpsPullbackScreen, fetchSubIndustryPullbackScreen } from '../services/api';
 
 // Quadrant display: colour + icon only (Day 126: the "most trade-ready / avoid" hints were verdicts).
@@ -21,10 +22,25 @@ const num = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFix
 const signed = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? `${v > 0 ? '+' : ''}${v.toFixed(d)}` : '—');
 const arrow = (v) => (typeof v === 'number' && v > 0 ? '↑' : typeof v === 'number' && v < 0 ? '↓' : '→');
 
-// Cap-size strip: three funds against SPY, numbers and corner only.
-function SizeRotationStrip({ sizeRotation }) {
-  if (!sizeRotation || sizeRotation.length === 0) return null;
-  const ordered = SIZE_ORDER.map(etf => sizeRotation.find(s => s.etf === etf)).filter(Boolean);
+// Date and warning lines for one list (facts from the backend, written out by utils/rotationNotes.js).
+function DataNotes({ status, missing, testId }) {
+  const { dateLine, warnings } = listNotes(status);
+  const lines = [missingText(missing), ...warnings].filter(Boolean);
+  if (!dateLine && lines.length === 0) return null;
+  return (
+    <div className="mb-3 text-xs" data-testid={testId}>
+      {dateLine && <div className="text-gray-300" data-testid={`${testId}-date`}>{dateLine}</div>}
+      {lines.map(line => <div key={line} className="text-yellow-500 mt-0.5" data-testid={`${testId}-warning`}>⚠️ {line}</div>)}
+    </div>
+  );
+}
+
+// Cap-size strip: three funds against SPY, numbers and corner only. A fund that could not be loaded keeps its card.
+function SizeRotationStrip({ sizeRotation, missing, status }) {
+  const gone = (missing || []).filter(m => m.group === 'size');
+  if ((!sizeRotation || sizeRotation.length === 0) && gone.length === 0) return null;
+  const ordered = SIZE_ORDER.map(etf => (sizeRotation || []).find(s => s.etf === etf)
+    || gone.find(m => m.etf === etf)).filter(Boolean);
 
   return (
     <div className="rounded-lg border border-gray-700 bg-gray-800/50 p-4 mb-6">
@@ -34,6 +50,17 @@ function SizeRotationStrip({ sizeRotation }) {
       </div>
       <div className="grid grid-cols-3 gap-3">
         {ordered.map(s => {
+          if (s.reason) {
+            return (
+              <div key={s.etf} className="bg-gray-800/60 rounded-lg p-3 text-center" data-testid={`size-missing-${s.etf}`}>
+                <div className="text-gray-500 text-xs font-mono">{s.etf}</div>
+                <div className="text-gray-300 text-xs mb-1 truncate">{s.name}</div>
+                <div className="text-sm font-mono text-gray-500">no data</div>
+                <div className="text-xs text-yellow-500">{s.reason}</div>
+              </div>
+            );
+          }
+          const old = rowDateNote(s, status);
           const q = s.quadrant;
           const qc = QUADRANT_CONFIG[q] || QUADRANT_CONFIG.Lagging;
           return (
@@ -43,6 +70,7 @@ function SizeRotationStrip({ sizeRotation }) {
               <div className="text-sm font-mono font-semibold text-white">{num(s.rsRatio)}</div>
               <div className="text-xs font-mono text-gray-400">mom {signed(s.rsMomentum)} {arrow(s.rsMomentum)}</div>
               <div className={`text-xs font-medium mt-1 ${qc.color}`}>{qc.icon} {q}</div>
+              {old && <div className="text-xs text-yellow-500 mt-0.5">{old}</div>}
             </div>
           );
         })}
@@ -112,7 +140,8 @@ function SubIndustryWatchSection({ refreshTrigger }) {
   const resolvedRows = useMemo(() => (data?.clusters || []).filter(c => !c.error && !c.coveredBySector).map(c => ({
     key: c.cluster, name: c.cluster, etf: c.proxy, quadrant: c.quadrant,
     rsRatio: c.rsRatio, rsMomentum: c.rsMomentum, tail: c.tail,
-    note: c.shortHistory ? `Short history (${c.weeks ?? '?'} weeks): shorter windows than standard` : null,
+    note: joinNotes(rowDateNote(c, data?.dataStatus),
+      c.shortHistory ? `Short history (${c.weeks ?? '?'} weeks): shorter windows than standard` : null),
   })), [data]);
 
   const erroredClusters = useMemo(
@@ -159,6 +188,8 @@ function SubIndustryWatchSection({ refreshTrigger }) {
 
           {!loading && !error && data && (
             <>
+              <DataNotes status={data.dataStatus} testId="sub-industry-data" />
+
               <SectorLeaderboard items={resolvedRows} />
 
               {erroredClusters.length > 0 && (
@@ -486,21 +517,12 @@ export default function SectorRotationTab({ sectorRotation, sectorRotationError,
     key: sec.etf, name: sec.name, etf: sec.etf, quadrant: sec.quadrant,
     rsRatio: sec.rsRatio, rsMomentum: sec.rsMomentum, tail: sec.tail,
     weekChange: sec.weekChange, monthChange: sec.monthChange,
-    note: sec.thinHistory ? 'Short history: shorter windows than standard' : null,
+    note: joinNotes(rowDateNote(sec, sectorRotation?.dataStatus),
+      sec.thinHistory ? 'Short history: shorter windows than standard' : null),
     onScan: () => onScanForSector(sec),
-  })), [sortedSectors, onScanForSector]);
+  })), [sortedSectors, sectorRotation, onScanForSector]);
 
-  // Timestamp display
-  const lastUpdated = useMemo(() => {
-    if (!sectorRotation?.timestamp) return null;
-    const ts = new Date(sectorRotation.timestamp);
-    const now = new Date();
-    const diffMin = Math.round((now - ts) / 60000);
-    if (diffMin < 1) return 'just now';
-    if (diffMin < 60) return `${diffMin}m ago`;
-    const diffHr = Math.round(diffMin / 60);
-    return `${diffHr}h ago`;
-  }, [sectorRotation]);
+  const missingSectors = (sectorRotation?.missing || []).filter(m => m.group === 'sector').length;
 
   // Error state — data fetch failed (e.g. yfinance down). Shown instead of a
   // silent/stuck loading spinner, per Golden Rule "silent fallbacks are invisible lies".
@@ -540,10 +562,9 @@ export default function SectorRotationTab({ sectorRotation, sectorRotationError,
           <div>
             <h2 className="text-xl font-bold text-white">📊 Sector Rotation Monitor</h2>
             <p className="text-gray-400 text-sm mt-0.5">
-              Relative strength vs SPY · RRG corners · 11 SPDR sector ETFs
-              {lastUpdated && (
-                <span className="ml-2 text-gray-500">· Last refreshed {lastUpdated}</span>
-              )}
+              Relative strength vs SPY · RRG corners · {missingSectors > 0
+                ? `${sortedSectors.length} of ${sortedSectors.length + missingSectors} SPDR sector ETFs`
+                : `${sortedSectors.length} SPDR sector ETFs`}
               {onRefresh && (
                 <button
                   onClick={onRefresh}
@@ -560,8 +581,10 @@ export default function SectorRotationTab({ sectorRotation, sectorRotationError,
         </div>
       </div>
 
+      <DataNotes status={sectorRotation.dataStatus} missing={sectorRotation.missing} testId="sector-data" />
+
       {/* Size Rotation Strip */}
-      <SizeRotationStrip sizeRotation={sizeRotation} />
+      <SizeRotationStrip sizeRotation={sizeRotation} missing={sectorRotation.missing} status={sectorRotation.dataStatus} />
 
       <SectorLeaderboard items={sectorRows} showChanges />
 

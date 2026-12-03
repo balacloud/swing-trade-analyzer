@@ -21,7 +21,7 @@ run() {   # run NAME CMD... : fails on a non-zero exit code or any output line t
 
 echo "== backend tests"
 cd "$PROJECT/backend"
-for t in test_env_loader test_leveraged_check test_leveraged_route test_leveraged_tracking test_price_freshness test_attempt_log test_provenance_route test_price_basis test_forming_bar_routes test_sr_volume_unavailable test_live_quote test_tradier_errors test_alpaca_provider test_tradier_fallback_rule test_empty_price_row test_audit_statements test_audit_cards test_audit_cards2 test_rrg test_sector_rotation test_sub_industry_rotation; do
+for t in test_env_loader test_leveraged_check test_leveraged_route test_leveraged_tracking test_price_freshness test_attempt_log test_provenance_route test_price_basis test_forming_bar_routes test_sr_volume_unavailable test_live_quote test_tradier_errors test_alpaca_provider test_tradier_fallback_rule test_empty_price_row test_audit_statements test_audit_cards test_audit_cards2 test_rrg test_rotation_status test_sector_rotation test_sub_industry_rotation; do
   [ -f "$t.py" ] && run "$t" "$PY" "$t.py"
 done
 run test_review_gate bash "$PROJECT/.claude/hooks/test_three_pass_check.sh"
@@ -51,6 +51,10 @@ if [ "$QUICK" = "0" ]; then
     cd "$PROJECT/backend"
     for m in audit_statements audit_cards audit_cards2; do "$PY" $m.py "$OUT" > "$LOG/$m.log" 2>&1; done
     "$PY" audit_summary.py "$OUT" || FAILED+=("smoke-audit-WRONG-rows")
+    echo "== Sectors tab (rare states)"
+    cd "$PROJECT/frontend"
+    "$NODE" scripts/test_sectors_tab_states.js > "$LOG/sectors_states.log" 2>&1 && ! grep -q "^FAIL" "$LOG/sectors_states.log" && echo "  ok    sectors_states ($(grep -E 'passed' "$LOG/sectors_states.log" | tail -1))" || { echo "  FAIL  sectors_states (log: $LOG/sectors_states.log)"; FAILED+=("sectors_states"); }
+    cd "$PROJECT/backend"
     echo "== Data Sources tab (rare states + statement audit)"
     cd "$PROJECT/frontend"
     "$NODE" scripts/test_data_sources_rare_states.js > "$LOG/ds_rare_states.log" 2>&1 && ! grep -q "^FAIL" "$LOG/ds_rare_states.log" && echo "  ok    ds_rare_states ($(grep -E 'passed' "$LOG/ds_rare_states.log" | tail -1))" || { echo "  FAIL  ds_rare_states (log: $LOG/ds_rare_states.log)"; FAILED+=("ds_rare_states"); }

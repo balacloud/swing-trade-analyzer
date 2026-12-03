@@ -478,14 +478,25 @@ def get_cached_market(symbol: str) -> Optional[Dict[str, Any]]:
         conn.close()
 
 
-def set_cached_market(symbol: str, data: Dict[str, Any]):
-    """Store market data in cache"""
+def set_cached_market(symbol: str, data: Dict[str, Any], max_minutes: Optional[float] = None,
+                      not_past_today_close: bool = False):
+    """Store market data in cache. Both limits can only SHORTEN the normal expiry:
+    max_minutes: keep at most this long (an answer with a download problem, so it is asked for again soon).
+    not_past_today_close: not past 16:30 ET today (the answer holds today's unfinished bar; a 16:05 fetch would
+    otherwise be kept, and read as unfinished, until tomorrow)."""
     symbol = symbol.upper()
     conn = get_db_connection()
     cursor = conn.cursor()
 
     try:
         expires_at = calculate_ohlcv_expiry()  # Same TTL as OHLCV
+        now = datetime.now(ET)
+        if max_minutes is not None:
+            expires_at = min(expires_at, now + timedelta(minutes=max_minutes))
+        if not_past_today_close:
+            today_close = now.replace(hour=16, minute=30, second=0, microsecond=0)
+            if now < today_close:
+                expires_at = min(expires_at, today_close)
 
         cursor.execute("""
             INSERT OR REPLACE INTO market_cache (symbol, data, cached_at, expires_at)

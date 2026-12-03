@@ -110,8 +110,9 @@ except ImportError as _e:
     SIMPLE_SR_AVAILABLE = False
     print(f"⚠️  Simple S&R engine not available: {_e}")
 from sub_industry_clusters import SUB_INDUSTRY_CLUSTERS, NO_PROXY_CLUSTERS  # Day 100+ Sub-Industry Watch
-RRG_CACHE_VERSION = 3  # bump when the RRG response shape/scale changes; older cached rows are ignored
-from rrg import compute_rrg  # Day 126: RRG-style sector rotation (weekly, JdK approximation)
+RRG_CACHE_VERSION = 4  # bump when the RRG response shape/scale changes; older cached rows are ignored
+import rotation_status  # Sectors tab: data dates and missing-fund reasons (SECTORS_TAB_FIX_PLAN_DAY140)
+from rrg import compute_rrg, session_change, TooShortError  # Day 126: RRG-style sector rotation (weekly, JdK approximation)
 from srps_constants import (  # SRPS pullback screener (Day 102) — see srps_constants.py docstring
     RS_LOOKBACK_DAYS as SRPS_RS_LOOKBACK_DAYS, RS_FLOOR as SRPS_RS_FLOOR,
     EMA_PULLBACK_LOW as SRPS_EMA_PULLBACK_LOW, EMA_PULLBACK_HIGH as SRPS_EMA_PULLBACK_HIGH,
@@ -2678,16 +2679,29 @@ def get_sector_rotation():
             return jsonify({'error': 'Insufficient SPY data'}), 500
 
         sectors = []
+        missing = []        # funds that could not be shown, with a plain reason (never dropped silently)
+        fund_closes = {}    # raw series, for the data-date facts
         for etf in etf_tickers:
+            def _skip(reason, etf=etf):
+                missing.append({'etf': etf, 'name': SECTOR_ETF_MAP[etf]['name'], 'group': 'sector', 'reason': reason})
+                print(f"⚠️ Sector rotation: {etf} not shown ({reason})")
             try:
+                if etf not in data.columns.get_level_values(0):
+                    _skip(rotation_status.NO_PRICES)
+                    continue
                 etf_close = data[etf]['Close'].dropna()
-
+                if len(etf_close) == 0:
+                    _skip(rotation_status.NO_PRICES)
+                    continue
+                fund_closes[etf] = etf_close
                 if len(etf_close) < 20:
+                    _skip(rotation_status.TOO_SHORT)
                     continue
 
                 # Align dates
                 common_idx = spy_close.index.intersection(etf_close.index)
                 if len(common_idx) < 20:
+                    _skip(rotation_status.TOO_SHORT)
                     continue
 
                 spy_aligned = spy_close.loc[common_idx]
@@ -2698,12 +2712,8 @@ def get_sector_rotation():
 
                 # Price changes for context
                 current_price = round(float(etf_aligned.iloc[-1]), 2)
-                week_change = None
-                month_change = None
-                if len(etf_aligned) >= 5:
-                    week_change = round(float((etf_aligned.iloc[-1] / etf_aligned.iloc[-5] - 1) * 100), 2)
-                if len(etf_aligned) >= 21:
-                    month_change = round(float((etf_aligned.iloc[-1] / etf_aligned.iloc[-21] - 1) * 100), 2)
+                week_change = session_change(etf_aligned, 5)     # 5 trading days
+                month_change = session_change(etf_aligned, 21)   # 21 trading days
 
                 sectors.append({
                     'etf': etf,
@@ -2716,11 +2726,17 @@ def get_sector_rotation():
                     'thinHistory': rrg['thin'],
                     'weekChange': week_change,
                     'monthChange': month_change,
+                    **rotation_status.row_dates(etf_close, spy_close),
                 })
 
             except Exception as e:
                 print(f"⚠️ Error processing {etf}: {e}")
+                _skip(rotation_status.reason_for(e))
                 continue
+
+        if not sectors:
+            reasons = ', '.join(sorted({m['reason'] for m in missing}))
+            return jsonify({'error': f'No sector fund could be loaded ({reasons})'}), 500
 
         # Sort by RS Ratio descending (strongest first)
         sectors.sort(key=lambda x: x['rsRatio'], reverse=True)
@@ -2733,12 +2749,24 @@ def get_sector_rotation():
         SIZE_ETF_NAMES = {'QQQ': 'Large Cap Growth', 'MDY': 'Mid Cap', 'IWM': 'Small Cap (R2000)'}
         size_rotation = []
         for etf in size_etfs:
+            def _skip(reason, etf=etf):
+                missing.append({'etf': etf, 'name': SIZE_ETF_NAMES[etf], 'group': 'size', 'reason': reason})
+                print(f"⚠️ Sector rotation: size fund {etf} not shown ({reason})")
             try:
+                if etf not in data.columns.get_level_values(0):
+                    _skip(rotation_status.NO_PRICES)
+                    continue
                 etf_close = data[etf]['Close'].dropna()
+                if len(etf_close) == 0:
+                    _skip(rotation_status.NO_PRICES)
+                    continue
+                fund_closes[etf] = etf_close
                 if len(etf_close) < 20:
+                    _skip(rotation_status.TOO_SHORT)
                     continue
                 common_idx = spy_close.index.intersection(etf_close.index)
                 if len(common_idx) < 20:
+                    _skip(rotation_status.TOO_SHORT)
                     continue
                 spy_al = spy_close.loc[common_idx]
                 etf_al = etf_close.loc[common_idx]
@@ -2750,9 +2778,11 @@ def get_sector_rotation():
                     'rsRatio': rs_ratio,
                     'rsMomentum': rs_momentum,
                     'quadrant': size_quad,
+                    **rotation_status.row_dates(etf_close, spy_close),
                 })
             except Exception as e:
                 print(f"⚠️ Error processing size ETF {etf}: {e}")
+                _skip(rotation_status.reason_for(e))
 
         # Size rotation signal: compare IWM vs QQQ RS Ratio (large vs small only —
         # MDY/mid-cap is not part of this specific comparison, see momentumNote()
@@ -2825,14 +2855,20 @@ def get_sector_rotation():
             'size_signal_detail': size_signal_detail,
             'macro_alignment': macro_alignment,
             'macro_alignment_status': macro_alignment_status,
+            'missing': missing,
+            'dataStatus': rotation_status.list_status(sectors + size_rotation, spy_close, fund_closes,
+                                                      datetime.now(MARKET_TZ)),
             'timestamp': datetime.now().isoformat(),
             'period': period,
         }
 
-        # Cache until next market close
+        # Cache until next market close; shorter when a fund failed or the list holds today's unfinished day
         if SQLITE_CACHE_AVAILABLE:
-            cache_manager.set_cached_market('SECTOR_ROTATION', response)
-            print(f"💾 Sector rotation cached ({len(sectors)} sectors)")
+            retry = rotation_status.retry_needed([m['reason'] for m in missing])
+            cache_manager.set_cached_market('SECTOR_ROTATION', response,
+                                            max_minutes=rotation_status.RETRY_MINUTES if retry else None,
+                                            not_past_today_close=response['dataStatus']['unfinished'])
+            print(f"💾 Sector rotation cached ({len(sectors)} sectors{', short: a fund failed' if retry else ''})")
 
         return jsonify(response)
 
@@ -2876,8 +2912,17 @@ def get_sub_industry_rotation():
 
         dp = get_data_provider()
 
+        saved = {}          # symbols served from an expired saved copy because every source failed
+        fund_closes = {}    # raw series, for the data-date facts
+
+        def _note_saved(symbol, df):
+            attrs = getattr(df, 'attrs', None) or {}     # read before df['close']: a column does not keep them
+            if attrs.get('served_from') == 'stale_cache':
+                saved[symbol] = attrs.get('cached_at')
+
         try:
             spy_df = dp.get_ohlcv('SPY', period=period)
+            _note_saved('SPY', spy_df)
             spy_close = spy_df['close'].dropna()
             # Day 52 gotcha, hit again here: this endpoint calls the orchestrator
             # per-ticker across 22 tickers in one request, which can trip
@@ -2890,7 +2935,8 @@ def get_sub_industry_rotation():
             if spy_close.index.tz is not None:
                 spy_close.index = spy_close.index.tz_localize(None)
         except Exception as e:
-            return jsonify({'error': f'Failed to fetch SPY data: {e}'}), 500
+            print(f"⚠️ Sub-industry rotation: SPY fetch failed: {e}")
+            return jsonify({'error': f'Failed to fetch SPY data: {rotation_status.FETCH_FAILED}'}), 500
 
         if len(spy_close) < 20:
             return jsonify({'error': 'Insufficient SPY data'}), 500
@@ -2906,18 +2952,22 @@ def get_sub_industry_rotation():
             covered = proxy in SECTOR_ETF_MAP
             if covered:
                 covered_by_sectors.append({'cluster': cluster_name, 'etf': proxy})
+            fetched = False
             try:
                 proxy_df = dp.get_ohlcv(proxy, period=period)
+                _note_saved(proxy, proxy_df)
                 proxy_close = proxy_df['close'].dropna()
+                fetched = True
                 if proxy_close.index.tz is not None:
                     proxy_close.index = proxy_close.index.tz_localize(None)
+                fund_closes[proxy] = proxy_close
 
                 if len(proxy_close) < 20:
-                    raise ValueError(f"only {len(proxy_close)} bars")
+                    raise TooShortError(f"only {len(proxy_close)} bars")
 
                 common_idx = spy_close.index.intersection(proxy_close.index)
                 if len(common_idx) < 20:
-                    raise ValueError(f"only {len(common_idx)} bars aligned with SPY")
+                    raise TooShortError(f"only {len(common_idx)} bars aligned with SPY")
 
                 spy_aligned = spy_close.loc[common_idx]
                 proxy_aligned = proxy_close.loc[common_idx]
@@ -2939,8 +2989,12 @@ def get_sub_industry_rotation():
                     'usableDays': usable_days,
                     'weeks': rrg['weeks'],
                     'error': None,
+                    'retryable': False,
+                    **rotation_status.row_dates(proxy_close, spy_close),
                 })
             except Exception as e:
+                # a plain reason on screen; the provider's own text only in the log
+                reason = rotation_status.reason_for(e) if fetched else rotation_status.FETCH_FAILED
                 clusters.append({
                     'cluster': cluster_name,
                     'proxy': proxy,
@@ -2952,7 +3006,9 @@ def get_sub_industry_rotation():
                     'tail': None,
                     'shortHistory': None,
                     'usableDays': None,
-                    'error': str(e),
+                    'error': reason,
+                    'retryable': reason in rotation_status.RETRYABLE,
+                    'asOf': None, 'finishedAsOf': None, 'unfinished': False,
                 })
                 print(f"⚠️ Error processing sub-industry cluster {cluster_name} ({proxy}): {e}")
 
@@ -2967,13 +3023,19 @@ def get_sub_industry_rotation():
             'clusterCount': len(clusters),
             'coveredBySectors': covered_by_sectors,
             'noProxyClusters': no_proxy_clusters,
+            # dates describe the rows the page shows; saved copies are counted for every proxy
+            'dataStatus': rotation_status.list_status([c for c in clusters if not c['coveredBySector']], spy_close,
+                                                      fund_closes, datetime.now(MARKET_TZ), saved=saved),
             'timestamp': datetime.now().isoformat(),
             'period': period,
         }
 
         if SQLITE_CACHE_AVAILABLE:
-            cache_manager.set_cached_market('SUB_INDUSTRY_ROTATION', response)
-            print(f"💾 Sub-industry rotation cached ({len(clusters)} clusters)")
+            retry = rotation_status.retry_needed([c['error'] for c in clusters if c['error']], saved)
+            cache_manager.set_cached_market('SUB_INDUSTRY_ROTATION', response,
+                                            max_minutes=rotation_status.RETRY_MINUTES if retry else None,
+                                            not_past_today_close=any(c['unfinished'] for c in clusters))
+            print(f"💾 Sub-industry rotation cached ({len(clusters)} clusters{', short: a fetch failed' if retry else ''})")
 
         return jsonify(response)
 

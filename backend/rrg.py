@@ -37,6 +37,21 @@ MIN_LONG_WINDOW = 12   # fewest long-window weeks we accept
 TAIL_WEEKS = 5
 
 
+class TooShortError(ValueError):
+    """Not enough history for the strength calculation (as opposed to a calculation that went wrong)."""
+
+
+def session_change(close, sessions):
+    """Percent change over exactly `sessions` trading days: last close against the close `sessions` rows earlier.
+    None when there are not enough rows, or either price is unusable (a zero base would write Infinity into JSON)."""
+    if close is None or len(close) <= sessions:
+        return None
+    last, base = float(close.iloc[-1]), float(close.iloc[-1 - sessions])
+    if not (math.isfinite(last) and math.isfinite(base)) or base <= 0:
+        return None
+    return round((last / base - 1) * 100, 2)
+
+
 def quadrant_for(rs_ratio, rs_momentum):
     """rs_ratio is 100-centred, rs_momentum is 0-centred (STA convention)."""
     if rs_ratio >= 100 and rs_momentum >= 0:
@@ -57,7 +72,7 @@ def weekly_rs(target_close, spy_close):
             ser.index = ser.index.tz_localize(None)
     common = t.index.intersection(s.index)
     if len(common) == 0:
-        raise ValueError('no dates in common with SPY')
+        raise TooShortError('no dates in common with SPY')
     rs = (t.loc[common] / s.loc[common]).replace([float('inf'), float('-inf')], float('nan')).dropna()
     return rs.resample('W-FRI').last().dropna()
 
@@ -72,7 +87,7 @@ def compute_rrg(target_close, spy_close):
     n = len(rs)
     long_w = min(LONG_WINDOW, n - MOM_WEEKS)
     if long_w < MIN_LONG_WINDOW:
-        raise ValueError(f'only {n} weekly bars; need at least {MIN_LONG_WINDOW + MOM_WEEKS}')
+        raise TooShortError(f'only {n} weekly bars; need at least {MIN_LONG_WINDOW + MOM_WEEKS}')
     short_w = SHORT_WINDOW if long_w == LONG_WINDOW else max(3, round(long_w * SHORT_WINDOW / LONG_WINDOW))
 
     ratio = 100.0 * rs.rolling(short_w).mean() / rs.rolling(long_w).mean()

@@ -993,7 +993,7 @@ function App() {
                           const qColors = { Leading: 'bg-green-600', Weakening: 'bg-yellow-600', Lagging: 'bg-red-600', Improving: 'bg-blue-600' };
                           return (
                             <span className={`ml-2 px-1.5 py-0.5 rounded text-xs font-medium text-white ${qColors[sc.quadrant] || 'bg-gray-600'}`}
-                              title={`${sc.name} (${sc.etf}) — RS: ${sc.rsRatio} | Mom: ${sc.rsMomentum > 0 ? '+' : ''}${sc.rsMomentum} | Rank: ${sc.rank}/11`}>
+                              title={`${sc.name} (${sc.etf}) — RS: ${sc.rsRatio} | Mom: ${sc.rsMomentum > 0 ? '+' : ''}${sc.rsMomentum} | Rank: ${sc.rank}/${sectorRotation.sectorCount}`}>
                               {sc.etf} {sc.quadrant.toUpperCase()}
                             </span>
                           );
@@ -1599,7 +1599,7 @@ function App() {
                               const qColors = { Leading: 'text-green-400', Weakening: 'text-yellow-400', Lagging: 'text-red-400', Improving: 'text-blue-400' };
                               return (
                                 <span className={`text-xs font-medium ${qColors[sc.quadrant] || 'text-gray-400'}`}
-                                  title={`${sc.name} (${sc.etf}) — RS: ${sc.rsRatio} | Mom: ${sc.rsMomentum > 0 ? '+' : ''}${sc.rsMomentum} | Rank: ${sc.rank}/11`}>
+                                  title={`${sc.name} (${sc.etf}) — RS: ${sc.rsRatio} | Mom: ${sc.rsMomentum > 0 ? '+' : ''}${sc.rsMomentum} | Rank: ${sc.rank}/${sectorRotation.sectorCount}`}>
                                   {sc.etf} {sc.quadrant}
                                 </span>
                               );

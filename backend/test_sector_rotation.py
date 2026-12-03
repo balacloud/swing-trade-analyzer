@@ -62,7 +62,7 @@ def print_info(msg):
 
 EXPECTED_ETFS = {"XLK", "XLF", "XLV", "XLI", "XLY", "XLP", "XLE", "XLB", "XLU", "XLRE", "XLC"}
 REQUIRED_SECTOR_FIELDS = {"etf", "name", "price", "rsRatio", "rsMomentum", "quadrant",
-                           "weekChange", "monthChange", "rank"}
+                           "weekChange", "monthChange", "rank", "asOf", "finishedAsOf", "unfinished"}
 VALID_QUADRANTS = {"Leading", "Weakening", "Lagging", "Improving"}
 # Plausible RS-ratio bounds for a real, non-corrupted computation -- not a
 # precision check, just wide enough to catch a units bug (e.g. accidentally
@@ -106,6 +106,11 @@ def run(base_url):
         failures.append(f"sectorCount ({data.get('sectorCount')}) != len(sectors) ({len(sectors)})")
     else:
         print_pass("sectorCount matches len(sectors)")
+
+    if not isinstance(data.get("missing"), list) or not isinstance(data.get("dataStatus"), dict) or not data["dataStatus"].get("asOf"):
+        failures.append("missing[] / dataStatus.asOf absent from the answer")
+    else:
+        print_pass(f"dataStatus.asOf {data['dataStatus']['asOf']}, {len(data['missing'])} fund(s) missing")
 
     for s in sectors:
         missing = REQUIRED_SECTOR_FIELDS - set(s.keys())
