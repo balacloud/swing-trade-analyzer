@@ -3,7 +3,7 @@
 > **Purpose:** ONE file to reference in every session - handles all scenarios
 > **Location:** Git `/docs/claude/` (root of claude docs)
 > **Usage:** Add this file to Claude context. That's it.
-> **Last Updated:** Day 138 — 2026-11-30
+> **Last Updated:** Day 139 — 2026-12-03
 
 ---
 
@@ -13,16 +13,21 @@
 
 | Field | Value |
 |-------|-------|
-| Current Day | 138 |
-| Version | v4.75 (Backend v2.64, Frontend v4.71) |
-| Latest Status | PROJECT_STATUS_DAY138_SHORT.md |
-| Latest Issues | KNOWN_ISSUES_DAY138.md |
-| Latest API | API_CONTRACTS_DAY137.md |
-| Focus | **Next: decide the Scan tab removal (ROADMAP #31: Opus review, build), decide whether to bring the Canadian leveraged funds into STA (#33; none of the 10 is there yet), confirm SPCL/GDXU multiples (#32), then the Sectors/Context audit and the second Canada source (#30).** Day 138: no STA code changed; the Leveraged Board and its skill gained Canadian look-alike quotes, quote-time labels, a stale-last mark and a colour redesign (82 tests). Open for the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key. |
+| Current Day | 139 |
+| Version | v4.76 (Backend v2.65, Frontend v4.72) |
+| Latest Status | PROJECT_STATUS_DAY139_SHORT.md |
+| Latest Issues | KNOWN_ISSUES_DAY139.md |
+| Latest API | API_CONTRACTS_DAY139.md |
+| Focus | **Next: after-close check of the card read (#34), decide the Scan tab removal (#31), decide whether the Canadian leveraged funds join STA (#33), confirm SPCL/GDXU multiples (#32), then the Sectors/Context audit and the second Canada source (#30).** Day 139: Leveraged Fund Check shows the underlying's levels, breakout line and RSI(2) plus the stop zone edge and a gap line; Board marks 1.5x moves. Open for the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key. |
 
 ---
 
 ## RECENT DAY SUMMARIES (Last 3 days only — older in history/CLAUDE_CONTEXT_LOG.md)
+
+### Day 139 Summary (v4.76, Backend v2.65, Frontend v4.72)
+- **Leveraged Fund Check shows what the underlying's engines say:** `/api/leveraged/<ticker>` gained `underlying.read` (nearest support and resistance zone, 60-day breakout line and distance, RSI(2); each part fails alone). The card has a "What <SYMBOL> shows" block under the recovery row, the support zone's low edge next to the stop, and a gap sentence. Facts only, "common trader rules, not tested". One shared `nearestZone.js` replaces four copies (new Golden Rule 70). Stop number, breakout bands, MR rule and sizer unchanged (stop 30-48% below the buy on six funds is reported, ROADMAP #35).
+- **Leveraged Board:** marks funds that moved 1.5x or more of what their options expect (line, gold mark, `Moves` filter); headless page test added. Skill updated.
+- Proof: 125 + 73 + 289 tests, card audit 568 PASS 0 WRONG, mutation checks, real page at 390 and 1280px. Plan `LEVERAGED_UNDERLYING_READ_PLAN_DAY139.md` (Opus: GO WITH CHANGES). Open: after-close check of the read and the QPUX A12 flake (#34).
 
 ### Day 138 Summary (no version change: v4.75, Backend v2.64)
 - **No STA code changed.** Work was on the Leveraged Board artifact (claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd, now version 7) and the `/leveraged-board` skill: Canadian look-alike quotes inside the matched US rows from `ca_matches.json` and the new IBKR list `Canada_Leveraged` (id 129, 10 funds; Canadian contract ids need `@SMART`), the quote time labelled (closed banner also uses the New York clock), each price next to the fund's usual swing and today's move as a multiple of it, a mark for a last trade well outside the bid-ask, and a colour redesign (tiles, coloured labelled dots, day-move pills, watchlist colours, swing gradient).
@@ -33,11 +38,6 @@
 - **Leveraged Fund Check** (new route `/api/leveraged/<ticker>`, new Analyze card): the underlying's trend rules met (x of 4, the user's Reddit-notes rules), swing and its rank against its own history, daily-reset drag for a 15-session hold, recovery maths. First version was cluttered; redesigned to three tiles after a mock the user approved (claude.ai/artifact/T1wYk7CTuR8qneuBmkCnB4). Two Opus reviews applied. 10 sector funds joined the map/audit (134 tickers).
 - **Leveraged Board** artifact (claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd) + skill `/leveraged-board`: STA facts next to live IBKR data (price, bid-ask gap, volume, options-implied swing) for the user's 30 funds on 3 IBKR lists. Generator in `design/artifacts_src/leveraged_board/` (no Opus review: outside the hook).
 - **Parked:** remove the Scan Market tab (ROADMAP #31; plan written, Opus review not done). Proof: 104+48+277 tests, card audit 480 PASS 0 WRONG, page checker 102/102, full run ALL OK.
-
-### Day 136 Summary (v4.74, Backend v2.62)
-- **Data Sources tab finished** (ROADMAP #20 + #16 merged): new attempt log (`providers/attempt_log.py`, `fetch_attempts` in `provider_state.db`) so the tab says "no provider check recorded / answered by X at T / failed at T, saved data shown"; `/api/provenance` has `ohlcv.attempt` and `fundamentals.attempt`; "no key" label; cache-lifetime sentence names the exceptions.
-- **Statement audit** `backend/audit_data_sources_tab.py`: 96 PASS, 0 WRONG, 0 MISLEADING, 27 UNVERIFIED (reasons listed). **Rare-state page test** `test_data_sources_rare_states.js`: 25 checks; page check A18; page checker 64/64.
-- Found and fixed: three older tests would have polluted the live state file (redirected, guard test); a legacy direct-Yahoo path; unknown attempt state; Market Backdrop audit tolerance (8 false WRONGs); phone overflow of the report path. Plan `DATA_SOURCES_PROVENANCE_PLAN_DAY136.md` (Opus: GO WITH CHANGES).
 
 ## HOW THE DOCS ARE LAYERED (Day 133)
 

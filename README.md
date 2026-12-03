@@ -1454,6 +1454,8 @@ TOLERANCES = {
 
 ## Roadmap
 
+> **Day 139 (v4.76):** the Leveraged Fund Check card shows what the underlying's support/resistance, breakout and RSI(2) engines say, the support zone low edge next to the stop, and a gap sentence; the Leveraged Board marks funds that moved 1.5x or more of what their options expect. Open: after-close check of the read (#34); stop distance on leveraged funds parked (#35).
+>
 > **Day 138 (no version change):** the Leveraged Board page and its skill gained Canadian look-alike quotes next to the matching US funds, quote-time labels, a mark for stale last prices, and a colour redesign; none of the 10 Canadian funds is in STA yet (ROADMAP #33).
 >
 > **Day 137 (v4.75):** new Leveraged Fund Check card on the Analyze page for leveraged ETFs (the underlying's trend rules met, swing against its own history, daily-reset drag, recovery) and a separate Leveraged Board page with an IBKR-backed skill; removing the Scan Market tab stays parked (ROADMAP #31). Open: confirm two leverage multiples, editable trend rules (ROADMAP #32).

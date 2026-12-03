@@ -455,3 +455,15 @@ AAPP.TO AMZP.TO GOOP.TO NVDP.TO TSLP.TO SPCP.TO launched 14 Oct 2026, hold about
 
 ### Info (Day 138): process facts
 IBKR Canadian contract ids need `@SMART` in `get_price_snapshot` batches; `@TSE` returned `{}` for all ten. The Board's "market closed" banner now also uses the real New York clock (outside Mon-Fri 9:30-16:00 it is closed regardless of the last trade); US holidays are not known to it, so the 30-minute rule still covers those. A page-code variable named `dir` shadowed a helper function inside the plot code: after adding a function to the page script, load the page in a headless browser and read the page errors.
+
+## Day 139
+
+### Info (Day 139): Day 138's open Medium+ items carried unchanged into KNOWN_ISSUES_DAY139
+Plus two new Medium items (the card read not compared after the close; the wide stop on leveraged funds).
+
+### Low (Day 139): page check A12 on QPUX failed three times in a row, then passed 6 of 6
+Message: "ladder ema21 gap 1.3 != price vs average 1.2". Old and new PullbackPlan alternated 2 of 2 each. Probably live-price timing between two reads; not proven.
+
+### Low (Day 139): STA's RSI(2) and RSI function are not textbook Wilder
+`calculate_rsi_short` uses ewm with adjust=True and no seed, so a RSI(14) shown next to a chart tool would differ. The card shows RSI(2) only (the number the MR rule uses). With fewer than 10 closes it is hidden (`RSI2_MIN_CLOSES`).
+

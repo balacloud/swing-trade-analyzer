@@ -2419,7 +2419,7 @@ function App() {
 
         {/* Footer */}
         <div className="mt-8 text-center text-gray-500 text-sm">
-          <p>v4.75 - Multi-Source Data Intelligence</p>
+          <p>v4.76 - Multi-Source Data Intelligence</p>
         </div>
       </div>
     </div>

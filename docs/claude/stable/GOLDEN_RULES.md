@@ -2,7 +2,7 @@
 
 > **Purpose:** Core rules and cumulative lessons learned — stable reference
 > **Location:** Git `/docs/claude/stable/` (rarely changes)
-> **Last Updated:** Day 133 (2026-11-24)
+> **Last Updated:** Day 139 (2026-12-03)
 > **Session protocols:** See `CLAUDE_CONTEXT.md` for startup/close checklists
 > **Decision-making lens:** See `docs/claude/stable/PERSONA.md` for the trading-judgment persona (Golden Rule 34)
 
@@ -110,6 +110,7 @@ There are 68 rules (numbered 1-69; there is no Rule 27, and "Rule 27" in the Day
 - **54.** Display-looking functions may feed a live gate — read when: scoping a change, caller graph, forward-test gates
 - **57.** Check who enumerates an object's keys before adding a field — read when: adding a key to a dict or object
 - **63.** One label, one number — read when: labels, prices, or words shown in more than one place
+- **70.** A rule needed in several files gets one shared helper — read when: adding a rule a second consumer needs, nearest zone, plain-node page checkers
 
 ---
 

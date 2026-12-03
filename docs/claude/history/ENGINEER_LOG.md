@@ -107,3 +107,16 @@ last_updated: Day 133 (2026-11-24)
 | Table the user pasted had TECL as a semis match and SOXL and GDXU listed as needing a Canadian match (both already are); I only caught it by reading the listings | Verify a pasted mapping against the real listings and the app's own twin map before agreeing with it |
 
 - **Day 138:** what worked: asking Questrade and IBKR for the real listings before vetting the user's table; writing the ten contract ids to a separate IBKR list so the skill reads them by name; mutation checks with try/finally restore and an md5 compare. What I would do differently: add the quote time to the first version of the Board, not after the user hit the mismatch.
+
+## Day 139 (Leveraged Fund Check underlying read, Leveraged Board 1.5x mark)
+
+| Miss | Habit that catches it |
+|---|---|
+| A mock showed an invented "9.4% normal day"; the fund's API is close-only and has no daily range | Every number in a mock comes from a real call; caught before publish |
+| My plan said RSI(14) from the shared function; Opus found STA's RSI is not seeded Wilder | Read the function before naming it in a plan |
+| A third copy of the nearest-zone rule, and three consumers I had not listed (card audit, A19, `test_leveraged_check.mjs`) | Grep every copy and every consumer before the plan, not after the review |
+| A 3-bar RSI(2) gave a false 100 (warm-up) | Short-history case in the edge-case pass; `RSI2_MIN_CLOSES = 10` |
+| Three mutations survived the first tests (breakout age, single-price zone guard, above/under at 0%) | Run mutations; a survivor means the test is too loose |
+| macOS `sed -i` without a suffix and no `timeout` command: a mutation silently not applied | Confirm a mutation changed the file (diff) before trusting a pass |
+| A12 on QPUX failed 3 times, then passed 6 of 6; cause not proven | Say "not proven"; logged as ROADMAP #34 |
+

@@ -1088,3 +1088,8 @@ No priority row closed whole. Partly closed (row text stays in ROADMAP): the per
 ## Day 137
 
 No priority row closed. Added #31 (Scan tab removal, parked) and #32 (Leveraged Fund Check and Board follow-ups); #20 notes the audit universe growth.
+
+
+## Day 139
+
+No priority row closed. Added #34 (after-close check of the underlying read) and #35 (stop distance on leveraged funds, parked).
