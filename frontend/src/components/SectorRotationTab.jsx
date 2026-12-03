@@ -2,8 +2,9 @@
 // RRG chart + one compact table per level (11 sectors, then sub-industry proxies). No verdict wording:
 // the corner names and numbers are shown, the user decides.
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SectorLeaderboard from './SectorLeaderboard';
+import { createLatestGuard } from '../utils/latestOnly';
 import { listNotes, rowDateNote, missingText, joinNotes } from '../utils/rotationNotes';
 import { fetchSubIndustryRotation, fetchSrpsPullbackScreen, fetchSubIndustryPullbackScreen } from '../services/api';
 
@@ -81,6 +82,7 @@ function SizeRotationStrip({ sizeRotation, missing, status }) {
 
 // Pullback screeners are hidden (Day 126, same pattern as the hidden Forward Test tab):
 // they sit on the older sector gates and recommend names. Components stay for a later decision.
+// TODO before showing them again: their loads can be overtaken by an older answer (see SubIndustryWatchSection's guard).
 const SHOW_PULLBACK_SCREENERS = false;
 
 // Collapsible Tier-2 section, lazy-loaded on first expand (own ~22-ticker
@@ -94,15 +96,22 @@ function SubIndustryWatchSection({ refreshTrigger }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Only the newest request may set the data (utils/latestOnly.js). A superseded one touches nothing, loading included.
+  const guardRef = useRef(null);
+  if (!guardRef.current) guardRef.current = createLatestGuard();
+
   const load = () => {
+    const mine = guardRef.current.next();
     setLoading(true);
     setError(null);
     fetchSubIndustryRotation()
       .then(res => {
+        if (!guardRef.current.isCurrent(mine)) return;
         setData(res);
         setLoading(false);
       })
       .catch(err => {
+        if (!guardRef.current.isCurrent(mine)) return;
         console.error('Failed to load sub-industry rotation:', err);
         setError(err.message || 'Failed to fetch sub-industry rotation data');
         setLoading(false);
@@ -129,6 +138,9 @@ function SubIndustryWatchSection({ refreshTrigger }) {
   // open, otherwise the next expand's existing `!data` check does it.
   useEffect(() => {
     if (refreshTrigger == null) return;
+    // also on mount (the signal starts at 0): harmless, nothing is loading yet
+    guardRef.current.next();   // an answer still in flight is old now, even if the section is closed
+    setLoading(false);
     setData(null);
     setError(null);
     if (expanded) load();
@@ -504,7 +516,7 @@ function SubIndustryPullbackScreenSection({ refreshTrigger }) {
   );
 }
 
-export default function SectorRotationTab({ sectorRotation, sectorRotationError, onRetry, onScanForSector, refreshTrigger, onRefresh, refreshing }) {
+export default function SectorRotationTab({ sectorRotation, sectorRotationError, onRetry, onScanForSector, refreshTrigger, onRefresh, refreshing, refreshWarning }) {
   const sizeRotation = sectorRotation?.size_rotation;
 
   const sortedSectors = useMemo(() => {
@@ -569,7 +581,7 @@ export default function SectorRotationTab({ sectorRotation, sectorRotationError,
                 <button
                   onClick={onRefresh}
                   disabled={refreshing}
-                  title="Force a fresh sector pull — bypasses today's cache, also refreshes Sub-Industry Watch"
+                  title="Downloads the sector prices again. Sub-Industry Watch is recalculated from STA's saved daily prices."
                   className="ml-2 text-gray-500 hover:text-gray-300 disabled:opacity-50 disabled:cursor-wait"
                 >
                   {refreshing ? '🔄 Refreshing…' : '🔄 Refresh'}
@@ -580,6 +592,10 @@ export default function SectorRotationTab({ sectorRotation, sectorRotationError,
 
         </div>
       </div>
+
+      {refreshWarning && (
+        <div className="mb-3 text-xs text-yellow-500" data-testid="sector-refresh-warning">⚠️ {refreshWarning}</div>
+      )}
 
       <DataNotes status={sectorRotation.dataStatus} missing={sectorRotation.missing} testId="sector-data" />
 
@@ -596,7 +612,7 @@ export default function SectorRotationTab({ sectorRotation, sectorRotationError,
 
       {/* Footer note */}
       <div className="mt-6 text-center text-xs text-gray-600">
-        Data from yfinance · weekly closes vs SPY · cached per trading day
+        Sectors and cap size: prices from Yahoo · Sub-industry: STA's price sources · weekly closes vs SPY · cached per trading day
       </div>
     </div>
   );

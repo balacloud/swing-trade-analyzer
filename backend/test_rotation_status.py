@@ -302,6 +302,36 @@ with Clock('2026-12-03 11:00'):
     d = rs.row_dates(base.iloc[:0], base, at('2026-12-03 11:00'))
     check('empty fund series: no dates, no crash', d['asOf'] is None and not d['unfinished'], d)
 
+# ------------------------------------------------------------------ a clear cancels older saves
+with Clock('2026-12-03 17:00'):
+    class ClearsMidway(Provider):
+        def get_ohlcv(self, ticker, period='2y'):
+            if ticker == 'SMH':
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cache_manager.clear_cache(cache_type='market')
+            return super().get_ohlcv(ticker, period)
+    code, j = sub(ClearsMidway(S))
+    check('cleared while fetching: answered, but not saved', code == 200 and kept_until('SUB_INDUSTRY_ROTATION') is None, kept_until('SUB_INDUSTRY_ROTATION'))
+    code, j = sub(Provider(S), keep=True)
+    check('next request fetches again and saves', not j.get('cached') and kept_until('SUB_INDUSTRY_ROTATION') == 'Fri 12-04 16:30')
+    base_download = fake_download(S)
+
+    def clearing_download(tickers, **kw):
+        with contextlib.redirect_stdout(io.StringIO()):
+            cache_manager.clear_cache(cache_type='market')
+        return base_download(tickers, **kw)
+    backend.yf.download = clearing_download
+    code, raw = call(backend.get_sector_rotation, '/api/sectors/rotation')
+    check('sector list cleared while fetching: not saved', code == 200 and kept_until('SECTOR_ROTATION') is None)
+    with contextlib.redirect_stdout(io.StringIO()):
+        g = cache_manager.market_generation()
+        cache_manager.clear_cache(cache_type='ohlcv')
+        check('a price-only clear does not cancel list saves', cache_manager.market_generation() == g)
+        cache_manager.clear_cache()
+        check('a full clear does', cache_manager.market_generation() == g + 1)
+        cache_manager.set_cached_market('X', {'a': 1})
+    check('callers without a generation save as before', kept_until('X') == 'Fri 12-04 16:30', kept_until('X'))
+
 check('too-short history raises TooShortError', rs.reason_for(TooShortError('x')) == rs.TOO_SHORT and rs.reason_for(ValueError('x')) == rs.CALC_FAILED)
 print(f'\n{fails} failed')
 sys.exit(1 if fails else 0)

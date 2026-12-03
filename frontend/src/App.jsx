@@ -39,6 +39,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { fetchLeveragedCheck, fetchFullAnalysisData, checkBackendHealth, fetchScanStrategies, fetchScanResults, clearBackendCache, clearMarketCache, fetchDataProvenance, fetchProviderCoverage, getCacheStatus, fetchSectorRotation, fetchMRSignal, fetchMRScan, fetchBreakoutBatch, fetchBreakout, fetchSupportResistance } from './services/api';
+import { createLatestGuard } from './utils/latestOnly';
 import { calculateScore } from './utils/scoringEngine';
 import { calculatePositionSize, loadSettings, saveSettings, getDefaultSettings, getVixPositionMultiplier } from './utils/positionSizing';
 import { runCategoricalAssessment } from './utils/categoricalAssessment';
@@ -191,13 +192,23 @@ function App() {
   // know to discard their local `data` and refetch — see their own comments.
   const [sectorRefreshTrigger, setSectorRefreshTrigger] = useState(0);
   const [sectorRefreshing, setSectorRefreshing] = useState(false);
+  const [sectorRefreshWarning, setSectorRefreshWarning] = useState(null);
+  // Only the newest sector request may set the list or its error (utils/latestOnly.js).
+  const sectorGuardRef = useRef(null);
+  if (!sectorGuardRef.current) sectorGuardRef.current = createLatestGuard();
+  // True while the tab's own Refresh is running: an Analyze started then may hold the list from before the clear.
+  const sectorRefreshBusyRef = useRef(false);
 
   // Day 94: shared so both mount-load and the tab's Retry button use the same logic
   const loadSectorRotation = () => {
+    const guard = sectorGuardRef.current;
+    const mine = guard.next();
     setSectorRotationError(null);
+    setSectorRefreshWarning(null);
     fetchSectorRotation()
-      .then(setSectorRotation)
+      .then(fresh => { if (guard.isCurrent(mine)) setSectorRotation(fresh); })
       .catch(err => {
+        if (!guard.isCurrent(mine)) return;
         console.error('Failed to load sector rotation:', err);
         setSectorRotationError(err.message || 'Failed to fetch sector rotation data');
       });
@@ -212,23 +223,30 @@ function App() {
   // could go stale (Golden Rule 31 territory) with no in-tab way to force
   // a fresh pull short of the blunt, session-wide Refresh Session button.
   const handleSectorRefresh = async () => {
+    const guard = sectorGuardRef.current;
+    const mine = guard.next();   // at the click: anything already in flight is now old
     setSectorRefreshing(true);
+    sectorRefreshBusyRef.current = true;
+    setSectorRefreshWarning(null);
     try {
       await clearMarketCache();
     } catch (err) {
       console.error('Failed to clear market cache:', err);
-      // Non-fatal — still attempt the refetch below; a stale cache would
-      // otherwise just get served again, so this doesn't make anything worse.
+      // Still refetch below, but say so: the saved list may be served again.
+      if (guard.isCurrent(mine)) {
+        setSectorRefreshWarning('Refresh did not work: the saved lists could not be cleared. These may be the same numbers as before.');
+      }
     }
-    setSectorRotationError(null);
+    if (guard.isCurrent(mine)) setSectorRotationError(null);
     try {
       const fresh = await fetchSectorRotation();
-      setSectorRotation(fresh);
+      if (guard.isCurrent(mine)) setSectorRotation(fresh);
     } catch (err) {
       console.error('Failed to load sector rotation:', err);
-      setSectorRotationError(err.message || 'Failed to fetch sector rotation data');
+      if (guard.isCurrent(mine)) setSectorRotationError(err.message || 'Failed to fetch sector rotation data');
     }
     setSectorRefreshTrigger(prev => prev + 1);
+    sectorRefreshBusyRef.current = false;
     setSectorRefreshing(false);
   };
 
@@ -454,6 +472,8 @@ function App() {
       });
 
     try {
+      const sectorToken = sectorGuardRef.current.token();
+      const startedDuringSectorRefresh = sectorRefreshBusyRef.current;
       const data = await fetchFullAnalysisData(targetTicker);
       const result = calculateScore(data.stock, data.spy, data.vix);
 
@@ -488,7 +508,8 @@ function App() {
       // Day 58: Update sector rotation from analysis data (reliable — cached per trading day)
       // Day 94: also clears a stale sectorRotationError — this is a second path that can
       // deliver fresh data after the Sectors tab's own mount fetch failed.
-      if (data.sectorRotation) {
+      if (data.sectorRotation && !startedDuringSectorRefresh && sectorGuardRef.current.isCurrent(sectorToken)) {
+        sectorGuardRef.current.next();   // an older request still in flight must not replace this with its answer or error
         setSectorRotation(data.sectorRotation);
         setSectorRotationError(null);
       }
@@ -1740,6 +1761,7 @@ function App() {
             refreshTrigger={sectorRefreshTrigger}
             onRefresh={handleSectorRefresh}
             refreshing={sectorRefreshing}
+            refreshWarning={sectorRefreshWarning}
           />
         )}
 

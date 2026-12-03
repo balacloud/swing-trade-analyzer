@@ -17,6 +17,7 @@ import json
 import pandas as pd
 from datetime import datetime, timedelta
 from pathlib import Path
+import threading
 from typing import Optional, Dict, Any, Tuple
 import pytz
 
@@ -36,6 +37,16 @@ FUNDAMENTALS_SCHEMA_VERSION = 3
 
 # US Eastern timezone for market hours
 ET = pytz.timezone('US/Eastern')
+
+# Raised every time clear_cache deletes market rows. A request that started before a clear can finish after it; passing
+# the number it read at the start to set_cached_market stops it from saving its older answer over the cleared cache.
+# One Flask process, so a process counter is enough. Plan: docs/claude/design/SECTORS_TAB_REFRESH_PLAN_DAY140.md.
+_market_generation = 0
+_market_lock = threading.Lock()
+
+
+def market_generation() -> int:
+    return _market_generation
 
 
 def get_db_connection():
@@ -479,11 +490,24 @@ def get_cached_market(symbol: str) -> Optional[Dict[str, Any]]:
 
 
 def set_cached_market(symbol: str, data: Dict[str, Any], max_minutes: Optional[float] = None,
-                      not_past_today_close: bool = False):
+                      not_past_today_close: bool = False, generation: Optional[int] = None):
     """Store market data in cache. Both limits can only SHORTEN the normal expiry:
     max_minutes: keep at most this long (an answer with a download problem, so it is asked for again soon).
     not_past_today_close: not past 16:30 ET today (the answer holds today's unfinished bar; a 16:05 fetch would
-    otherwise be kept, and read as unfinished, until tomorrow)."""
+    otherwise be kept, and read as unfinished, until tomorrow).
+    generation: market_generation() as read when the request started; if the market cache was cleared since, the
+    answer is not saved."""
+    if generation is None:
+        _write_market(symbol, data, max_minutes, not_past_today_close)
+        return
+    with _market_lock:                       # compare and write cannot be split by a clear
+        if generation != _market_generation:
+            print(f"⏭️ {symbol}: not saved, the market cache was cleared while it was being fetched")
+            return
+        _write_market(symbol, data, max_minutes, not_past_today_close)
+
+
+def _write_market(symbol: str, data: Dict[str, Any], max_minutes: Optional[float], not_past_today_close: bool):
     symbol = symbol.upper()
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -576,6 +600,16 @@ def clear_cache(ticker: str = None, cache_type: str = None):
     - cache_type='ohlcv': Clear all OHLCV cache
     - ticker='AAPL', cache_type='fundamentals': Clear AAPL fundamentals only
     """
+    global _market_generation
+    if cache_type in ('ohlcv', 'fundamentals'):
+        _clear_rows(ticker, cache_type)
+        return
+    with _market_lock:
+        _market_generation += 1              # before the delete: even a failed clear must not let an older answer in
+        _clear_rows(ticker, cache_type)
+
+
+def _clear_rows(ticker: str = None, cache_type: str = None):
     conn = get_db_connection()
     cursor = conn.cursor()
 

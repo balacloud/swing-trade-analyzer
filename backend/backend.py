@@ -2647,6 +2647,8 @@ def get_sector_rotation():
     - sectors: Array of {etf, name, rsRatio, rsMomentum, quadrant, weekChange, monthChange}
     - mapping: GICS sector name → ETF ticker (for matching stocks to their sector)
     """
+    # read before anything else: if the cache is cleared while this request runs, its answer must not be saved
+    generation = cache_manager.market_generation() if SQLITE_CACHE_AVAILABLE else None
     try:
         # Check cache first (expires at next market close)
         if SQLITE_CACHE_AVAILABLE:
@@ -2867,7 +2869,8 @@ def get_sector_rotation():
             retry = rotation_status.retry_needed([m['reason'] for m in missing])
             cache_manager.set_cached_market('SECTOR_ROTATION', response,
                                             max_minutes=rotation_status.RETRY_MINUTES if retry else None,
-                                            not_past_today_close=response['dataStatus']['unfinished'])
+                                            not_past_today_close=response['dataStatus']['unfinished'],
+                                            generation=generation)
             print(f"💾 Sector rotation cached ({len(sectors)} sectors{', short: a fund failed' if retry else ''})")
 
         return jsonify(response)
@@ -2896,6 +2899,8 @@ def get_sub_industry_rotation():
 
     Cached per trading day, same convention as /api/sectors/rotation.
     """
+    # read before anything else: if the cache is cleared while this request runs, its answer must not be saved
+    generation = cache_manager.market_generation() if SQLITE_CACHE_AVAILABLE else None
     try:
         if SQLITE_CACHE_AVAILABLE:
             cached = cache_manager.get_cached_market('SUB_INDUSTRY_ROTATION')
@@ -3034,7 +3039,8 @@ def get_sub_industry_rotation():
             retry = rotation_status.retry_needed([c['error'] for c in clusters if c['error']], saved)
             cache_manager.set_cached_market('SUB_INDUSTRY_ROTATION', response,
                                             max_minutes=rotation_status.RETRY_MINUTES if retry else None,
-                                            not_past_today_close=any(c['unfinished'] for c in clusters))
+                                            not_past_today_close=any(c['unfinished'] for c in clusters),
+                                            generation=generation)
             print(f"💾 Sub-industry rotation cached ({len(clusters)} clusters{', short: a fetch failed' if retry else ''})")
 
         return jsonify(response)
