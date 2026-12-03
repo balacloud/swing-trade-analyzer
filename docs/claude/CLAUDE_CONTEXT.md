@@ -3,7 +3,7 @@
 > **Purpose:** ONE file to reference in every session - handles all scenarios
 > **Location:** Git `/docs/claude/` (root of claude docs)
 > **Usage:** Add this file to Claude context. That's it.
-> **Last Updated:** Day 139 — 2026-12-03
+> **Last Updated:** Day 140 — 2026-12-03
 
 ---
 
@@ -13,16 +13,21 @@
 
 | Field | Value |
 |-------|-------|
-| Current Day | 139 |
-| Version | v4.76 (Backend v2.65, Frontend v4.72) |
-| Latest Status | PROJECT_STATUS_DAY139_SHORT.md |
-| Latest Issues | KNOWN_ISSUES_DAY139.md |
-| Latest API | API_CONTRACTS_DAY139.md |
-| Focus | **Next: after-close check of the card read (#34), decide the Scan tab removal (#31), decide whether the Canadian leveraged funds join STA (#33), confirm SPCL/GDXU multiples (#32), then the Sectors/Context audit and the second Canada source (#30).** Day 139: Leveraged Fund Check shows the underlying's levels, breakout line and RSI(2) plus the stop zone edge and a gap line; Board marks 1.5x moves. Open for the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key. |
+| Current Day | 140 |
+| Version | v4.77 (Backend v2.66, Frontend v4.73) |
+| Latest Status | PROJECT_STATUS_DAY140_SHORT.md |
+| Latest Issues | KNOWN_ISSUES_DAY140.md |
+| Latest API | API_CONTRACTS_DAY140.md |
+| Focus | **Next: after-close check of the card read (#34), decide the Scan tab removal (#31), Canadian leveraged funds (#33), SPCL/GDXU multiples (#32), then the Context tab audit and the second Canada source (#30).** Day 140: Sectors tab tested and fixed (v4.77); leftovers #36. Open for the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key. |
 
 ---
 
 ## RECENT DAY SUMMARIES (Last 3 days only — older in history/CLAUDE_CONTEXT_LOG.md)
+
+### Day 140 Summary (v4.77, Backend v2.66, Frontend v4.73)
+- **Sectors tab tested** (user asked how accurate it is): strength, momentum and corners matched independent code; **"1 week" and "1 month" were one session short on all 11 sectors** (new Golden Rule 71). Report `docs/test/SectorsTab_20261203/REPORT.md`.
+- **Fixed in two commits** (`14017d2d`, `762fa300`): 5/21 trading days; data date on both lists; missing and old funds named; footer names real sources; only the newest request sets data; a cache clear cancels older saves; failed Refresh shows a warning. Two Opus-reviewed plans, full checks ALL OK. Leftovers: ROADMAP #36.
+- No code: leveraged board refresh; explained a news jump (SOXL, QPUX) against 0 of 4 trend rules.
 
 ### Day 139 Summary (v4.76, Backend v2.65, Frontend v4.72)
 - **Leveraged Fund Check shows what the underlying's engines say:** `/api/leveraged/<ticker>` gained `underlying.read` (nearest support and resistance zone, 60-day breakout line and distance, RSI(2); each part fails alone). The card has a "What <SYMBOL> shows" block under the recovery row, the support zone's low edge next to the stop, and a gap sentence. Facts only, "common trader rules, not tested". One shared `nearestZone.js` replaces four copies (new Golden Rule 70). Stop number, breakout bands, MR rule and sizer unchanged (stop 30-48% below the buy on six funds is reported, ROADMAP #35).
@@ -34,10 +39,6 @@
 - **The 10 Canadian funds are NOT in STA** (`/api/leveraged/<ticker>` returns `applicable: false`); ROADMAP #33. The six Global X PowerStock funds have about 7 weeks of history and trade very thinly.
 - Proof: 82 board tests (32 at session start), mutation checks, headless-browser page checks. Bug found by the browser: a variable named `dir` shadowed a helper and blanked the chart.
 
-### Day 137 Summary (v4.75, Backend v2.64)
-- **Leveraged Fund Check** (new route `/api/leveraged/<ticker>`, new Analyze card): the underlying's trend rules met (x of 4, the user's Reddit-notes rules), swing and its rank against its own history, daily-reset drag for a 15-session hold, recovery maths. First version was cluttered; redesigned to three tiles after a mock the user approved (claude.ai/artifact/T1wYk7CTuR8qneuBmkCnB4). Two Opus reviews applied. 10 sector funds joined the map/audit (134 tickers).
-- **Leveraged Board** artifact (claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd) + skill `/leveraged-board`: STA facts next to live IBKR data (price, bid-ask gap, volume, options-implied swing) for the user's 30 funds on 3 IBKR lists. Generator in `design/artifacts_src/leveraged_board/` (no Opus review: outside the hook).
-- **Parked:** remove the Scan Market tab (ROADMAP #31; plan written, Opus review not done). Proof: 104+48+277 tests, card audit 480 PASS 0 WRONG, page checker 102/102, full run ALL OK.
 
 ## HOW THE DOCS ARE LAYERED (Day 133)
 
@@ -97,7 +98,7 @@ Single source: `.claude/commands/sta-end.md`. Claude runs every step and never a
 No freeze, no live gates. STA is an on-demand analysis tool (paper trading discontinued Day 113). Pick by what the user wants. Source of truth: the latest `PROJECT_STATUS_DAY[N]_SHORT.md` "Next Session Priorities" and `ROADMAP.md` "OPEN PRIORITIES".
 
 1. Scan tab removal (ROADMAP #31): run the Opus review, build, three passes. Decide on the Canadian leveraged funds in STA (#33). Confirm SPCL and GDXU.TO multiples (#32).
-2. Sectors and Context data audit; ~17 direct provider calls; 117-ticker page audit (#20).
+2. Context tab data audit; ~17 direct provider calls; 117-ticker page audit (#20). Sectors leftovers (#36).
 3. Second Canada source plan + Sectors batch Yahoo spacing (ROADMAP #30).
 4. Alpaca in-session bar check (#27); Twelve Data re-measure, `rsi_4h` (#22), Tradier stall retry (#23).
 5. Waiting on the user: rotate the old FRED key in git history, Alpaca terms, Twelve Data key.

@@ -1093,3 +1093,8 @@ No priority row closed. Added #31 (Scan tab removal, parked) and #32 (Leveraged 
 ## Day 139
 
 No priority row closed. Added #34 (after-close check of the underlying read) and #35 (stop distance on leveraged funds, parked).
+
+
+## Day 140
+
+No priority row closed whole. The Sectors tab part of #20 is done (`SECTORS_TAB_TEST_PLAN_DAY140.md` and two fix plans; row text stays in ROADMAP). Added #36 (Sectors tab leftovers).

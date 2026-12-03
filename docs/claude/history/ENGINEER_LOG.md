@@ -120,3 +120,15 @@ last_updated: Day 133 (2026-11-24)
 | macOS `sed -i` without a suffix and no `timeout` command: a mutation silently not applied | Confirm a mutation changed the file (diff) before trusting a pass |
 | A12 on QPUX failed 3 times, then passed 6 of 6; cause not proven | Say "not proven"; logged as ROADMAP #34 |
 
+
+## Day 140 (Sectors tab test and fixes)
+
+| Miss | Habit that catches it |
+|---|---|
+| "1 week" and "1 month" were one session short for months of use; tests only checked the keys existed | Hand-built series with a counted answer, and live numbers recomputed by separate code (Rule 71) |
+| A repeated "today" row was counted as a finished day | Edge pass: duplicates, then re-run |
+| An Analyze started during a tab Refresh could apply the pre-clear list; not in the approved plan | In a race review, list every writer of the same state, then every start order |
+| The Opus review found the server could still return a pre-clear answer after the page-side fix | A race has two sides: the page and the cache behind it |
+| A test run did not cover a sector missing from the download until a mutation survived | Run mutations on each new branch |
+| A multi-edit script failed halfway on a string that appeared three times | Scope each edit to one function and assert the match count |
+| The user's side question was answered but buried under check messages; they had to ask again | Put a side answer where it will be seen: repeat it in the final message of that turn |

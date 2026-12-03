@@ -467,3 +467,13 @@ Message: "ladder ema21 gap 1.3 != price vs average 1.2". Old and new PullbackPla
 ### Low (Day 139): STA's RSI(2) and RSI function are not textbook Wilder
 `calculate_rsi_short` uses ewm with adjust=True and no seed, so a RSI(14) shown next to a chart tool would differ. The card shows RSI(2) only (the number the MR rule uses). With fewer than 10 closes it is hidden (`RSI2_MIN_CLOSES`).
 
+
+## Day 140
+
+**Resolved (Sectors tab):** "1 week" counted 4 sessions and "1 month" 20; a failed sector or size fund vanished silently and the partial answer was saved until 16:30; a zero close could write `Infinity` and break the tab; the data dates were not shown; a stale fund had no label; the "Last refreshed" age never updated; the footer said all data came from yfinance; a late older answer could replace a newer one; a failed Refresh looked successful.
+
+**New Low (Sectors tab, ROADMAP #36):** `?period=` is not part of the cache key (code reading: the sector route now refuses an all-empty list, but the sub-industry route can still save rows that all say "not enough history", and either can save a list built from a different period); the strength bar stops at 100 +/- 6, so most Sub-Industry bars are full length; sub-industry chart labels overlap; the Scan tab says it filters a new scan by sector and it does not (goes away with #31); "Large Cap Growth" is QQQ; theme names are looser than their funds ("Crypto" is bitcoin miners); the sub-industry route's outer error still returns the raw exception text; hidden pullback screeners have the same late-answer race (TODO in code).
+
+**New Low (page checker):** A12 entry ladder failed once on RIVN and F on a 0.1 rounding gap (83 of 85), passed on reruns; Analyze page code was not touched that run. Cause not proven.
+
+**Info:** the background security review of commit `14017d2d` did not complete (reply unreadable; `~/.claude/security/log.txt`).

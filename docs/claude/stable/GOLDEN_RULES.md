@@ -2,20 +2,20 @@
 
 > **Purpose:** Core rules and cumulative lessons learned — stable reference
 > **Location:** Git `/docs/claude/stable/` (rarely changes)
-> **Last Updated:** Day 139 (2026-12-03)
+> **Last Updated:** Day 140 (2026-12-03)
 > **Session protocols:** See `CLAUDE_CONTEXT.md` for startup/close checklists
 > **Decision-making lens:** See `docs/claude/stable/PERSONA.md` for the trading-judgment persona (Golden Rule 34)
 
 ---
 
-## CORE RULES (1-15, full text; 68 Golden Rules in all, numbered 1-69, no Rule 27)
+## CORE RULES (1-15, full text; 70 Golden Rules in all, numbered 1-71, no Rule 27)
 
 
 ## HOW THIS FILE WORKS (layered, Day 133)
 
 Rules 1-15 and the "always" rules (52, 55, 59, 62, 69; also 6 and 13 above) are written in full here. Every other rule has one index line: number, short title, and when to open it. **When your task matches a trigger, open the cluster file and read the full rule before acting.** Rule numbers never changed. Cluster files: `docs/claude/stable/rules/<cluster>.md`.
 
-There are 68 rules (numbered 1-69; there is no Rule 27, and "Rule 27" in the Day 91 history means Rule 29).
+There are 70 rules (numbered 1-71; there is no Rule 27, and "Rule 27" in the Day 91 history means Rule 29).
 
 ## CORE RULES (1-15, full text)
 
@@ -66,6 +66,7 @@ There are 68 rules (numbered 1-69; there is no Rule 27, and "Rule 27" in the Day
 - **47.** 'Fixed' may be fixed at the symptom only — read when: citing a rule or bug as fixed
 - **48.** Check the statistic is sensitive before escalating a gap — read when: a scary-looking gap in a metric
 - **53.** A label like 'nearest' is a claim about the code — read when: labels such as nearest, strongest, best
+- **71.** A number with a time label needs a hand-built test with the exact answer — read when: '1 week', '1 month', N sessions ago, iloc offsets, tests that only check shape
 
 ### backtest-honesty  (`rules/backtest-honesty.md`) — out-of-sample, re-tuning, seeds, fill price, pre-registered predictions
 - **16.** Equal weight, never optimise category weights — read when: changing scoring weights, adding a score category
