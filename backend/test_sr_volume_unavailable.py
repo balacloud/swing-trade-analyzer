@@ -125,5 +125,37 @@ try:
 finally:
     backend.compute_simple_sr = real_csr
 
+# ---- Day 140: the levels are placed around the last COMPLETED close, not today's forming bar (real engine through the real route)
+import sr_plan
+_real_forming = backend.is_forming_bar
+def sr_at(df, now):                       # the route imports is_forming_bar by name, so the fixed clock must reach that copy too
+    backend.is_forming_bar = lambda d, now=None, _r=market_time.is_forming_bar, _c=now: _r(d, now=_c)
+    try: return sr(df, now)
+    finally: backend.is_forming_bar = _real_forming
+ok(sr_plan.levels_price(101.234, 90.0) == 101.234, 'levels_price: the completed close, unrounded')
+ok(all(sr_plan.levels_price(bad, 90.0) == 90.0 for bad in (float('nan'), None, 0.0, -1.0, float('inf'), 'x')), 'levels_price: unusable completed close -> the live price')
+d = frame()
+base = d.iloc[:-1]                                                    # the completed bars only
+r0, j0 = sr_at(base, at(11, 0))
+sup0 = next(z for z in j0['meta']['zones'] if z['side'] == 'support' and z['nearest'])
+crash = d.copy()
+px = round(sup0['low'] - 6.0, 2)                                      # today's live price: well below the nearest support zone
+for col, val in (('open', px), ('high', px + 0.2), ('low', px - 0.2), ('close', px)):
+    crash.iloc[-1, crash.columns.get_loc(col)] = val
+r1, j1 = sr_at(crash, at(11, 0)); m1 = j1['meta']
+ok(r1.status_code == 200 and m1['candle']['barComplete'] is False, 'forming bar served')
+ok(abs(j1['currentPrice'] - px) < 0.01, 'currentPrice stays live')
+ok(m1['levelsPrice'] == m1['prevBar']['close'] == round(float(crash['close'].iloc[-2]), 2), 'meta.levelsPrice = the last completed close = prevBar.close')
+ok(m1['zones'] == j0['meta']['zones'] and j1['support'] == j0['support'] and j1['resistance'] == j0['resistance'], 'zones, sides and nearest are the same as without the forming bar')
+ok(next(z for z in m1['zones'] if z['side'] == 'support' and z['nearest'])['low'] > j1['currentPrice'], 'the zone the live price fell through is still the plan\'s support')
+ok((j1['suggestedEntry'], j1['suggestedStop'], j1['suggestedTarget'], m1['entryBasis']) == (j0['suggestedEntry'], j0['suggestedStop'], j0['suggestedTarget'], j0['meta']['entryBasis']), 'the plan does not move with the live price')
+ok(m1['proximityFilter']['supportFloor'] == j0['meta']['proximityFilter']['supportFloor'], 'the 20% window is measured from the same close')
+# a missing close on the last completed row (the data layer drops such rows; this fake provider does not) never gives an unusable levelsPrice
+gap = d.copy(); gap.iloc[-2, gap.columns.get_loc('close')] = np.nan
+r3, j3 = sr_at(gap, at(11, 0))
+ok(r3.status_code == 200 and np.isfinite(j3['meta']['levelsPrice']) and abs(j3['meta']['levelsPrice'] - j3['currentPrice']) < 0.01 and np.isfinite(j3['meta']['proximityFilter']['supportFloor']), 'empty last completed close: levelsPrice falls back to the live price, always a real number')
+r2, j2 = sr_at(d, at(16, 45))
+ok(j2['meta']['levelsPrice'] == round(float(d['close'].iloc[-1]), 2) == round(j2['currentPrice'], 2), 'after the close: levelsPrice is today\'s close')
+
 print(f'\n{passed} passed, {failed} failed')
 sys.exit(1 if failed else 0)

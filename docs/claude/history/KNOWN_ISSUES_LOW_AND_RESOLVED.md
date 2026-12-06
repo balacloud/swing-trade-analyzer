@@ -477,3 +477,17 @@ Message: "ladder ema21 gap 1.3 != price vs average 1.2". Old and new PullbackPla
 **New Low (page checker):** A12 entry ladder failed once on RIVN and F on a 0.1 rounding gap (83 of 85), passed on reruns; Analyze page code was not touched that run. Cause not proven.
 
 **Info:** the background security review of commit `14017d2d` did not complete (reply unreadable; `~/.claude/security/log.txt`).
+
+
+## Day 141
+
+**Resolved (Trade Setup / Key Levels):** while the market was open, `/api/sr` placed levels around the unfinished live price while the card measured from the last completed close, so a target could sit under the card's price (TQQQ.TO: target $25.65, card close $27.03, reward:risk 0.1). Levels now use `meta.levelsPrice` (last completed close).
+
+**Resolved (fund list):** TQQQ.TO and TQQQ had no Leveraged Fund Check card; both are mapped now.
+
+**New Low:** symbols that do not exist (such as `QQQ.TO`) show a wrong "rate limit" message (ROADMAP #37). The Day 139 after-close check (#34) stays open and now also covers `meta.levelsPrice`.
+
+**New Low (checks):** `audit_leveraged_card` 613 PASS was run before the last two small fixes (the NaN fallback and the NVDL note); the final page checker (85/85) and full run were after them.
+
+**Info:** phone (390px) sideways scroll from the top tab bar and the ETFs fundamentals 404 console error were seen again and not changed (pre-existing). The FRED key in `backend.log` error URLs is open in the L1 file (Medium).
+

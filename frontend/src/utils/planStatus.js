@@ -13,21 +13,25 @@
  *   - only the `live` and `recent` quote states can void a plan. `pre` / `post` quotes are thin and have no
  *     age limit, so they give `factOnly` (a muted line, no void styling).
  * Equal to the zone low is NOT void. A missing or unusable input returns void:false, never throws.
+ *
+ * Day 140: the opposite case. A usable (or pre/post) price strictly ABOVE the plan's target gives `aboveTarget`
+ * (a muted fact line; the plan is not void and sizing stays on). Needed since the levels no longer follow the live price.
  */
 import { calculateRiskReward } from './riskRewardCalc';
 import { basisLabel, formatCloseDate } from './liveQuote';
+import { levelsPrice } from './levelsPrice.js';
 
 import { nearestZone } from './nearestZone.js';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const NONE = { void: false, factOnly: false, reason: null, zoneLow: null, zoneHigh: null, belowStop: false, livePrice: null };
+const NONE = { void: false, factOnly: false, reason: null, zoneLow: null, zoneHigh: null, belowStop: false, livePrice: null, aboveTarget: false, target: null };
 
 /**
- * @param {{stop:?number, zones:?Array, livePrice:?number, liveState:?string}} args
- * @returns {{void:boolean, factOnly:boolean, reason:?('below_support'|'below_stop'), zoneLow:?number, zoneHigh:?number, belowStop:boolean, livePrice:?number}}
+ * @param {{stop:?number, target:?number, zones:?Array, livePrice:?number, liveState:?string}} args
+ * @returns {{void:boolean, factOnly:boolean, reason:?('below_support'|'below_stop'), zoneLow:?number, zoneHigh:?number, belowStop:boolean, livePrice:?number, aboveTarget:boolean, target:?number}}
  */
 export function planStatus(args) {
   try {
-    const { stop = null, zones = null, livePrice = null, liveState = null } = args || {};
+    const { stop = null, target = null, zones = null, livePrice = null, liveState = null } = args || {};
     if (!isNum(livePrice) || livePrice <= 0) return NONE;
     const usable = liveState === 'live' || liveState === 'recent';
     const thin = liveState === 'pre' || liveState === 'post';
@@ -38,12 +42,12 @@ export function planStatus(args) {
     let reason = null;
     if (zone && livePrice < zone.low) reason = 'below_support';
     else if (!zone && belowStop) reason = 'below_stop';
-    if (!reason) return NONE;
+    if (!reason) return isNum(target) && livePrice > target ? { ...NONE, aboveTarget: true, target, livePrice } : NONE;
 
     return {
       void: usable, factOnly: thin, reason,
       zoneLow: zone ? zone.low : null, zoneHigh: zone ? zone.high : null,
-      belowStop, livePrice,
+      belowStop, livePrice, aboveTarget: false, target: null,
     };
   } catch (e) {
     console.warn('[STA][planStatus] could not evaluate, plan shown as before', e);
@@ -52,42 +56,52 @@ export function planStatus(args) {
 }
 
 /**
- * The card's own "last close": the last COMPLETED bar (PullbackPlan.jsx measures from the same one).
+ * The card's own "last close": the price the levels were placed around (utils/levelsPrice.js), with its date.
  * Taken from /api/sr, not from the quote, so the card and its note agree to the cent (Golden Rule 63).
  */
 export function lastCompletedClose(srData) {
   const meta = srData?.meta;
-  const forming = meta?.candle?.barComplete === false;
-  const price = forming && isNum(meta?.prevBar?.close) ? meta.prevBar.close : srData?.currentPrice;
-  const date = forming ? meta?.prevBar?.date : meta?.candle?.date;
-  return { price: isNum(price) ? price : null, dateLabel: formatCloseDate(date) };
+  const date = meta?.candle?.barComplete === false ? meta?.prevBar?.date : meta?.candle?.date;
+  return { price: levelsPrice(srData), dateLabel: formatCloseDate(date) };
 }
 
 /**
  * Everything the two cards need, computed once in App.jsx.
+ * `showLevelsNote`: Key Levels says what price it measured at when the live price is beyond the plan, or when today's
+ * bar is forming and there is no live quote to compare with. With no plan there is nothing to be "beyond", so the note
+ * shows whenever today's bar is forming or the live price differs from that close (Day 140, seen on NVDL).
  * @param {object|null} srData /api/sr answer
  * @param {object|null} live   useLiveQuote() result (utils/liveQuote.describeLiveQuote)
  */
 export function planStatusFromSr(srData, live) {
   const plan = calculateRiskReward(srData);
-  const none = { ...NONE, close: null, tradeTime: null, basis: null, levelsPrice: null };
-  // The card shows no plan in these states (PullbackPlan.jsx: no_data / no_support / no_price), so there is nothing for the live price to be "behind"
-  // (found in the Day 133 edge-case pass: the Key Levels note appeared next to "no pullback plan").
-  if (plan.state === 'no_data' || plan.state === 'no_support' || lastCompletedClose(srData).price == null) return none;
+  const close = lastCompletedClose(srData);
+  const hasQuote = ['live', 'recent', 'pre', 'post'].includes(live?.state) && isNum(live?.price);
+  const formingNoQuote = srData?.meta?.candle?.barComplete === false && !hasQuote && close.price != null;
+  const none = { ...NONE, close: null, tradeTime: null, basis: null, levelsPrice: formingNoQuote ? close.price : null, showLevelsNote: formingNoQuote };
+  // The card shows no plan in these states (PullbackPlan.jsx: no_data / no_support / no_price): the plan is never void or "above target" there
+  // (Day 133 edge pass). With no support the Key Levels rows still exist, so they say what price they were measured at (Day 140).
+  if (plan.state === 'no_data' || close.price == null) return none;
+  if (plan.state === 'no_support') {
+    const differs = hasQuote && live.price.toFixed(2) !== close.price.toFixed(2);
+    const show = differs || srData?.meta?.candle?.barComplete === false;
+    return { ...none, levelsPrice: show ? close.price : null, showLevelsNote: show };
+  }
   const st = planStatus({
     stop: isNum(plan.stop) ? plan.stop : null,
+    target: isNum(plan.target) ? plan.target : null,
     zones: srData?.meta?.zones,
     livePrice: live?.price,
     liveState: live?.state,
   });
-  if (!st.void && !st.factOnly) return { ...st, close: null, tradeTime: null, basis: null, levelsPrice: null };
+  if (!st.void && !st.factOnly && !st.aboveTarget) return { ...st, ...none };
+  const showLevelsNote = st.void || st.aboveTarget;
   return {
     ...st,
-    close: lastCompletedClose(srData),
+    close,
     tradeTime: live?.tradeTime || null,
     basis: basisLabel(live),
-    // the price the levels (zones, "Price is ...") were measured at when the page loaded; mid-session this can be a forming bar
-    levelsPrice: isNum(srData?.currentPrice) ? srData.currentPrice : null,
-    levelsAreCompletedBar: srData?.meta?.candle?.barComplete !== false,
+    levelsPrice: showLevelsNote ? close.price : null,
+    showLevelsNote,
   };
 }

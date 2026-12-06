@@ -2,20 +2,20 @@
 
 > **Purpose:** Core rules and cumulative lessons learned — stable reference
 > **Location:** Git `/docs/claude/stable/` (rarely changes)
-> **Last Updated:** Day 140 (2026-12-03)
+> **Last Updated:** Day 141 (2026-12-06)
 > **Session protocols:** See `CLAUDE_CONTEXT.md` for startup/close checklists
 > **Decision-making lens:** See `docs/claude/stable/PERSONA.md` for the trading-judgment persona (Golden Rule 34)
 
 ---
 
-## CORE RULES (1-15, full text; 70 Golden Rules in all, numbered 1-71, no Rule 27)
+## CORE RULES (1-15, full text; 71 Golden Rules in all, numbered 1-72, no Rule 27)
 
 
 ## HOW THIS FILE WORKS (layered, Day 133)
 
 Rules 1-15 and the "always" rules (52, 55, 59, 62, 69; also 6 and 13 above) are written in full here. Every other rule has one index line: number, short title, and when to open it. **When your task matches a trigger, open the cluster file and read the full rule before acting.** Rule numbers never changed. Cluster files: `docs/claude/stable/rules/<cluster>.md`.
 
-There are 70 rules (numbered 1-71; there is no Rule 27, and "Rule 27" in the Day 91 history means Rule 29).
+There are 71 rules (numbered 1-72; there is no Rule 27, and "Rule 27" in the Day 91 history means Rule 29).
 
 ## CORE RULES (1-15, full text)
 
@@ -112,6 +112,7 @@ There are 70 rules (numbered 1-71; there is no Rule 27, and "Rule 27" in the Day
 - **57.** Check who enumerates an object's keys before adding a field — read when: adding a key to a dict or object
 - **63.** One label, one number — read when: labels, prices, or words shown in more than one place
 - **70.** A rule needed in several files gets one shared helper — read when: adding a rule a second consumer needs, nearest zone, plain-node page checkers
+- **72.** Levels, plan and their price come from one price: the last completed close — read when: support/resistance, Trade Setup, Key Levels, live price vs close, market-hours pages
 
 ---
 

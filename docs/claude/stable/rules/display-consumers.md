@@ -2,8 +2,8 @@
 type: rule-cluster
 name: display-consumers
 description: Display & consumers: new fields, transform layers, labels, status glyphs, who reads a value
-rules: [30, 38, 44, 51, 54, 57, 63, 70]
-last_updated: Day 139 (2026-12-03)
+rules: [30, 38, 44, 51, 54, 57, 63, 70, 72]
+last_updated: Day 141 (2026-12-06)
 ---
 
 # Golden Rules: display-consumers
@@ -25,3 +25,5 @@ last_updated: Day 139 (2026-12-03)
 63. **ONE LABEL, ONE NUMBER: A WORD OR PRICE ON THE PAGE MEANS ONE THING EVERYWHERE.** Fable caught this twice in one day. "Ceiling" meant Trade Setup's nearest resistance in one card and the breakout's 60-day high in another, two different prices for the same stock (RIVN $14.31 vs $17.16). And the first S&R plan would have shown two different Buy prices, because Trade Setup reads `max(support)` while the Simple Checklist reads `suggestedEntry`. A reader who sees the same word twice assumes it is the same number. **How to apply:** before adding a label or a price to a card, grep the page for the same word and for every other place that computes the same quantity. If two numbers differ, give them different names ("Resistance" vs "60-day high"), or make both read one source. Check badges, tooltips, skills and help text too, not only the card body. (Day 125, Analyze cleanup)
 
 70. **A RULE THAT A SECOND FILE NEEDS GETS ONE SHARED HELPER, NOT A COPY.** On Day 139 the "nearest support or resistance zone" rule (`nearest === true`, matching side, finite low and high) existed in `planStatus.js`, `keyLevels.js` and `PullbackPlan.jsx`, and the new card needed a fourth. A fourth copy would have let the stop line, the key-levels list and the card name different zones for one fund. It became `utils/nearestZone.js` and all four callers use it. **How to apply:** before copying a small rule into a new file, grep for it; if two copies exist, make one helper and migrate them in the same change. Import it with the explicit `.js` extension, because the plain-node page checkers (`ui-verify-checklist.js`, A19) load these files without a bundler. Extends Rule 59. (Day 139, Leveraged Fund Check)
+
+72. **LEVELS, PLAN AND THE PRICE THEY ARE MEASURED FROM MUST COME FROM ONE PRICE, AND IT IS THE LAST COMPLETED CLOSE, NOT THE LIVE TICK.** On Day 141 (TQQQ.TO, market open) `/api/sr` placed support and resistance around the unfinished live price ($25.3) while the card measured from the last completed close ($27.03), so the same page showed a target ($25.65) under its own price and reward:risk 0.1. Two prices on one page is Rule 63 for numbers. **How to apply:** compute levels once, around the last completed close, and send that price (`meta.levelsPrice`); the live price may only add a note ("Measured at the last close"), never move a level; if the completed close is missing or NaN fall back to live and log it; when the live price is outside the plan (below the support zone, above the target) say so as a fact. Check every fund with no plan too (NVDL had a Key Levels block with no note). A mutation check (put the live price back, the new test must fail) proves the test. This reverses a Day 126 choice (live price decided the side of a zone). (Day 141, TQQQ plan)

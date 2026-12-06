@@ -4,6 +4,7 @@
  */
 import React, { useEffect } from 'react';
 import { describeKeyLevels, deriveStructureState, formatZoneRange } from '../utils/keyLevels';
+import { levelsPrice } from '../utils/levelsPrice';
 
 const STATE_TEXT = { green: 'text-green-300', yellow: 'text-yellow-300', red: 'text-red-300', gray: 'text-gray-400' };
 
@@ -37,7 +38,8 @@ function Row({ label, side, isCeiling, nearHigh52w }) {
   );
 }
 
-// Day 133: `stalePriceNote` (string|null) is set by App.jsx only when the Trade Setup plan is already behind the live price. It is its own line ABOVE the
+// Day 133: `stalePriceNote` (string|null) is set by App.jsx when the live price is beyond the plan (below its support zone, or above its target; Day 140),
+// or when today's bar is forming and there is no live quote. It is its own line ABOVE the
 // "Price is ..." row, so that row's text (read by audit_cards.py) is unchanged.
 export default function KeyLevels({ srData, trendTemplate, stalePriceNote = null }) {
   const levels = describeKeyLevels(srData);
@@ -55,7 +57,7 @@ export default function KeyLevels({ srData, trendTemplate, stalePriceNote = null
     );
   }
   const state = deriveStructureState(
-    srData.currentPrice, levels.realResistance, levels.realSupport,
+    levelsPrice(srData), levels.realResistance, levels.realSupport,
     trendTemplate?.criteria_met, srData.meta?.adx, srData.meta?.atr,
     { resistancePct: levels.ceiling.limitPct, supportPct: levels.floor.limitPct, insideSupport: levels.insideSupport },
   );

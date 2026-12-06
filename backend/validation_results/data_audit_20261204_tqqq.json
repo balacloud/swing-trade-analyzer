@@ -1,0 +1,254 @@
+{
+ "generated": "2026-12-04T12:05-05:00",
+ "rows": [
+  {
+   "class": "US ETF",
+   "symbol": "QQQ",
+   "why": "",
+   "used": "alpaca",
+   "tab": {
+    "age_hours": 18.1,
+    "attempt": {
+     "detail": null,
+     "error": null,
+     "last_fail_ts": null,
+     "last_ok_detail": null,
+     "last_ok_provider": "alpaca",
+     "last_ok_ts": 1796338806.8115609,
+     "period": "2y",
+     "served_stale": false,
+     "state": "ok"
+    },
+    "cached": true,
+    "cached_at": "2026-12-03T18:00:06.802940-05:00",
+    "expires_at": "2026-12-04T16:30:00-05:00",
+    "expires_in": "4:24:29.774398",
+    "rows": 504,
+    "source": "alpaca",
+    "status": "cached",
+    "this_session": "cache",
+    "quality_checks": []
+   },
+   "per_source": {
+    "alpaca": {
+     "C2": "WARN",
+     "C4": "PASS",
+     "C5": "PASS",
+     "C6": "PASS"
+    },
+    "yfinance": {
+     "C2": "WARN",
+     "C4": "PASS",
+     "C5": "PASS",
+     "C6": "PASS"
+    },
+    "tradier": {
+     "C2": "WARN",
+     "C4": "PASS",
+     "C5": "PASS",
+     "C6": "PASS"
+    }
+   },
+   "sources": {
+    "alpaca": 504,
+    "twelvedata": "ERROR: [twelvedata] Circuit breaker OPEN",
+    "yfinance": 502,
+    "tradier": 502
+   },
+   "checks": {
+    "C2": {
+     "level": "WARN",
+     "note": "alpaca: last bar is today and the session is still open || yfinance: last bar is today and the session is still open || tradier: last bar is today and the session is still open"
+    },
+    "C4": {
+     "level": "PASS",
+     "note": "flat zero-volume 0%; bad OHLC rows 0; zero-volume in last 5: 0 (all 3 sources in the chain)"
+    },
+    "C5": {
+     "level": "PASS",
+     "note": "no one-day move over 40% (all 3 sources in the chain)"
+    },
+    "C6": {
+     "level": "PASS",
+     "note": "503 bars from 2024-12-02 (all 3 sources in the chain)"
+    },
+    "C9": {
+     "level": "PASS",
+     "note": "alpaca vs yfinance: max close diff 0.02%, volume x1.00 | alpaca vs tradier: max close diff 0.02%, volume x1.00"
+    },
+    "C8": {
+     "level": "PASS",
+     "note": "tab says alpaca / 504 rows / cached"
+    }
+   },
+   "tracking": null
+  },
+  {
+   "class": "US leveraged",
+   "symbol": "TQQQ",
+   "why": "",
+   "used": "alpaca",
+   "tab": {
+    "age_hours": 0.3,
+    "attempt": {
+     "detail": null,
+     "error": null,
+     "last_fail_ts": null,
+     "last_ok_detail": null,
+     "last_ok_provider": "alpaca",
+     "last_ok_ts": 1796402730.963243,
+     "period": "2y",
+     "served_stale": false,
+     "state": "ok"
+    },
+    "cached": true,
+    "cached_at": "2026-12-04T11:45:30.959859-05:00",
+    "expires_at": "2026-12-04T16:30:00-05:00",
+    "expires_in": "4:24:29.363158",
+    "rows": 504,
+    "source": "alpaca",
+    "status": "cached",
+    "this_session": "cache",
+    "quality_checks": []
+   },
+   "per_source": {
+    "alpaca": {
+     "C2": "WARN",
+     "C4": "PASS",
+     "C5": "PASS",
+     "C6": "PASS"
+    },
+    "yfinance": {
+     "C2": "WARN",
+     "C4": "PASS",
+     "C5": "PASS",
+     "C6": "PASS"
+    }
+   },
+   "sources": {
+    "alpaca": 504,
+    "twelvedata": "ERROR: [twelvedata] Circuit breaker OPEN",
+    "yfinance": 502,
+    "tradier": 502
+   },
+   "checks": {
+    "C2": {
+     "level": "WARN",
+     "note": "alpaca: last bar is today and the session is still open || yfinance: last bar is today and the session is still open"
+    },
+    "C4": {
+     "level": "PASS",
+     "note": "flat zero-volume 0%; bad OHLC rows 0; zero-volume in last 5: 0 (all 2 sources in the chain)"
+    },
+    "C5": {
+     "level": "PASS",
+     "note": "no one-day move over 40% (all 2 sources in the chain)"
+    },
+    "C6": {
+     "level": "PASS",
+     "note": "503 bars from 2024-12-02 (all 2 sources in the chain)"
+    },
+    "C9": {
+     "level": "PASS",
+     "note": "alpaca vs yfinance: max close diff 0.14%, volume x1.00 | alpaca vs tradier: max close diff 0.14%, volume x1.00"
+    },
+    "C8": {
+     "level": "PASS",
+     "note": "tab says alpaca / 504 rows / cached"
+    },
+    "C11": {
+     "level": "NA",
+     "note": "vs QQQ x3 (measured): 503 days, corr 1.0, fitted beta 2.95 (declared x3) | biggest gaps to the declared move: 2026-11-23 fund +19.2% vs +21.0%, 2026-11-20 fund -15.9% vs -17.0%, 2025-04-09 fund +35.3% vs +36.0% | facts only, not graded"
+    }
+   },
+   "tracking": {
+    "reference": "QQQ",
+    "multiple": 3,
+    "basis": "measured",
+    "twin": false,
+    "corr": 1.0,
+    "beta": 2.95,
+    "n": 503
+   }
+  },
+  {
+   "class": "CA leveraged",
+   "symbol": "TQQQ.TO",
+   "why": "",
+   "used": "yfinance",
+   "tab": {
+    "age_hours": 0.3,
+    "attempt": {
+     "detail": null,
+     "error": null,
+     "last_fail_ts": null,
+     "last_ok_detail": null,
+     "last_ok_provider": "yfinance",
+     "last_ok_ts": 1796402731.544138,
+     "period": "2y",
+     "served_stale": false,
+     "state": "ok"
+    },
+    "cached": true,
+    "cached_at": "2026-12-04T11:45:31.540598-05:00",
+    "expires_at": "2026-12-04T16:30:00-05:00",
+    "expires_in": "4:24:28.899723",
+    "rows": 370,
+    "source": "yfinance",
+    "status": "cached",
+    "this_session": "cache",
+    "quality_checks": []
+   },
+   "per_source": {
+    "yfinance": {
+     "C2": "WARN",
+     "C4": "PASS",
+     "C5": "PASS",
+     "C6": "PASS"
+    }
+   },
+   "sources": {
+    "yfinance": 370
+   },
+   "checks": {
+    "C2": {
+     "level": "WARN",
+     "note": "yfinance: last bar is today and the session is still open"
+    },
+    "C4": {
+     "level": "PASS",
+     "note": "flat zero-volume 0%; bad OHLC rows 0; zero-volume in last 5: 0"
+    },
+    "C5": {
+     "level": "PASS",
+     "note": "no one-day move over 40%"
+    },
+    "C6": {
+     "level": "PASS",
+     "note": "369 bars from 2025-06-17"
+    },
+    "C9": {
+     "level": "NA",
+     "note": "only one source available"
+    },
+    "C8": {
+     "level": "PASS",
+     "note": "tab says yfinance / 370 rows / cached"
+    },
+    "C11": {
+     "level": "NA",
+     "note": "vs TQQQ x1 (measured): 361 days, corr 0.999, fitted beta 1.01 (declared x1) | biggest gaps to the declared move: 2025-06-20 fund -2.2% vs -1.4%, 2025-06-26 fund +3.5% vs +2.7%, 2025-06-25 fund +0.1% vs +0.8% | facts only, not graded"
+    }
+   },
+   "tracking": {
+    "reference": "TQQQ",
+    "multiple": 1,
+    "basis": "measured",
+    "twin": true,
+    "corr": 0.999,
+    "beta": 1.01,
+    "n": 361
+   }
+  }
+ ]
+}

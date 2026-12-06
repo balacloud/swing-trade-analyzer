@@ -152,6 +152,7 @@ async function extractDom(page) {
       planLive: {   // Day 133 (A15): the Trade Setup live-price note, the plan's live tick, the sizing line and the Key Levels note
         voidText: text(q('plan-void')),
         factText: text(q('plan-live-fact')),
+        aboveText: text(q('plan-above-target')),       // Day 140: live price above the plan's target
         tickCount: document.querySelectorAll('[data-testid="plan-live-tick"]').length,
         labelText: text(q('plan-live-label')),
         sizeOff: text(q('size-plan-off')),

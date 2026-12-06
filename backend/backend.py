@@ -83,7 +83,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 # /api/sectors/pullback-screen endpoint (SRPS discretionary screener).
 # Day 105: bumped to 2.46 for the new /api/sectors/sub-industry-pullback-screen
 # endpoint + the shared _srps_true_rs()/_srps_evaluate_candidate() refactor.
-BACKEND_VERSION = '2.66'
+BACKEND_VERSION = '2.67'
 
 # Day 116: market-hours test for "is /api/sr's last bar still forming?" Mirrors
 # paper_trading/live_signals.py's _prepare_ohlcv() guard (Day 99, Golden Rule 33 —
@@ -100,7 +100,7 @@ from vix_bands import vix_band  # Day 124: one on-screen VIX band definition
 
 from constants import SUPPORT_PROXIMITY_PCT, RESISTANCE_PROXIMITY_PCT  # shared with support_resistance.py
 from constants import SR_ENGINE  # Day 126: 'legacy' | 'simple' for /api/sr
-from sr_plan import trade_plan, legacy_actionable, plan_entry  # Day 126: one buy/stop/target calc for both engines
+from sr_plan import trade_plan, legacy_actionable, plan_entry, levels_price  # Day 126: one buy/stop/target calc for both engines
 # Day 126: simple S&R engine, imported on its own (no sklearn), so a missing
 # scikit-learn only blocks the legacy engine (SIMPLE_SR_PLAN_DAY125.md §8 #8).
 try:
@@ -1726,7 +1726,8 @@ def get_support_resistance(ticker):
     - allSupport: All historical support levels (for reference)
     - allResistance: All historical resistance levels (for reference)
     - method: Which method was used (pivot/kmeans/volume_profile)
-    - currentPrice: Current stock price
+    - currentPrice: Current stock price (live: today's bar may still be forming)
+    - meta.levelsPrice (simple engine, Day 140): the last completed close; sides, nearest zone and the 20%/30% window are placed around it
     - suggestedEntry: Nearest actionable support (the zone high), or the last COMPLETED close when it is already inside the nearest support zone (meta.entryBasis, Day 127)
     - suggestedStop: Below nearest support (stop loss)
     - suggestedTarget: Nearest actionable resistance (profit target)
@@ -1803,16 +1804,22 @@ def get_support_resistance(ticker):
 
         # Get current price (live: the last bar may still be forming)
         current_price = float(df['close'].iloc[-1])
+        # Completed bars only (levels, ADX, OBV, volume window). Day 140: the simple engine's levels are placed around the last completed close.
+        df_done, _ = drop_forming_bar(df)
+        _last_done_close = float(df_done['close'].iloc[-1]) if len(df_done) else float('nan')
+        price_for_levels = current_price      # legacy engine: unchanged (live)
 
         # Compute S&R levels
         if engine == 'simple':
             # Full 2-year frame, not the 260-bar tail: 104 weekly bars need it
-            # (Fable #3). Forming bar dropped inside; live price picks the side.
+            # (Fable #3). Forming bar dropped inside; the last completed close picks the side (Day 140).
+            price_for_levels = levels_price(_last_done_close, current_price)
             try:
-                simple = compute_simple_sr(hist[['high', 'low', 'close']], current_price=current_price)
+                simple = compute_simple_sr(hist[['high', 'low', 'close']], current_price=price_for_levels)
             except SimpleSRError as e:
                 print(f"   ⚠️ Simple S&R {ticker}: {e}")
                 return jsonify({'error': f'Insufficient data for {ticker}', 'message': str(e)}), 400
+            price_for_levels = simple['currentPrice']   # the price the engine really used (it falls back to its own close, so always a number)
             sr_levels = None
             sr_method = 'simple'
             atr_value = simple['atr']
@@ -1858,7 +1865,6 @@ def get_support_resistance(ticker):
         # Day 126 (Statement Audit): ADX, OBV and the volume window use COMPLETED bars only, like the levels/ATR, /api/stock, SPY and /api/patterns.
         # Mid-session the forming bar moved ADX by 0.5-1.1 points and let a partial volume into OBV. currentPrice, change, the candle and today's
         # RVOL stay live on purpose (Day 85 watchlists, Day 116 candle read).
-        df_done, _ = drop_forming_bar(df)
         adx_data = calculate_adx(
             pd.Series(df_done['high'].values),
             pd.Series(df_done['low'].values),
@@ -1968,14 +1974,13 @@ def get_support_resistance(ticker):
         # SUPPORT_PROXIMITY_PCT / RESISTANCE_PROXIMITY_PCT imported from constants.py
         # Day 126: the filter itself moved to sr_plan.legacy_actionable() (legacy
         # engine, above); the simple engine applies the same window to zone edges.
-        support_floor = current_price * (1 - SUPPORT_PROXIMITY_PCT)
-        resistance_ceiling = current_price * (1 + RESISTANCE_PROXIMITY_PCT)
+        support_floor = price_for_levels * (1 - SUPPORT_PROXIMITY_PCT)
+        resistance_ceiling = price_for_levels * (1 + RESISTANCE_PROXIMITY_PCT)
 
         # Entry = nearest support (or the last completed close when it is inside that zone, plan_entry), stop = entry − 2×ATR (matches riskRewardCalc.js;
         # Day 123: no ATR -> no stop, never a made-up 3%), target = nearest
         # resistance, R:R. One function for both engines and the comparison script.
         # Day 127: when the last COMPLETED close is already inside the nearest support zone, the Buy is that close, not the zone's top (sr_plan.plan_entry)
-        _last_done_close = float(df_done['close'].iloc[-1]) if len(df_done) else float('nan')
         entry_override, entry_basis = plan_entry(simple['zones'] if simple is not None else None, _last_done_close)
         if entry_basis == 'zone_high' and not (_last_done_close == _last_done_close):
             print(f"   ⚠️ S&R {ticker}: last completed close is NaN, Buy left at the zone high")
@@ -2056,6 +2061,7 @@ def get_support_resistance(ticker):
             # used for the plan carry nearest: true. No projected levels exist.
             response['meta'].update({
                 'zones': simple['zones'],
+                'levelsPrice': simple['currentPrice'],   # Day 140: the price the zones were placed around (the last completed close)
                 'entryBasis': entry_basis,   # Day 127: 'last_close_inside_zone' | 'zone_high' | 'nearest_support' (legacy)
                 'high52w': simple['high52w'],
                 'nearHigh52w': simple['nearHigh52w'],

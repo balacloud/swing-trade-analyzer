@@ -1287,13 +1287,11 @@ function App() {
                       </div>
                     </div>
                     <p data-card-head className="text-sm text-gray-400 mb-4">The pullback plan: a buy, stop and target from the nearest support and resistance zones. Plain arithmetic, not a tested system.</p>
-                    {/* Day 133: one status for both cards (utils/planStatus.js): is the live price already below the plan's support zone? */}
+                    {/* Day 133: one status for both cards (utils/planStatus.js): is the live price already beyond the plan (below its support zone or above its target)? */}
                     {(() => {
                       const planSt = planStatusFromSr(srData, live);
-                      const staleNote = planSt.void && Number.isFinite(planSt.levelsPrice)
-                        ? (planSt.levelsAreCompletedBar
-                          ? `Measured at the last close (${formatMoney(planSt.levelsPrice)}), not the live price.`
-                          : `Measured at ${formatMoney(planSt.levelsPrice)}, the price when the levels loaded, not the live price.`)
+                      const staleNote = planSt.showLevelsNote && Number.isFinite(planSt.levelsPrice)
+                        ? `Measured at the last close (${formatMoney(planSt.levelsPrice)}), not the live price.`
                         : null;
                       return (
                         <>
@@ -2441,7 +2439,7 @@ function App() {
 
         {/* Footer */}
         <div className="mt-8 text-center text-gray-500 text-sm">
-          <p>v4.77 - Multi-Source Data Intelligence</p>
+          <p>v4.78 - Multi-Source Data Intelligence</p>
         </div>
       </div>
     </div>

@@ -105,7 +105,11 @@ const DOM = {
 
 // ---------- 1. today's page passes everything ----------
 {
-  const checks = runChecks(DOM, API, helpers);
+  const page = clone(DOM);
+  // the fixture's live price (520.10) is above its plan target (281.00): today's page says so (Day 140)
+  page.planLive.aboveText = 'Last trade $520.10 (2:51pm ET) is above this plan\'s target ($281.00). This plan was set at the last close ($270.50, Nov 13).';
+  page.planLive.staleNote = 'Measured at the last close ($270.50), not the live price.';
+  const checks = runChecks(page, API, helpers);
   expect(checks.length === CHECK_IDS.length, `runs all ${CHECK_IDS.length} checks`);
   for (const c of checks) expect(c.pass, `current page passes ${c.id} (${c.actual})`);
   expect(!CHECK_IDS.includes('A7'), 'A7 dropped (Fable #5: vacuous)');
@@ -469,7 +473,25 @@ mustFail('A16', '/api/stock not captured', null, (a) => { a.stock = { status: nu
 const A15_BANNER = 'Last trade $250.00 (2:51pm ET) is below the support zone ($260.50 – $262.10). This plan was set at the last close ($270.50, Nov 13); its Buy is above the price now.';
 const A15_VOID_DOM = (d) => { d.planLive = { voidText: A15_BANNER, factText: null, tickCount: 1, labelText: 'last trade 2:51pm ET', sizeOff: 'Sizing is off: the Buy is above the live price.', sizeBtn: false, staleNote: 'Measured at the last close ($270.50), not the live price.' }; };
 const A15_QUOTE = (price, session = 'regular') => (a) => { a.quote.body.price = price; a.quote.body.session = session; };
-mustPass('A15', 'live 520.10 is above the zone: no note, none expected');
+mustPass('A15', 'live 270.00 between the zone and the target: no note, none expected', null, a => { a.quote.body.price = 270.00; });
+// Day 140: above the target (281.00)
+const A15_ABOVE = 'Last trade $520.10 (2:51pm ET) is above this plan\'s target ($281.00). This plan was set at the last close ($270.50, Nov 13).';
+const A15_NOTE = 'Measured at the last close ($270.50), not the live price.';
+const A15_ABOVE_DOM = (d) => { d.planLive.aboveText = A15_ABOVE; d.planLive.staleNote = A15_NOTE; };
+mustPass('A15', 'live 520.10 above the target: line + Key Levels note, sizing stays', A15_ABOVE_DOM);
+mustFail('A15', 'above the target but no line', d => { d.planLive.staleNote = A15_NOTE; });
+mustFail('A15', 'above the target but no Key Levels note', d => { d.planLive.aboveText = A15_ABOVE; });
+mustFail('A15', 'above-target line quotes the wrong target', d => { A15_ABOVE_DOM(d); d.planLive.aboveText = A15_ABOVE.replace('$281.00', '$282.00'); });
+mustFail('A15', 'above-target line quotes the wrong close', d => { A15_ABOVE_DOM(d); d.planLive.aboveText = A15_ABOVE.replace('$270.50', '$520.10'); });
+mustFail('A15', 'above-target line while the price equals the target', A15_ABOVE_DOM, a => { a.quote.body.price = 281.00; });
+mustPass('A15', 'price equal to the target: nothing', null, a => { a.quote.body.price = 281.00; });
+mustPass('A15', 'pre-market above the target: pre-market wording', d => { A15_ABOVE_DOM(d); d.planLive.aboveText = A15_ABOVE.replace('Last trade', 'Pre-market price'); }, a => { a.quote.body.session = 'pre'; });
+mustFail('A15', 'above-target line together with a below-zone price', d => { A15_VOID_DOM(d); d.planLive.aboveText = A15_ABOVE; }, A15_QUOTE(250.00));
+// Day 140: forming bar and no usable quote: the Key Levels note says what price it measured at
+const A15_FORMING_CLOSED = a => { a.quote.body.session = 'closed'; a.quote.body.price = null; a.sr.body.meta.candle = { barComplete: false }; a.sr.body.meta.prevBar = { close: 270.50 }; a.sr.body.meta.levelsPrice = 270.50; a.sr.body.currentPrice = 255.00; };
+mustPass('A15', 'forming bar, no quote: note quotes meta.levelsPrice', d => { d.planLive.staleNote = A15_NOTE; }, A15_FORMING_CLOSED);
+mustFail('A15', 'forming bar, no quote: note missing', null, A15_FORMING_CLOSED);
+mustFail('A15', 'Key Levels note quotes the live /api/sr price instead of the levels price', d => { d.planLive.staleNote = A15_NOTE.replace('$270.50', '$255.00'); }, A15_FORMING_CLOSED);
 mustPass('A15', 'live 250.00 below the zone, full void note', A15_VOID_DOM, A15_QUOTE(250.00));
 mustFail('A15', 'live 250.00 below the zone but no note on the card', null, A15_QUOTE(250.00));
 mustFail('A15', 'a void note while the live price is above the zone', d => { A15_VOID_DOM(d); });
@@ -506,7 +528,7 @@ mustPass('A15', 'no zone, live 230.00 below the stop: stop note', d => { A15_VOI
   a => { a.quote.body.price = 230.00; a.sr.body.meta.zones = []; });
 mustPass('A15', 'no zone, live 240.00 above the stop: no note', null, a => { a.quote.body.price = 240.00; a.sr.body.meta.zones = []; });
 // a forming bar: the card's last close is prevBar.close
-mustPass('A15', 'forming bar: the note quotes prevBar.close as the last close', d => { A15_VOID_DOM(d); d.planLive.voidText = A15_BANNER.replace('$270.50, Nov 13', '$268.00, Nov 12'); },
+mustPass('A15', 'forming bar: the note quotes prevBar.close as the last close', d => { A15_VOID_DOM(d); d.planLive.voidText = A15_BANNER.replace('$270.50, Nov 13', '$268.00, Nov 12'); d.planLive.staleNote = d.planLive.staleNote.replace('$270.50', '$268.00'); },
   a => { a.quote.body.price = 250.00; a.sr.body.meta.candle = { barComplete: false, date: '2026-11-13' }; a.sr.body.meta.prevBar = { close: 268.00, date: '2026-11-12' }; });
 mustFail('A15', 'forming bar but the note quotes the forming price', d => { A15_VOID_DOM(d); },
   a => { a.quote.body.price = 250.00; a.sr.body.meta.candle = { barComplete: false, date: '2026-11-13' }; a.sr.body.meta.prevBar = { close: 268.00, date: '2026-11-12' }; });
@@ -517,10 +539,11 @@ mustPass('A15', 'no ATR, live below the zone: note + Key Levels note, no tick, n
   d => { A15_VOID_DOM(d); d.planLive.tickCount = 0; d.planLive.labelText = null; d.planLive.sizeOff = null; d.planLive.sizeBtn = false; }, A15_NO_ATR);
 mustFail('A15', 'no ATR but a live tick is drawn', d => { A15_VOID_DOM(d); d.planLive.sizeOff = null; d.planLive.sizeBtn = false; }, A15_NO_ATR);
 mustFail('A15', 'no ATR and the banner is missing', null, A15_NO_ATR);
-mustPass('A15', 'no support in /api/sr: the card shows "no plan", so no note is expected', null, a => { a.quote.body.price = 250.00; a.sr.body.support = []; });
+mustPass('A15', 'no support in /api/sr, live differs from the close: "no plan" and the Key Levels note', d => { d.planLive.staleNote = 'Measured at the last close ($270.50), not the live price.'; }, a => { a.quote.body.price = 250.00; a.sr.body.support = []; });
+mustFail('A15', 'no support, live differs from the close, but no Key Levels note', null, a => { a.quote.body.price = 250.00; a.sr.body.support = []; });
 mustFail('A15', 'no support in /api/sr but a note is shown', d => { A15_VOID_DOM(d); }, a => { a.quote.body.price = 250.00; a.sr.body.support = []; });
 mustPass('A15', 'no usable last close (currentPrice null): "no plan", no note expected', null, a => { a.quote.body.price = 250.00; a.sr.body.currentPrice = null; });
-mustFail('A15', 'Key Levels note shown next to "no plan"', d => { d.planLive.staleNote = 'Measured at the last close ($270.50), not the live price.'; }, a => { a.quote.body.price = 250.00; a.sr.body.support = []; });
+mustFail('A15', 'no plan, live price equals the close, but a note is shown', d => { d.planLive.staleNote = 'Measured at the last close ($270.50), not the live price.'; }, a => { a.quote.body.price = 270.50; a.sr.body.support = []; });
 
 // ---------- never throws ----------
 {

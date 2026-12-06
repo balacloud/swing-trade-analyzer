@@ -40,11 +40,11 @@ ZONES = [
     {'low': 98.0, 'high': 98.5, 'mid': 98.25, 'swings': 3, 'highs': 1, 'lows': 2, 'side': 'support', 'insideZone': False, 'nearest': True, 'lastSwingDate': 'd010'},
     {'low': 104.0, 'high': 104.4, 'mid': 104.2, 'swings': 2, 'highs': 2, 'lows': 0, 'side': 'resistance', 'insideZone': False, 'nearest': True, 'lastSwingDate': 'd020'},
 ]
-def dump(text, zones=None, support=(98.5,), atr=1.0, price=100.0, basis=None):
+def dump(text, zones=None, support=(98.5,), atr=1.0, price=100.0, basis=None, lp=None):
     return {'ticker': 'TST', 'payloads': {
         'stock': {'body': {'priceHistory': ph, 'fiftyTwoWeekHigh': 100.5}},
         'sr': {'body': {'currentPrice': price, 'support': list(support), 'resistance': [104.0], 'suggestedTarget': 104.0,
-                        'meta': {'atr': atr, 'zones': zones if zones is not None else ZONES, 'proximityFilter': {'resistancePct': 0.3, 'supportPct': 0.2}, 'nearHigh52w': False, 'adx': {'adx': 22}, **({'entryBasis': basis} if basis else {})}}},
+                        'meta': {'atr': atr, 'zones': zones if zones is not None else ZONES, 'proximityFilter': {'resistancePct': 0.3, 'supportPct': 0.2}, 'nearHigh52w': False, 'adx': {'adx': 22}, **({'entryBasis': basis} if basis else {}), **({'levelsPrice': lp} if lp is not None else {})}}},
         'patterns': {'body': {'trendTemplate': {'criteria_met': 6}}}, 'spy': {'body': {'priceHistory': ph}}, 'quote': {'body': {'available': False}}},
         'cardTexts': {'card-trade-setup': text}, 'tr': {'text': ''}}
 GOOD = ('Pullback plan 2.8 : 1 reward : risk BUY $98.50 $96.50 $104.00 Buy $98.50 support, 1.5% below the last close Stop $96.50 -2.0% from the buy · 2 ATR below '
@@ -118,6 +118,17 @@ rp = rows('Pre-market price $97.50 (4:12am ET) is below the support zone ($98.00
 ok(rp['TS-V1'].verdict == 'PASS' and 'U-TS' not in rp and 'TS-V2' not in rp, 'a pre-market fact line passes, is claimed, and carries no last-close sentence')
 NOZONE = 'Last trade $95.00 (2:51pm ET) is below this plan\'s stop ($96.50). This plan was set at the last close ($100.00, Nov 23); its Buy is above the price now. '
 ok(rows(NOZONE + GOOD, zones=[ZONES[1]], support=(98.5,))['TS-V1'].verdict == 'PASS', 'no support zone in the payload: the stop rule note passes')
+
+# Day 140: the zones are placed around meta.levelsPrice (the last completed close); currentPrice stays live
+rl = rows(VOID, price=97.5, lp=100.0)
+ok(rl['TS-live-side'].verdict == 'PASS' and rl['TS-inv'].verdict == 'PASS' and rl['TS-V3'].verdict == 'PASS', 'live 97.50 below the support zone, levels price 100: sides, invariants and the note all pass')
+ok(rows(VOID, price=97.5, lp=97.5)['TS-live-side'].verdict == 'WRONG', 'zones placed around the live price are caught')
+ABOVE = 'Last trade $106.00 (2:51pm ET) is above this plan\'s target ($104.00). This plan was set at the last close ($100.00, Nov 23). '
+ra = rows(ABOVE + GOOD + ' ' + NOTE, price=106.0, lp=100.0)
+ok(ra['TS-V5'].verdict == 'PASS' and ra['TS-V3'].verdict == 'PASS' and 'U-TS' not in ra and ra['TS-inv'].verdict == 'PASS', 'above-target line: passes and its numbers are claimed')
+ok(rows(ABOVE.replace('($104.00)', '($105.00)') + GOOD, price=106.0, lp=100.0)['TS-V5'].verdict == 'WRONG', 'a wrong target in the above-target line is caught')
+ok(rows(ABOVE.replace('$106.00', '$103.00') + GOOD, price=103.0, lp=100.0)['TS-V5'].verdict == 'WRONG', 'an above-target line while the price is under the target is caught')
+ok(rows(ABOVE.replace('($100.00, Nov 23)', '($106.00, Nov 23)') + GOOD, price=106.0, lp=100.0)['TS-V5'].verdict == 'WRONG', 'a wrong close in the above-target line is caught')
 
 # ---- breakout status re-derivation on a planted climb
 bo_close = [100.0 + 0.1 * i for i in range(120)]

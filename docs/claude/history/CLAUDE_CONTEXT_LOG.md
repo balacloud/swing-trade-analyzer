@@ -270,3 +270,10 @@ Summary as it stood in CLAUDE_CONTEXT.md:
 - **Leveraged Fund Check** (new route `/api/leveraged/<ticker>`, new Analyze card): the underlying's trend rules met (x of 4, the user's Reddit-notes rules), swing and its rank against its own history, daily-reset drag for a 15-session hold, recovery maths. First version was cluttered; redesigned to three tiles after a mock the user approved (claude.ai/artifact/T1wYk7CTuR8qneuBmkCnB4). Two Opus reviews applied. 10 sector funds joined the map/audit (134 tickers).
 - **Leveraged Board** artifact (claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd) + skill `/leveraged-board`: STA facts next to live IBKR data (price, bid-ask gap, volume, options-implied swing) for the user's 30 funds on 3 IBKR lists. Generator in `design/artifacts_src/leveraged_board/` (no Opus review: outside the hook).
 - **Parked:** remove the Scan Market tab (ROADMAP #31; plan written, Opus review not done). Proof: 104+48+277 tests, card audit 480 PASS 0 WRONG, page checker 102/102, full run ALL OK.
+
+## Day 138
+
+### Day 138 Summary (no version change: v4.75, Backend v2.64)
+- **No STA code changed.** Work was on the Leveraged Board artifact (claude.ai/artifact/DW4B3yCGzw9fZJeZ7i2Jhd, now version 7) and the `/leveraged-board` skill: Canadian look-alike quotes inside the matched US rows from `ca_matches.json` and the new IBKR list `Canada_Leveraged` (id 129, 10 funds; Canadian contract ids need `@SMART`), the quote time labelled (closed banner also uses the New York clock), each price next to the fund's usual swing and today's move as a multiple of it, a mark for a last trade well outside the bid-ask, and a colour redesign (tiles, coloured labelled dots, day-move pills, watchlist colours, swing gradient).
+- **The 10 Canadian funds are NOT in STA** (`/api/leveraged/<ticker>` returns `applicable: false`); ROADMAP #33. The six Global X PowerStock funds have about 7 weeks of history and trade very thinly.
+- Proof: 82 board tests (32 at session start), mutation checks, headless-browser page checks. Bug found by the browser: a variable named `dir` shadowed a helper and blanked the chart.

@@ -67,7 +67,7 @@ let w = planStatusFromSr(sr, live);
 ok(w.void === true && w.reason === 'below_support', 'wrapper: SOXL.NE payload and live 8.54 -> void');
 ok(w.close.price === 10.99 && w.close.dateLabel === 'Nov 23', 'wrapper: last close comes from /api/sr (10.99, Nov 23)');
 ok(w.tradeTime === '2:51pm ET' && w.basis === 'last trade 2:51pm ET', 'wrapper: trade time and basis label come from the quote');
-ok(w.levelsPrice === 10.99 && w.levelsAreCompletedBar === true, 'wrapper: levels were measured at 10.99, a completed bar');
+ok(w.levelsPrice === 10.99 && w.showLevelsNote === true, 'wrapper: levels were measured at 10.99, note shown');
 
 // stop rule uses the PLAN stop (entry - 2 ATR): 10.73 - 3.95 = 6.78
 w = planStatusFromSr(sr, { ...live, price: 6.5 });
@@ -77,7 +77,31 @@ ok(w.void === true && w.belowStop === true, 'wrapper: stop is entry - 2 ATR (6.7
 const srForming = { ...sr, currentPrice: 9.0, meta: { ...sr.meta, candle: { barComplete: false, date: '2026-11-24' }, prevBar: { close: 10.99, date: '2026-11-23' } } };
 ok(lastCompletedClose(srForming).price === 10.99 && lastCompletedClose(srForming).dateLabel === 'Nov 23', 'forming bar: last close is prevBar (10.99, Nov 23)');
 w = planStatusFromSr(srForming, live);
-ok(w.levelsPrice === 9.0 && w.levelsAreCompletedBar === false, 'forming bar: levels were measured at the forming price, flagged not completed');
+ok(w.levelsPrice === 10.99, 'forming bar: levels are measured at the last completed close, never the forming price (Day 140)');
+const srField = { ...srForming, meta: { ...srForming.meta, levelsPrice: 10.99, prevBar: { close: 10.98, date: '2026-11-23' } } };
+ok(lastCompletedClose(srField).price === 10.99 && planStatusFromSr(srField, live).levelsPrice === 10.99, 'meta.levelsPrice is the one source when the payload has it');
+ok(lastCompletedClose({ ...sr, meta: { ...sr.meta, levelsPrice: 0 } }).price === 10.99, 'an unusable meta.levelsPrice falls back to the close');
+
+// ---- Day 140: forming bar and no usable quote: Key Levels still says what price it measured at
+for (const q of [null, { price: null, state: 'unavailable' }, { price: null, state: 'closed' }]) {
+  w = planStatusFromSr(srForming, q);
+  ok(w.showLevelsNote === true && w.levelsPrice === 10.99 && w.void === false, `forming bar, quote ${q ? q.state : 'none'}: note shown, plan not void`);
+}
+ok(planStatusFromSr({ ...srForming, support: [] }, null).showLevelsNote === true, 'forming bar, no quote, no plan: the Key Levels rows still get the note');
+ok(planStatusFromSr(sr, null).showLevelsNote === false, 'completed bar, no quote: no note');
+ok(planStatusFromSr(srForming, { ...live, price: 11.5 }).showLevelsNote === false, 'forming bar with a live quote between the plan levels: no note');
+
+// ---- Day 140: above the target
+r = planStatus({ stop: 6.78, target: 12.05, zones, livePrice: 12.06, liveState: 'live' });
+ok(r.aboveTarget === true && r.void === false && r.factOnly === false && r.target === 12.05, 'one cent above the target: aboveTarget, not void');
+ok(planStatus({ stop: 6.78, target: 12.05, zones, livePrice: 12.05, liveState: 'live' }).aboveTarget === false, 'equal to the target is not above it');
+for (const st of ['recent', 'pre', 'post']) ok(planStatus({ stop: 6.78, target: 12.05, zones, livePrice: 13, liveState: st }).aboveTarget === true, `above the target, quote ${st}`);
+for (const st of ['closed', 'unavailable', 'none']) ok(planStatus({ stop: 6.78, target: 12.05, zones, livePrice: 13, liveState: st }).aboveTarget === false, `quote ${st}: no above-target line`);
+ok(planStatus({ stop: 6.78, target: null, zones, livePrice: 99, liveState: 'live' }).aboveTarget === false, 'no target: no above-target line');
+ok(planStatus({ stop: 6.78, target: 12.05, zones, livePrice: 8.54, liveState: 'live' }).aboveTarget === false, 'below support is never also above target');
+w = planStatusFromSr(sr, { ...live, price: 12.5 });
+ok(w.aboveTarget === true && w.showLevelsNote === true && w.close.price === 10.99 && w.levelsPrice === 10.99 && w.tradeTime === '2:51pm ET', 'wrapper: above target carries close, time and the note');
+ok(planStatusFromSr({ ...sr, support: [] }, { ...live, price: 12.5 }).aboveTarget === false, 'no plan: never above target');
 
 // states that must leave the card alone
 w = planStatusFromSr(sr, { price: null, state: 'closed' });
@@ -85,7 +109,10 @@ ok(w.void === false && w.factOnly === false && w.close === null, 'closed market:
 ok(planStatusFromSr(null, live).void === false, 'no /api/sr data: not void');
 ok(planStatusFromSr(sr, null).void === false, 'no live quote at all: not void');
 ok(planStatusFromSr({ ...sr, support: [] }, live).void === false, 'no_support: the card shows no plan, so the live price is never "behind" it (edge pass, Day 133)');
-ok(planStatusFromSr({ ...sr, support: [] }, live).levelsPrice === null, 'no_support: no Key Levels note either');
+ok(planStatusFromSr({ ...sr, support: [] }, live).levelsPrice === 10.99 && planStatusFromSr({ ...sr, support: [] }, live).showLevelsNote === true, 'no_support, live price differs from the close: Key Levels says what it measured at (Day 140)');
+ok(planStatusFromSr({ ...sr, support: [] }, { ...live, price: 10.99 }).showLevelsNote === false, 'no_support, live price equals the close: no note');
+ok(planStatusFromSr({ ...sr, support: [] }, { price: null, state: 'closed' }).showLevelsNote === false, 'no_support, market closed, finished bar: no note');
+ok(planStatusFromSr({ ...sr, support: [] }, { ...live, price: NaN }).showLevelsNote === false, 'no_support, unusable live price: no note');
 ok(planStatusFromSr({ ...sr, currentPrice: null, meta: { ...sr.meta, candle: { barComplete: true } } }, live).void === false, 'no usable last close (the card says "last close didn\'t load"): not void');
 ok(planStatusFromSr({ ...sr, currentPrice: NaN }, live).void === false, 'NaN price in /api/sr: not void');
 ok(planStatusFromSr({ ...sr, currentPrice: 9.0, meta: { ...sr.meta, candle: { barComplete: false, date: '2026-11-24' }, prevBar: { close: null, date: '2026-11-23' } } }, live).void === true, 'forming bar with no prevBar close falls back to currentPrice (same as the card): still evaluated');

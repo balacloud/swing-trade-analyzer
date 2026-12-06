@@ -49,6 +49,16 @@ def ref_zones(swings, atr):
     return zones
 
 
+def levels_price_of(sr):
+    """The price /api/sr's zones were placed around (Day 140): meta.levelsPrice; for a payload without it, the previous close while today's
+    bar forms, else currentPrice. Re-derived here, not imported from the app."""
+    meta = (sr or {}).get('meta') or {}
+    if meta.get('levelsPrice') is not None: return meta['levelsPrice']
+    prev = (meta.get('prevBar') or {}).get('close')
+    if (meta.get('candle') or {}).get('barComplete') is False and prev is not None: return prev
+    return (sr or {}).get('currentPrice')
+
+
 def state_words(price, res, sup, tt, adx, atr, res_pct, sup_pct, inside):
     """The key-levels one-line price state, re-derived from the numbers (frontend/src/utils/keyLevels.js deriveStructureState)."""
     if price is None or tt is None: return None
@@ -109,16 +119,17 @@ class CardAudit(Audit):
             if have_payload: self.addc('TS0', 'Trade Setup card present when /api/sr answered', 'card not found', 'card text', 'WRONG')
             return
         c, h, l, v = self.c, self.h, self.l, self.v
-        price = sr.get('currentPrice'); atr_p = meta.get('atr'); zones = meta.get('zones') or []
+        price = levels_price_of(sr); atr_p = meta.get('atr'); zones = meta.get('zones') or []
         sup = [x for x in (sr.get('support') or []) if isinstance(x, (int, float))]
         last_close = c[-1]
         atr_ref = R.wilder_atr(h, l, c)
         self.addc('TS-atr', 'ATR in the payload = Wilder ATR14 from the bars (the stop uses the payload value exactly)', f'{atr_p}', f'{atr_ref:.4f}', 'PASS' if atr_p and near(atr_p, atr_ref, 0.02) else 'WRONG')
 
-        # The card measures from the last COMPLETED close (Day 126 fix); /api/sr's currentPrice is today's live bar and only decides which side of price a zone is on
-        if price is not None and not near(price, last_close, 0.005):
-            self.addc('TS-live-side', 'levels are placed on a side of price using /api/sr currentPrice (today\'s live bar), the card\'s words use the last close', f'sr price ${fm(price)}', f'last close ${fm(last_close)}', 'UNVERIFIED',
-                      'a zone between the two prices can sit on a different side than the words say; mid-session only (known Low)')
+        # Day 140: the zones are placed around the last COMPLETED close (meta.levelsPrice); /api/sr's currentPrice stays live
+        if meta.get('levelsPrice') is not None:
+            ok_lp = near(meta['levelsPrice'], last_close, 0.005)
+            self.addc('TS-live-side', 'the price the zones are placed around (meta.levelsPrice) = the last completed close the card quotes', f'${fm(meta["levelsPrice"])}', f'${fm(last_close)}', 'PASS' if ok_lp else 'WRONG',
+                      '' if ok_lp else 'levels and the card are measured from two different prices')
         price_card = last_close
 
         if not sup:
@@ -152,7 +163,7 @@ class CardAudit(Audit):
                         self.addc('TS1b', 'S5: the Buy equals the edge of the zone flagged nearest (Support row)', f'buy {entry}, nearest zone high {nearest_sup["high"]}', 'equal', 'PASS' if ok else 'WRONG',
                                   '' if ok else 'the Buy and the Support row disagree (inside-zone + width-cap split)')
                         if basis_in_payload is not None and entry > last_close + 0.005 and nearest_sup.get('insideZone'):
-                            self.addc('TS1d', 'S3: a Buy above the last close while the live price is inside the zone (the two prices sit on different sides)', f'buy {entry} vs last close {last_close}', 'Buy <= last close', 'UNVERIFIED', 'mid-session only: the live price is inside the zone, the last close is not (known Low TS-live-side)')
+                            self.addc('TS1d', 'S3: a Buy above the last close although the zones are placed around that close', f'buy {entry} vs last close {last_close}', 'Buy <= last close', 'WRONG', 'the zones and the card are measured from two different prices')
                 if mb.group(3):
                     pe = (entry - price_card) / price_card * 100
                     exp = f'{abs(pe):.1f}% {"below" if pe <= 0 else "above"}'
@@ -243,10 +254,18 @@ class CardAudit(Audit):
             if ml:
                 self.addc('TS-V4', 'bar label: the live trade time = the trade time in the note (one quote, Golden Rule 63)', ml.group(1), mv.group(3), 'PASS' if ml.group(1) == mv.group(3) else 'WRONG')
                 self.work = self.work.replace(ml.group(0), ' § ', 1)
-        mn = re.search(r'Measured at (?:the last close \(\$([\d,.]+)\)|\$([\d,.]+), the price when the levels loaded), not the live price\.', self.text)
+        # Day 140: the live price is above the target (muted line, planStatus.js)
+        ma = re.search(r"(Last trade|Pre-market price|After-hours price) \$([\d,.]+) \(([^)]*)\) is above this plan's target \(\$([\d,.]+)\)\.(?: This plan was set at the last close \(\$([\d,.]+)(?:, [A-Za-z]{3} \d{1,2}(?:, \d{4})?)?\)\.)?", self.text)
+        if ma:
+            live_px = float(ma.group(2).replace(',', '')); tgt_v = sr.get('suggestedTarget')
+            ok = tgt_v is not None and live_px > tgt_v and ma.group(4) == fm(tgt_v) and (ma.group(5) is None or ma.group(5) == fm(last_close))
+            self.addc('TS-V5', 'above-target line: the live price is above the plan target, which is quoted, with the last completed close', f'${ma.group(2)} vs ${ma.group(4)}, close ${ma.group(5)}',
+                      f'above ${fm(tgt_v) if tgt_v is not None else "n/a"}, close ${fm(last_close)}', 'PASS' if ok else 'WRONG')
+            self.work = self.work.replace(ma.group(0), ' § ', 1)
+        mn = re.search(r'Measured at the last close \(\$([\d,.]+)\), not the live price\.', self.text)
         if mn:
-            px = mn.group(1) or mn.group(2)
-            self.addc('TS-V3', 'Key Levels note: "measured at $X" = the /api/sr price the levels were placed with', f'${px}', f'${fm(price)}' if price is not None else 'n/a',
+            px = mn.group(1)
+            self.addc('TS-V3', 'Key Levels note: "measured at $X" = the price the levels were placed around', f'${px}', f'${fm(price)}' if price is not None else 'n/a',
                       'PASS' if price is not None and px == fm(price) else 'WRONG')
             self.work = self.work.replace(mn.group(0), ' § ', 1)
         # key levels
@@ -296,7 +315,7 @@ class CardAudit(Audit):
                         r'last year', r'N×', r'Turned here', r'swing highs', r'\b5 trading\b', r'\b5\b trading', r'2\s*ATR', r'52-week', r'\(within 3%\)'], 'TS')
 
     def levels_invariants(self, zones, sr, meta):
-        price, atr = sr.get('currentPrice'), meta.get('atr')
+        price, atr = levels_price_of(sr), meta.get('atr')
         if not zones or price is None or not atr: return
         bad = []
         for z in zones:

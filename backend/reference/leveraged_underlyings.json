@@ -21,6 +21,8 @@
  "GDXU.TO": {"reference": "GDX", "multiple": null, "basis": "measured", "note": "declared multiple unknown; CAD listing with different close times, so facts only (corr and beta)"},
  "QPUX":  {"reference": null, "multiple": 2, "basis": "none", "note": "no matching price in the universe (best is QTUM, corr 0.70)"},
  "SPCL":  {"reference": null, "multiple": null, "basis": "none", "note": "no matching price in the universe"},
+ "TQQQ": {"reference": "QQQ", "multiple": 3, "basis": "measured", "note": "Nasdaq-100; QQQ is the closest ETF here (corr 0.999, beta 2.94 over 252 sessions to 2026-12-03)"},
+ "TQQQ.TO": {"reference": "TQQQ", "multiple": 1, "basis": "measured", "twin": true, "note": "BetaPro 3x Nasdaq-100 in CAD vs ProShares TQQQ (also 3x): about 1x each other (corr 0.9996, beta 1.005)"},
  "TECL": {"reference": "XLK", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 1.0, beta 2.96 on 2026-11-29 saved bars)"},
  "ROM": {"reference": "XLK", "multiple": 2, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 1.99 on 2026-11-29 saved bars)"},
  "FAS": {"reference": "XLF", "multiple": 3, "basis": "measured", "note": "sector fund; closest ETF here, not necessarily its own index (corr 0.999, beta 2.97 on 2026-11-29 saved bars)"},

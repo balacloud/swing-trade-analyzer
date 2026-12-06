@@ -9,6 +9,7 @@
  * (Golden Rule 59). The rules of thumb are shown as reference text only.
  */
 import React from 'react';
+import { levelsPrice } from '../utils/levelsPrice';
 import { calculateRiskReward } from '../utils/riskRewardCalc';
 import { zoneSpan, formatZoneRange } from '../utils/keyLevels';
 import { nearestZone } from '../utils/nearestZone';
@@ -35,18 +36,27 @@ export default function PullbackPlan({ srData, ticker, onSizePlan, status }) {
   const plan = calculateRiskReward(srData);
   const voided = status?.void === true;
   const factOnly = status?.factOnly === true;
-  // Day 126 (Statement Audit): the card says "last close", so it measures from the last COMPLETED close. /api/sr's currentPrice is today's
-  // live bar mid-session (it differed from the completed close for 5 of 7 audited tickers); prevBar is the last complete bar while today forms.
-  const now = srData?.meta?.candle?.barComplete === false && Number.isFinite(srData?.meta?.prevBar?.close) ? srData.meta.prevBar.close : srData?.currentPrice;
+  // Day 126 (Statement Audit): the card says "last close", so it measures from the last COMPLETED close, not today's live bar.
+  // Day 140: that is the same number the zones are placed around (utils/levelsPrice.js).
+  const now = levelsPrice(srData);
   const state = plan.state === 'no_data' || plan.state === 'no_support' ? plan.state
     : !Number.isFinite(now) ? 'no_price'
     : plan.state;
 
   useMissingInputWarning('TradeSetup', ticker, {
     no_data: ['/api/sr returned nothing'],
-    no_price: ['srData.currentPrice missing'],
+    no_price: ['srData.meta.levelsPrice and srData.currentPrice missing'],
     no_atr: ['srData.meta.atr missing, stop not placed'],
   }[state] || []);
+
+  // Day 140: the live price is above the target: facts only, the plan is not void and sizing stays on.
+  let aboveNote = null;
+  if (status?.aboveTarget === true && Number.isFinite(status.livePrice) && Number.isFinite(status.target)) {
+    const lead = status.basis === 'pre-market' ? 'Pre-market price' : status.basis === 'after hours' ? 'After-hours price' : 'Last trade';
+    const when = status.tradeTime ? ` (${status.tradeTime})` : '';
+    const closeText = Number.isFinite(status.close?.price) ? ` This plan was set at the last close (${money(status.close.price)}${status.close.dateLabel ? `, ${status.close.dateLabel}` : ''}).` : '';
+    aboveNote = <div data-testid="plan-above-target" className="mb-3 text-xs text-gray-400">{`${lead} ${money(status.livePrice)}${when} is above this plan's target (${money(status.target)}).${closeText}`}</div>;
+  }
 
   if (EMPTY_MESSAGES[state]) {
     return (
@@ -76,6 +86,7 @@ export default function PullbackPlan({ srData, ticker, onSizePlan, status }) {
     return (
       <div className="mb-4 p-3 rounded-lg text-sm bg-gray-700/30 border border-gray-600 text-gray-300">
         {liveNote}
+        {aboveNote}
         <div>Buy near support at <b className="text-gray-100">{money(plan.entry)}</b>
           {plan.target != null && <>, target <b className="text-gray-100">{money(plan.target)}</b></>}.</div>
         <div className="mt-1 text-gray-400">ATR (the stock's normal daily move) didn't load, so the stop can't be placed, there's no reward:risk, and the trade can't be sized.</div>
@@ -118,6 +129,7 @@ export default function PullbackPlan({ srData, ticker, onSizePlan, status }) {
   return (
     <div className="mb-4">
       {liveNote}
+      {aboveNote}
       <div className="flex justify-between items-baseline gap-2 flex-wrap">
         <span className="font-semibold text-gray-200">
           Pullback plan <span className="font-normal text-gray-400 text-sm ml-1">{voided ? 'set at the last close' : buyIsLastClose ? 'price is already at support' : 'wait for a dip to support'}</span>

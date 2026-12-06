@@ -106,20 +106,20 @@ footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padd
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">Swing Trade Analyzer · updated at every session close · last updated Day 140, Dec 3, 2026</span>
+    <span class="eyebrow">Swing Trade Analyzer · updated at every session close · last updated Day 141, Dec 6, 2026</span>
     <h1>STA Status Board</h1>
     <p class="muted">Where the project stands, what's next, and which published pages you can still trust. Numbers come from the live paper-trading report and the repo's status files, not from older pages.</p>
   </header>
 
   <div class="strip">
     <div class="tile"><span class="k">Mode</span><span class="v">Analysis only</span><span class="s">You place every trade. Paper trading stopped Sep 12.</span></div>
-    <div class="tile"><span class="k">Version</span><span class="v">v4.77</span><span class="s">Backend v2.66 · Frontend v4.73. The Sectors tab was tested and fixed: 1 week and 1 month now count the right trading days, each list shows the date of its prices, missing funds are named, and a failed Refresh says so.</span></div>
-    <div class="tile"><span class="k">Open bugs</span><span class="v">16 Medium+</span><span class="s">0 High, 16 Medium. No new Medium bug on Day 140. From Day 139: the card read is not yet compared with the engines after the close; the stop on leveraged funds can sit 30-48% below the buy. The High provenance bug is fixed (Day 136). From Day 135: Canada has one price source (Yahoo), and an old FRED key sits in git history (your call). Three decisions for you: FRED key, Alpaca terms, Twelve Data key.</span></div>
+    <div class="tile"><span class="k">Version</span><span class="v">v4.78</span><span class="s">Backend v2.67 · Frontend v4.74. TQQQ.TO and TQQQ joined the Leveraged Fund Check, and Trade Setup and Key Levels now measure from the last completed close, so the plan and the price agree while the market is open.</span></div>
+    <div class="tile"><span class="k">Open bugs</span><span class="v">17 Medium+</span><span class="s">0 High, 17 Medium. New Day 141: the FRED key shows in error URLs in the local log file (your call). From Day 139: the card read is not yet compared with the engines after the close; the stop on leveraged funds can sit 30-48% below the buy. The High provenance bug is fixed (Day 136). From Day 135: Canada has one price source (Yahoo), and an old FRED key sits in git history (your call). Three decisions for you: FRED key, Alpaca terms, Twelve Data key.</span></div>
     <div class="tile"><span class="k">Next project</span><span class="v">Data source audit</span><span class="s">About 90% done (my estimate). The Data Sources and Sectors tabs are done. Next: Context, Scan and the direct provider calls. Thin-ETF close differences are not being pursued.</span></div>
   </div>
 
   <section>
-    <div class="shead"><h2>Forward-test final results</h2><span class="src">daily_job.py --report · pulled Dec 3, 2026 (last job run Dec 2) · next-open column from mr_open_entry_retest.py</span></div>
+    <div class="shead"><h2>Forward-test final results</h2><span class="src">daily_job.py --report · pulled Dec 6, 2026 (last job run Dec 4) · next-open column from mr_open_entry_retest.py</span></div>
     <div class="tablewrap">
       <table>
         <thead><tr><th>Track</th><th>Closed</th><th>Win rate</th><th>PF (ledger)</th><th>PF at next open</th><th>Avg R</th><th>Verdict</th></tr></thead>
@@ -166,10 +166,11 @@ footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padd
   </section>
 
   <section>
-    <div class="shead"><h2>Open bugs, Medium and above</h2><span class="src">KNOWN_ISSUES_DAY140.md</span></div>
+    <div class="shead"><h2>Open bugs, Medium and above</h2><span class="src">KNOWN_ISSUES_DAY141.md</span></div>
     <ul class="bugs">
-      <li><span class="sev med">Medium</span>New Day 139: the Leveraged Fund Check read (levels, breakout line, RSI(2)) matches the engines on saved bars; the after-close comparison on all 31 funds is not done yet.</li>
+      <li><span class="sev med">Medium</span>New Day 139: the Leveraged Fund Check read (levels, breakout line, RSI(2)) matches the engines on saved bars; the after-close comparison on all 33 funds is not done yet.</li>
       <li><span class="sev med">Medium</span>New Day 139: on SOXL, SPCL, DRAL, QPUX, SOXL.NE and TECL the 2-ATR stop sits 30-48% below the buy. Reported, rule unchanged; the card now shows the support zone edge and a gap line.</li>
+      <li><span class="sev med">Medium</span>New Day 141, your decision: when the CPI request fails, the FRED key is written in the error URL in <code>backend/backend.log</code> (the CPI card is empty). Fix offered: strip the URL from the logged error and rotate the key.</li>
       <li><span class="sev med">Medium</span>New Day 135: Canada has one price source (Yahoo). When it is rate-limited the app shows saved prices (VFV.TO did, Nov 24); the header now says so. A second source is the open fix.</li>
       <li><span class="sev med">Medium</span>New Day 135, your decision: an old FRED API key value sits in committed file <code>KNOWN_ISSUES_DAY62.md</code> (rotation is your call).</li>
       <li><span class="sev med">Medium</span>Day 129, partly checked Day 134: Alpaca's daily bar for today during a market session still needs a direct look. The 16:30 cache cap is the safety net.</li>
@@ -196,6 +197,7 @@ footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padd
       <table>
         <thead><tr><th>Day</th><th>Date</th><th>What happened</th></tr></thead>
         <tbody>
+          <tr><td class="n">141</td><td class="n">Dec 4–6</td><td>TQQQ.TO (BetaPro 3x Nasdaq-100) and TQQQ added to the Leveraged Fund Check; NVDL was already covered. Trade Setup mixed two prices while the market was open (target under the card's price); levels now sit around the last completed close and the live price only adds a note. Quick-trade plans for SOXL.NE, TQQQ.TO and MSFU (rules of thumb, not tested, no orders). Full checks passed.</td></tr>
           <tr><td class="n">140</td><td class="n">Dec 3</td><td>Sectors tab tested hard and fixed. Strength and momentum were right; "1 week" and "1 month" were one day short on all 11 sectors. Now fixed, plus: data dates shown, missing and old funds named, true footer, no late answer can replace a newer one, a failed Refresh says so. Full checks passed.</td></tr>
           <tr><td class="n">139</td><td class="n">Dec 2–3</td><td>The Leveraged Fund Check card now shows what the underlying's own support/resistance, breakout and RSI(2) engines say, the support zone edge next to the stop, and a gap line (facts only, "not tested"). Four copies of the nearest-zone rule became one helper. The Leveraged Board marks funds that moved 1.5x or more of what their options expect. Card audit 568 pass, 0 wrong.</td></tr>
           <tr><td class="n">138</td><td class="n">Nov 30</td><td>No STA code change. The Leveraged Board now shows the Canadian look-alike next to each matching US fund with its live price (10 Canadian funds on a new IBKR list), says when its quotes were taken, shows each fund's usual daily swing next to today's move, marks stale last prices, and got a colour redesign. The 10 Canadian funds are not in STA yet.</td></tr>
@@ -206,7 +208,7 @@ footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padd
   </section>
 
   <section>
-    <div class="shead"><h2>Artifact map</h2><span class="src">checked Dec 3, 2026</span></div>
+    <div class="shead"><h2>Artifact map</h2><span class="src">checked Dec 6, 2026</span></div>
     <p class="note">Every published page that relates to STA, with whether you can still trust it. "Snapshot" means it was accurate on the date shown and hasn't been rechecked since.</p>
     <div class="filters" role="group" aria-label="Filter pages">
       <button type="button" id="f-all" data-f="all" aria-pressed="true">All</button>
@@ -246,8 +248,9 @@ const GROUPS = [
 ];
 // s: current | snap | stale | hist
 const ITEMS = [
-  {g:"status", t:"STA Status Board", id:"", u:"Dec 3", s:"current", w:"This page. Status, results, priorities, bugs, and this map.", self:true},
-  {g:"status", t:"Leveraged Board", id:"DW4B3yCGzw9fZJeZ7i2Jhd", u:"Dec 3", s:"current", w:"One page for your 30 leveraged ETFs on three IBKR lists: trend rules met, swing against its own history, drag, options-implied swing and bid-ask gap.", why:"Built by the /leveraged-board skill from live IBKR quotes plus STA. Quotes are as of the last refresh (Dec 3); the page says when. Also shows the Canadian look-alike quote inside matched rows (ca_matches.json, IBKR list Canada_Leveraged). Source: docs/claude/design/artifacts_src/leveraged_board/."},
+  {g:"status", t:"STA Status Board", id:"", u:"Dec 6", s:"current", w:"This page. Status, results, priorities, bugs, and this map.", self:true},
+  {g:"status", t:"Leveraged Board", id:"DW4B3yCGzw9fZJeZ7i2Jhd", u:"Dec 4", s:"current", w:"One page for your 30 leveraged ETFs on three IBKR lists: trend rules met, swing against its own history, drag, options-implied swing and bid-ask gap.", why:"Built by the /leveraged-board skill from live IBKR quotes plus STA. Quotes are as of the last refresh (Dec 3); the page says when. Also shows the Canadian look-alike quote inside matched rows (ca_matches.json, IBKR list Canada_Leveraged). Source: docs/claude/design/artifacts_src/leveraged_board/."},
+  {g:"explain", t:"STA Playbook: Backdrop, Sectors, Your Tickers", id:"PPG6Bi4mF34NmXNiTdq4GN", u:"Dec 4", s:"current", w:"How the market-regime playbook is played and where the 117 STA stocks fit. Private page, built from the playbook notes.", why:"Built Day 141 from docs/claude/design/PLAYBOOK_REGIME_NOTES_DAY140.md."},
   {g:"redesign", t:"Mock: What the underlying shows", id:"K7YPvQnYH2BYyiZhPBoW7j", u:"Dec 2", s:"snap", w:"Design mock for the block the Leveraged Fund Check card gained on Day 139.", why:"A design, not the live card (built in v4.76)."},
   {g:"redesign", t:"Mock v2: funds that moved more than expected", id:"93rPBfJdgp8xkryTURevNG", u:"Dec 2", s:"snap", w:"Design mock for the Leveraged Board mark for moves of 1.5x or more of what options expect.", why:"A design; the built version is on the Leveraged Board."},
   {g:"redesign", t:"Leveraged Fund Check Mockup", id:"T1wYk7CTuR8qneuBmkCnB4", u:"Nov 29", s:"current", w:"The design the Analyze page's Leveraged Fund Check card was built from: three questions, one recovery line, one stop line.", why:"Matches the built card (v4.75). Contains one clearly marked made-up example state. Source: docs/claude/design/mockups/leveraged_fund_check_mockup.html."},

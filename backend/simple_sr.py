@@ -23,8 +23,9 @@ The rules, in plain words:
 
 Blind spot (standard for this method): the last 5 daily bars can't be
 confirmed swings yet. `confirmedThrough` says up to which date.
-All on completed bars (market_time.drop_forming_bar); the live price only
-decides which side of price a zone is on.
+All on completed bars (market_time.drop_forming_bar). `current_price` only
+decides which side of price a zone is on; /api/sr passes the last completed
+close (Day 140; before, the live price).
 """
 import logging
 
@@ -123,8 +124,8 @@ def compute_simple_sr(df, current_price=None, now=None,
     Args:
         df: daily OHLC frame, lowercase columns, DatetimeIndex. Pass the full
             2-year fetch, not a 260-bar tail (the switch plan reads a full year of swings).
-        current_price: the live price the route shows. Decides which side of
-            price each zone is on. Default: last completed close.
+        current_price: decides which side of price each zone is on. /api/sr passes
+            the last completed close (Day 140). Default: this frame's last completed close.
         now: injectable clock for the forming-bar rule (tests).
 
     Returns a dict:

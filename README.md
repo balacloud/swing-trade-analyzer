@@ -1454,6 +1454,8 @@ TOLERANCES = {
 
 ## Roadmap
 
+> **Day 141 (v4.78):** TQQQ.TO and TQQQ joined the Leveraged Fund Check, and Trade Setup and Key Levels now place levels around the last completed close, so the plan and the price no longer disagree while the market is open. Open: after-close check (#34), wrong "rate limit" message for unknown symbols (#37).
+>
 > **Day 140 (v4.77):** the Sectors tab was tested and fixed: 1 week and 1 month now count the right trading days, each list shows the date of its prices, missing funds are named, and Refresh no longer fails or loses a race silently. Open: small Sectors leftovers (#36), then the Context tab data audit.
 >
 > **Day 139 (v4.76):** the Leveraged Fund Check card shows what the underlying's support/resistance, breakout and RSI(2) engines say, the support zone low edge next to the stop, and a gap sentence; the Leveraged Board marks funds that moved 1.5x or more of what their options expect. Open: after-close check of the read (#34); stop distance on leveraged funds parked (#35).

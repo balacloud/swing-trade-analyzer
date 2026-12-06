@@ -17,3 +17,8 @@
 - `clear_cache` for market data raises `market_generation()`; a request that started before the clear does not save its answer.
 
 New module `backend/rotation_status.py` (one place for the date and reason rules). Consumers: `utils/rotationNotes.js`, `components/SectorRotationTab.jsx`, `components/SectorLeaderboard.jsx`, `App.jsx`. No other endpoint changed.
+
+## Changed after the Day 140 close — `GET /api/sr/<ticker>` (simple engine), plan `TQQQ_FUND_AND_LEVELS_PRICE_PLAN_DAY140.md`
+- New `meta.levelsPrice`: the last **completed** close (2 dp). Zone sides, nearest zone, the 20% / 30% window and `meta.proximityFilter` are placed around it. Before, the live price placed them.
+- `currentPrice`, `change` and `volume` stay live. Legacy engine unchanged (no `levelsPrice`).
+- `GET /api/leveraged/<ticker>` now applies to `TQQQ` (3x, QQQ) and `TQQQ.TO` (CAD twin of TQQQ, then QQQ).

@@ -8,6 +8,10 @@ Trade Setup (riskRewardCalc.js) reads the levels from the API and shows the
 plan with no grade. (The Simple Checklist that graded stop width and R:R from
 these values was removed Day 126: R:R is the user's judgment.)
 """
+import logging
+import math
+
+logger = logging.getLogger(__name__)
 
 
 def legacy_actionable(support, resistance, current_price, support_pct, resistance_pct):
@@ -19,6 +23,21 @@ def legacy_actionable(support, resistance, current_price, support_pct, resistanc
     ceiling = current_price * (1 + resistance_pct)
     return ([s for s in support if s >= floor and s < current_price],
             [r for r in resistance if r > current_price and r <= ceiling])
+
+
+def levels_price(done_close, live_price):
+    """The price the simple engine's levels are placed around (Day 140, plan TQQQ_FUND_AND_LEVELS_PRICE_PLAN_DAY140.md):
+    the last COMPLETED close, so levels, plan and card share one price while today's bar forms. Before, the live price picked
+    the side while the card measured from the completed close (TQQQ.TO: a target below the card's own close).
+    A missing or unusable close falls back to the live price, with a log line. Returns the number unrounded."""
+    try:
+        v = float(done_close)
+    except (TypeError, ValueError):
+        v = float('nan')
+    if math.isfinite(v) and v > 0:
+        return v
+    logger.warning('levels_price: no usable completed close (%r), levels placed around the live price %r', done_close, live_price)
+    return live_price
 
 
 def plan_entry(zones, last_close):

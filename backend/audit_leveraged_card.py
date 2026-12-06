@@ -128,8 +128,8 @@ for fund in [k for k in MAP if not k.startswith('_')]:
                 lv = rdd.get('levels')
                 try:
                     sr = json.load(urllib.request.urlopen(f'{BASE}/api/sr/{under}', timeout=120))
-                    if (sr.get('meta', {}).get('candle') or {}).get('barComplete') is False:
-                        rec(fund, f'{under} levels vs /api/sr', 'UNVERIFIED', 'market open: /api/sr measures from the forming bar; rerun after the close')
+                    if (sr.get('meta', {}).get('candle') or {}).get('barComplete') is False and sr.get('meta', {}).get('levelsPrice') is None:
+                        rec(fund, f'{under} levels vs /api/sr', 'UNVERIFIED', 'market open and no meta.levelsPrice: /api/sr measures from the forming bar')
                     else:
                         zz = sr.get('meta', {}).get('zones') or []
                         pk = lambda side: next((z for z in zz if z.get('nearest') and z.get('side') == side), None)

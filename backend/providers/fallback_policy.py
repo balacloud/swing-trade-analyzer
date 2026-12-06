@@ -16,6 +16,8 @@ NO_TRADIER = {t: SPLIT_ERRORS for t in (
     # US sector leveraged funds added Day 137 (plan LEVERAGED_FUND_CHECK_PLAN_DAY137.md). Same rule as the others (test_leveraged_tracking.py requires every mapped fund here);
     # Tradier's split-error behaviour on these ten was NOT measured: Tradier is last in the chain anyway (alpaca, twelvedata, yfinance, tradier).
     'TECL', 'ROM', 'FAS', 'UYG', 'CURE', 'UGE', 'ERX', 'DIG', 'UTSL', 'DRN',
+    # Nasdaq-100 3x, added Day 140 (plan TQQQ_FUND_AND_LEVELS_PRICE_PLAN_DAY140.md); Tradier not measured on them, same rule as the others
+    'TQQQ', 'TQQQ.TO',
     # Canadian leveraged (the orchestrator chain has no Canada rule, so Tradier can be asked for these too) and GDXU typed without a suffix
     'SOXL.NE', 'GDXU.TO', 'GDXU',
 )}

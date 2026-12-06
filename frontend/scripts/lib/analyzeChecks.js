@@ -413,6 +413,16 @@ function checkA14(dom, api) {
 // says so in numbers: a banner with the live price, the zone, the card's own last close; the plan is marked, Size is replaced by a muted line, one live tick, and the
 // Key Levels note says what price the levels were measured at. A pre-market / after-hours price only adds a muted fact line. Any other state: none of it appears.
 // The expectation is derived here from /api/quote and /api/sr (not from planStatus.js), so a bug in either place shows as a mismatch.
+// Day 140: a usable price strictly above the plan's target adds a muted line (never with the below-zone note; sizing stays on); the Key Levels note also
+// appears then, when today's bar is forming with no usable quote, and with no plan whenever the bar forms or the live price differs. It quotes the price the levels were measured at: meta.levelsPrice, the last completed close.
+function levelsPriceOf(body) {
+  if (!body) return null;
+  const meta = body.meta || {};
+  const good = v => Number.isFinite(v) && v > 0;
+  if (good(meta.levelsPrice)) return meta.levelsPrice;
+  if (meta.candle && meta.candle.barComplete === false && meta.prevBar && good(meta.prevBar.close)) return meta.prevBar.close;
+  return good(body.currentPrice) ? body.currentPrice : null;
+}
 function checkA15(dom, api, helpers) {
   const P = dom.planLive;
   if (!P) return result('A15', false, 'plan live-price reader', 'page reader did not return planLive');
@@ -425,23 +435,44 @@ function checkA15(dom, api, helpers) {
   const meta = (body && body.meta) || {};
   let want = null, zone = null, stop = null, entry = null;
   // the card shows no plan (so no note) when /api/sr has no support or no usable last close (PullbackPlan.jsx no_support / no_price)
-  const lastCloseNow = body ? (meta.candle && meta.candle.barComplete === false && meta.prevBar && Number.isFinite(meta.prevBar.close) ? meta.prevBar.close : body.currentPrice) : null;
+  const lastCloseNow = levelsPriceOf(body);
+  const target = body && Number.isFinite(body.suggestedTarget) ? body.suggestedTarget : null;
+  const forming = !!(meta.candle && meta.candle.barComplete === false);
+  let above = false;
   if (usable && body && supports.length && Number.isFinite(lastCloseNow)) {
     zone = (Array.isArray(meta.zones) ? meta.zones : []).find(z => z && z.nearest === true && z.side === 'support' && Number.isFinite(z.low) && Number.isFinite(z.high)) || null;
     entry = Number.isFinite(body.suggestedEntry) ? body.suggestedEntry : Math.max(...supports);
     stop = Number.isFinite(meta.atr) && meta.atr > 0 ? Math.max(0.01, entry - 2 * meta.atr) : null;
     const below = zone ? price < zone.low : (stop != null && price < stop);
     if (below) want = qb.session === 'regular' ? 'void' : 'fact';
+    else above = target != null && price > target;
   }
   const problems = [];
   const has = (v) => v != null && norm(v) !== '';
+  const checkStale = (expected) => {
+    if (!expected) { if (has(P.staleNote)) problems.push('Key Levels "Measured at" note shown without a reason'); return; }
+    if (!has(P.staleNote) || !/^Measured at the last close /.test(norm(P.staleNote))) problems.push('Key Levels "Measured at" note is missing');
+    else if (lastCloseNow != null && !norm(P.staleNote).includes(`(${money2(lastCloseNow)})`)) problems.push(`Key Levels note does not quote the levels price ${money2(lastCloseNow)}`);
+  };
+  if (above) {
+    const t = norm(P.aboveText);
+    const who = qb.session === 'pre' ? 'Pre-market price' : qb.session === 'post' ? 'After-hours price' : 'Last trade';
+    if (!has(P.aboveText)) problems.push(`live ${money2(price)} is above the target ${money2(target)} but no line says so`);
+    else {
+      if (!t.startsWith(`${who} ${money2(price)} (`)) problems.push(`line "${t.slice(0, 60)}" does not start with ${who} ${money2(price)}`);
+      if (!t.includes(`is above this plan's target (${money2(target)}).`)) problems.push(`line does not say it is above the target ${money2(target)}`);
+      if (!t.includes(`set at the last close (${money2(lastCloseNow)}`)) problems.push(`line does not quote the card's last close ${money2(lastCloseNow)}`);
+    }
+  } else if (has(P.aboveText)) problems.push(`above-target line shown without a reason: "${norm(P.aboveText).slice(0, 60)}"`);
   if (want == null) {
     if (has(P.voidText)) problems.push(`void note shown without a reason: "${norm(P.voidText).slice(0, 60)}"`);
     if (has(P.factText)) problems.push(`live-price fact line shown without a reason: "${norm(P.factText).slice(0, 60)}"`);
     if (P.tickCount !== 0) problems.push(`${P.tickCount} plan live tick(s), expected none`);
     if (has(P.sizeOff)) problems.push('"Sizing is off" shown although the live price is not below the plan');
-    if (has(P.staleNote)) problems.push('Key Levels "Measured at" note shown without a reason');
-    return result('A15', problems.length === 0, 'no live-price note unless a usable live price is below the support zone', problems.join('; ') || 'none shown, none expected');
+    // no plan (no support): there is nothing to be beyond, so the note shows while the bar forms or when the live price differs from the close
+    const noPlanNote = !!body && supports.length === 0 && lastCloseNow != null && (forming || (usable && price.toFixed(2) !== lastCloseNow.toFixed(2)));
+    checkStale(above || noPlanNote || (supports.length > 0 && forming && !usable && lastCloseNow != null));
+    return result('A15', problems.length === 0, 'no live-price note unless a usable live price is beyond the plan; the Key Levels note also when the bar is forming with no quote', problems.join('; ') || (above ? `above target: ${norm(P.aboveText).slice(0, 90)}` : 'as expected'));
   }
   const fz = (helpers && helpers.formatZoneRange) ? helpers.formatZoneRange(zone && zone.low, zone && zone.high) : null;
   const where = zone ? `below the support zone (${fz})` : `below this plan's stop (${money2(stop)})`;
@@ -455,6 +486,7 @@ function checkA15(dom, api, helpers) {
     if (has(P.voidText)) problems.push('a pre/post-market price must not mark the plan void');
     if (P.tickCount !== 0) problems.push('a pre/post-market price must not draw the plan live tick');
     if (has(P.sizeOff)) problems.push('a pre/post-market price must not turn sizing off');
+    checkStale(false);
     return result('A15', problems.length === 0, 'pre/post-market: a muted fact line only', problems.join('; ') || `fact line: ${norm(P.factText).slice(0, 90)}`);
   }
   // want === 'void'
@@ -464,7 +496,7 @@ function checkA15(dom, api, helpers) {
   if (!t.includes(where)) problems.push(`note does not say "${where}"`);
   if (zone && stop != null && price < stop && !t.includes(`also below the stop (${money2(stop)})`)) problems.push(`price is below the stop ${money2(stop)} but the note does not say so`);
   if (zone && !(stop != null && price < stop) && /also below the stop/.test(t)) problems.push('note says "also below the stop" but the price is above the stop');
-  const lastClose = meta.candle && meta.candle.barComplete === false && meta.prevBar && Number.isFinite(meta.prevBar.close) ? meta.prevBar.close : body.currentPrice;
+  const lastClose = lastCloseNow;
   if (Number.isFinite(lastClose) && !t.includes(`set at the last close (${money2(lastClose)}`)) problems.push(`note does not quote the card's last close ${money2(lastClose)}`);
   if (Number.isFinite(entry) && (entry > price) !== /its Buy is above the price now/.test(t)) problems.push('"its Buy is above the price now" disagrees with Buy vs live price');
   // one quote (Golden Rule 63): the trade time in the note is the one in the page header
@@ -485,8 +517,7 @@ function checkA15(dom, api, helpers) {
     if (P.sizeBtn) problems.push('"Size this plan" is still offered for a plan the live price is below');
     if (!has(P.sizeOff)) problems.push('the "Sizing is off" line is missing');
   }
-  if (!has(P.staleNote) || !/^Measured at /.test(norm(P.staleNote))) problems.push('Key Levels "Measured at" note is missing');
-  else if (Number.isFinite(body.currentPrice) && !norm(P.staleNote).includes(money2(body.currentPrice))) problems.push(`Key Levels note does not quote the /api/sr price ${money2(body.currentPrice)}`);
+  checkStale(true);
   if (/support has broken|no longer applies|plan is dead|broke/i.test(t)) problems.push('verdict wording in the note (facts only)');
   return result('A15', problems.length === 0, 'void note with the live price, zone, last close, trade time; plan marked; sizing off; one tick; Key Levels note', problems.join('; ') || `void: ${t.slice(0, 100)}`);
 }

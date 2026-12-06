@@ -400,7 +400,7 @@ export async function fetchBreakout(ticker) {
  * - suggestedStop: support − 2×ATR; null when ATR is unavailable (Day 123)
  * - suggestedTarget: Nearest resistance (profit target)
  * - riskReward: Risk/Reward ratio
- * - meta: ATR, zones [{low, high, mid, swings, side, insideZone, nearest, lastSwingDate}], nearHigh52w,
+ * - meta: levelsPrice (the last completed close the zones are placed around, Day 140; currentPrice stays live), ATR, zones [{low, high, mid, swings, side, insideZone, nearest, lastSwingDate}], nearHigh52w,
  *   high52w, confirmedThrough, proximityFilter, engine; plus ADX/RSI/volume/candle fields
  */
 export async function fetchSupportResistance(ticker) {

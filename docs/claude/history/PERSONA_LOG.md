@@ -2,12 +2,14 @@
 type: history
 name: persona-log
 description: PERSONA.md Feedback Log (what the trader lens caught each day), moved out on Day 133. Append-only; newest first.
-last_updated: Day 139 (2026-12-03)
+last_updated: Day 141 (2026-12-06)
 ---
 
 # PERSONA FEEDBACK LOG (L3, append-only, most recent session first)
 
 > Moved word for word from `PERSONA.md` on Day 133. `/sta-end` Step 5b adds new entries at the top of the list below.
+
+**Day 141 (quick leveraged trades, 1X/2X "turned"):** three Friday-afternoon requests in a row (SOXL.NE, TQQQ.TO, then MSFU after a 7% drop) were answered with the same shape: two triggers, a stop placed with the buy, half off at the first target, a 30-minute time stop, no new buys late in the day, and the dollar risk shown in shares. The lens added the point the user did not ask about: SOXL, TQQQ and MSFU are one tech bet, so three $200 risks are about $600 on the same move, and a news drop (MSFU) that has broken its support is a "do not buy lower" day. It also kept "turned 1X, 2X" as a display line, not a tested signal. All labelled "common trader rules, not tested"; no order was placed.
 
 **Day 140 (news jump vs trend rules):** the user saw SOXL up about 12% and QPUX about 30% while the board showed 0 of 4 (SOXL) and no judgement (QPUX, no underlying). The lens kept the two questions apart: the user's 4 rules ask whether the underlying is in a steady uptrend, not whether it will jump. SOXX was still about 10% under its 50- and 200-day averages and a 3x fund turns a 3.5% day into about 12%. Rules like these miss news bounces by design; STA has not tested whether that helps or costs, so nothing was changed and no verdict was given. News causes came from early-day reports and had no single driver for chips.
 

@@ -40,6 +40,13 @@ ok(describeKeyLevels(one).floor.swings === 1, '1-turn zone is shown with its cou
 const noCount = base(); delete noCount.meta.zones[0].swings;
 ok(describeKeyLevels(noCount).floor.swings === null, 'missing turn count -> null, never 0');
 
+// ---- Day 140: distances are measured from meta.levelsPrice (the completed close), not the live currentPrice
+const lp = base(); lp.currentPrice = 80; lp.meta.levelsPrice = 100;
+r = describeKeyLevels(lp);
+ok(near(r.ceiling.pctAway, 4.2) && near(r.floor.pctAway, 4.9), 'live price 80, levels price 100: % away is from 100');
+const lpf = base(); lpf.currentPrice = 80; lpf.meta.candle = { barComplete: false }; lpf.meta.prevBar = { close: 100 };
+ok(near(describeKeyLevels(lpf).ceiling.pctAway, 4.2), 'no levelsPrice, forming bar: % away is from the previous close');
+
 // ---- inside a zone
 const ins = base(); ins.currentPrice = 94.6;
 ins.meta.zones[0].insideZone = true;

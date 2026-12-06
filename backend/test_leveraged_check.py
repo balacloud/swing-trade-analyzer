@@ -111,6 +111,9 @@ rng_ = np.random.RandomState(1)
 def wild(n=300, sd=0.05):
     c = 100 * np.cumprod(1 + rng_.normal(0, sd, n)); idx = pd.bdate_range(end='2026-11-27', periods=n)
     return pd.DataFrame({'open': c, 'high': c * 1.01, 'low': c * 0.99, 'close': c, 'volume': 1000}, index=idx)
+dpq = DP({'TQQQ.TO': wild(300, 0.05), 'QQQ': wild(300, 0.015)})
+rq = lc.build('TQQQ.TO', dpq)
+ok(rq['applicable'] and rq['underlying']['symbol'] == 'QQQ' and rq['multiple'] == 3.0 and dpq.calls == ['TQQQ.TO', 'QQQ'], 'build TQQQ.TO: through TQQQ to QQQ, 3x, fetches only the fund and QQQ')
 if real_map_symbols():
     dp = DP({'SOXL.NE': wild(300, 0.15), 'SOXL': wild(300, 0.15), 'SOXX': wild(300, 0.05)})
     r = lc.build('SOXL.NE', dp)

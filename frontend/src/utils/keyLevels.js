@@ -18,6 +18,7 @@
 import { formatMoney } from './formatMoney.js';   // explicit extension: the page-check scripts load this file with plain node ESM
 
 import { nearestZone } from './nearestZone.js';
+import { levelsPrice } from './levelsPrice.js';
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 
 /** "$94.00 – $95.10", or one price when the zone is a single price. Shared with the page checker (A10). */
@@ -55,8 +56,8 @@ function describeSide(zones, side, { currentPrice, limitPct }) {
  *   {unavailable}: srData arrived without `meta.zones` (an old-format response); the card says so.
  */
 export function describeKeyLevels(srData) {
-  const currentPrice = srData?.currentPrice;
-  if (!srData || !isNum(currentPrice) || currentPrice <= 0) return null;
+  const currentPrice = levelsPrice(srData);   // Day 140: the price the zones were placed around (the last completed close), not the live price
+  if (!srData || currentPrice == null) return null;
   const meta = srData.meta || {};
   if (!Array.isArray(meta.zones)) return { unavailable: true };
   const ceiling = describeSide(meta.zones, 'resistance', { currentPrice, limitPct: sideLimitPct(meta, 'resistancePct', 30) });

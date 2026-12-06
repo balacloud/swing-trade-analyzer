@@ -132,3 +132,14 @@ last_updated: Day 133 (2026-11-24)
 | A test run did not cover a sector missing from the download until a mutation survived | Run mutations on each new branch |
 | A multi-edit script failed halfway on a string that appeared three times | Scope each edit to one function and assert the match count |
 | The user's side question was answered but buried under check messages; they had to ask again | Put a side answer where it will be seen: repeat it in the final message of that turn |
+
+## Day 141 (TQQQ fund entries, one price for levels)
+| Miss | Habit that catches it |
+|---|---|
+| The plan fixed Trade Setup and Key Levels but not a fund with no pullback plan (NVDL): Key Levels measured at the last close with no note (found in review pass 2) | List every state the page can be in (plan, no plan, no data) before saying a note covers it |
+| The first edge test for a NaN last close asserted the wrong behaviour (expected the previous bar; the code falls back to live) | Read what the code does and decide which is right before writing the assertion |
+| The first helper return was used for levels but the engine could round the price; the review had me read `simple['currentPrice']` back | Use the value the engine actually used, not the value you passed in |
+| `audit_leveraged_card` 613 PASS ran before the last two fixes | Re-run every proof after the last edit, or say which ran before |
+| `sed -i` without a suffix failed on macOS again (version bump) | `sed -i ''` on macOS; check the command output before the next step |
+| The close-time version stamp (trivial) covers all 23 uncommitted files, not only the two version strings | Say in the status what the stamp really covered |
+
